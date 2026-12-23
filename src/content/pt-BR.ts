@@ -1,0 +1,58 @@
+// Textos da página de vendas. A versão em espanhol será uma cópia deste arquivo.
+export const conteudo = {
+  topo: {
+    etiqueta: 'Para quem produz maracujá',
+    titulo: 'Ponteira travada e fruto manchado? Pode ser trips.',
+    sub: 'Um guia prático para reconhecer a praga, entender o ciclo dela e parar de aplicar no escuro.',
+    botao: 'Quero o guia por R$ 39,90',
+  },
+  clima: {
+    titulo: 'Tempo quente e seco é o que o trips gosta',
+    texto: 'Com estiagem e temperatura alta, a praga se multiplica mais rápido. Esperar o estrago aparecer no fruto é começar atrasado.',
+  },
+  sinais: {
+    titulo: 'O que olhar na sua lavoura',
+    itens: [
+      { src: '/travamento-ponteiras.jpg', w: 640, h: 853, titulo: 'Ponteira que não desenvolve', texto: 'Brotação curta, folhas novas pequenas e enroladas.' },
+      { src: '/frutos-manchados.jpg', w: 640, h: 295, titulo: 'Fruto manchado', texto: 'Casca marcada perde valor na hora da venda.' },
+      { src: '/viroses-plantas.jpg', w: 640, h: 853, titulo: 'Folhas enrugadas', texto: 'Ácaro e virose dão sintomas parecidos. Confirme antes de gastar.' },
+    ],
+    dica: {
+      titulo: 'Teste rápido de campo',
+      texto: 'Bata a ponteira ou a flor sobre uma folha de papel branco. O trips aparece como um risquinho claro ou escuro, de 1 a 2 mm, se mexendo.',
+    },
+  },
+  ciclo: {
+    titulo: 'As 4 fases do trips',
+    intro: 'Quem mira só no adulto deixa as outras fases para trás, e a praga volta.',
+    fases: [
+      { nome: 'Ovo', texto: 'Fica dentro do tecido da planta, protegido.' },
+      { nome: 'Ninfa', texto: 'Raspa e suga as partes novas: brotos, botões e flores.' },
+      { nome: 'Pupa', texto: 'Em boa parte vai para o solo e não se alimenta.' },
+      { nome: 'Adulto', texto: 'Voa, reinfesta a área e põe novos ovos.' },
+    ],
+  },
+  erros: {
+    titulo: 'Erros que custam caro',
+    itens: [
+      'Agir só quando o adulto já está em toda parte',
+      'Esquecer ovos, ninfas e pupas',
+      'Copiar a receita do vizinho sem olhar a própria lavoura',
+      'Comprar o produto mais caro achando que resolve sozinho',
+    ],
+  },
+  autor: {
+    titulo: 'Quem está do outro lado',
+    nome: 'Marconi Castro',
+    texto: 'Auditor agrícola, com mais de 20 anos de agronegócio em operação de campo, monitoramento de culturas e consultoria técnica.',
+  },
+  oferta: {
+    titulo: 'Guia de Controle de Trips no Maracujá',
+    itens: ['O ciclo de 4 fases explicado', 'Os erros mais comuns no controle', 'Como reconhecer os danos na planta e no fruto'],
+    preco: 'R$ 39,90',
+    garantia: 'Garantia de 30 dias. Pagamento processado pela Cakto.',
+    botao: 'COMPRAR AGORA',
+  },
+  aviso: 'Este material é educativo e não substitui o receituário agronômico. Defensivos só com receita de profissional habilitado. Os resultados variam conforme a lavoura, o clima e o manejo.',
+  contato: 'maracujalucrativo@gmail.com',
+};

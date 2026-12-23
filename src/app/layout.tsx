@@ -7,8 +7,8 @@ import Script from 'next/script';
 const inter = Inter({ subsets: ['latin'] });
 
 export const metadata: Metadata = {
-  title: 'Sistema de Controle de Trips - Ebook Agronegócio',
-  description: 'Sistema de 4 Fases que elimina o trips de vez e economiza até R$ 5.000 por hectare em defensivos ineficazes. Método validado pela EMBRAPA.',
+  title: 'Controle de Trips no Maracujá | Guia prático',
+  description: 'Reconheça o trips, entenda o ciclo de 4 fases e evite os erros mais comuns no controle da praga no maracujazeiro.',
 };
 
 export default function RootLayout({
