@@ -1,7 +1,9 @@
 'use client';
 
 import React, { useState, useEffect, useRef } from 'react';
-import { CheckCircle, X } from 'lucide-react';
+import { Check, X } from 'lucide-react';
+import Image from 'next/image';
+import { Barlow_Condensed } from 'next/font/google';
 import { conteudo as c } from '@/content/pt-BR';
 import PreCheckoutModal from '@/components/PreCheckoutModal';
 import OptimizedImage from '@/components/OptimizedImage';
@@ -14,6 +16,8 @@ import {
   trackLeadElite,
   trackInitiateCheckoutElite
 } from '@/lib/eliteMetaPixelTracking';
+
+const display = Barlow_Condensed({ subsets: ['latin'], weight: ['600', '700'] });
 
 export default function App() {
   // URL do checkout Cakto (variável de ambiente)
@@ -629,109 +633,158 @@ export default function App() {
     openPreCheckoutModal(event);
   };
 
-  const botao = 'w-full sm:w-auto rounded-md bg-[#b4481a] hover:bg-[#963a12] text-white font-bold text-lg px-8 py-4 shadow-lg cursor-pointer';
-  const titulo = 'font-serif text-2xl sm:text-3xl font-bold leading-tight';
+  const botao = 'rounded-md bg-[#f2c230] hover:bg-[#ffd44d] text-[#14301f] font-bold text-lg px-8 py-4 shadow-lg cursor-pointer focus-visible:outline-4 focus-visible:outline-[#5b2a86]';
+  const titulo = display.className + ' text-4xl sm:text-5xl font-bold leading-none';
+  const faseCor = ['#2f6b3c', '#5b2a86', '#7a4a2a', '#14301f'];
 
   return (
-    <div className="min-h-screen bg-[#f7f3e9] text-[#1d2a20] pb-24">
-      <header className="bg-[#1f3d2b] text-white px-5 py-10 sm:py-16">
-        <div className="max-w-3xl mx-auto">
-          <p className="text-[#e9b949] text-sm font-semibold uppercase tracking-wider mb-3">{c.topo.etiqueta}</p>
-          <h1 className="font-serif text-3xl sm:text-5xl font-bold leading-tight mb-4">{c.topo.titulo}</h1>
-          <p className="text-lg text-green-50/90 mb-6">{c.topo.sub}</p>
-          <button type="button" onClick={scrollToCheckout} className={botao}>{c.topo.botao}</button>
+    <div className="min-h-screen bg-white text-[#18211b] pb-24 sm:pb-0">
+      <header className="relative min-h-[88svh] flex items-end bg-[#14301f] text-white">
+        <Image src="/travamento-ponteiras.jpg" alt="Mão segurando ponteira de maracujazeiro com folhas enroladas" fill priority sizes="100vw" className="object-cover" />
+        <div className="absolute inset-0 bg-gradient-to-t from-[#14301f] via-[#14301f]/75 to-transparent" />
+        <div className="relative w-full max-w-3xl mx-auto px-5 pb-10 pt-40">
+          <h1 className={display.className + ' text-[3.25rem] sm:text-7xl font-bold leading-[0.95] mb-4'}>{c.topo.titulo}</h1>
+          <p className="text-lg mb-6 max-w-xl">{c.topo.sub}</p>
+          <button type="button" onClick={scrollToCheckout} className={botao + ' w-full sm:w-auto'}>{c.topo.botao}</button>
         </div>
       </header>
 
       <main>
-        <section className="bg-[#e9b949] px-5 py-8">
+        <section className="bg-[#5b2a86] text-white px-5 py-8">
           <div className="max-w-3xl mx-auto">
-            <h2 className="font-serif text-xl font-bold mb-2">{c.clima.titulo}</h2>
+            <h2 className={display.className + ' text-3xl font-bold leading-none mb-2'}>{c.clima.titulo}</h2>
             <p>{c.clima.texto}</p>
           </div>
         </section>
 
-        <section className="px-5 py-12">
+        <section className="px-5 py-14">
           <div className="max-w-3xl mx-auto">
             <h2 className={titulo + ' mb-6'}>{c.sinais.titulo}</h2>
-            <div className="space-y-8">
-              {c.sinais.itens.map((item) => (
-                <figure key={item.src} className="bg-white rounded-lg overflow-hidden border border-[#d9d1bd]">
-                  <OptimizedImage src={item.src} alt={item.titulo} width={item.w} height={item.h} className="w-full h-auto" sizes="(max-width: 768px) 100vw, 768px" />
-                  <figcaption className="p-4">
-                    <strong className="font-serif text-lg block">{item.titulo}</strong>
-                    <span className="text-[#4d5a50]">{item.texto}</span>
-                  </figcaption>
+            <div className="grid grid-cols-2 gap-3">
+              {c.sinais.itens.slice(1).map((item, i) => (
+                <figure key={item.src} className={i === 0 ? 'col-span-2' : 'col-span-2 sm:col-span-2'}>
+                  <Image src={item.src} alt={item.titulo} width={item.w} height={item.h} sizes="(max-width: 768px) 100vw, 768px" className={'w-full rounded-lg object-cover ' + (i === 0 ? 'h-auto' : 'h-80 sm:h-96')} />
+                  <figcaption className="pt-3 pb-4"><strong className="block text-lg">{item.titulo}</strong>{item.texto}</figcaption>
                 </figure>
               ))}
             </div>
-            <div className="mt-8 border-l-4 border-[#b4481a] bg-white p-4 rounded-r-lg">
-              <strong className="block mb-1">{c.sinais.dica.titulo}</strong>
+            <div className="bg-[#f2c230] rounded-lg p-5">
+              <strong className={display.className + ' block text-3xl font-bold mb-1'}>{c.sinais.dica.titulo}</strong>
               <p>{c.sinais.dica.texto}</p>
             </div>
           </div>
         </section>
 
-        <section className="bg-white px-5 py-12">
+        <section className="bg-[#14301f] text-white px-5 py-14">
           <div className="max-w-3xl mx-auto">
-            <h2 className={titulo + ' mb-2'}>{c.ciclo.titulo}</h2>
-            <p className="text-[#4d5a50] mb-6">{c.ciclo.intro}</p>
-            <ol className="grid gap-3 sm:grid-cols-2">
+            <h2 className={titulo + ' mb-3'}>{c.ciclo.titulo}</h2>
+            <p className="text-green-100 mb-8">{c.ciclo.intro}</p>
+            <ol className="relative">
+              <span aria-hidden="true" className="absolute left-7 top-7 bottom-7 w-1 bg-[#f2c230]" />
               {c.ciclo.fases.map((fase, i) => (
-                <li key={fase.nome} className="flex gap-4 rounded-lg bg-[#f7f3e9] p-4">
-                  <span className="font-serif text-3xl font-bold text-[#b4481a]">{i + 1}</span>
-                  <span><strong className="block">{fase.nome}</strong>{fase.texto}</span>
+                <li key={fase.nome} className="relative flex gap-4 pb-6 last:pb-0">
+                  <span className={display.className + ' shrink-0 w-14 h-14 rounded-full border-4 border-[#f2c230] flex items-center justify-center text-2xl font-bold'} style={{ backgroundColor: faseCor[i] }}>{i + 1}</span>
+                  <span className="pt-1"><strong className={display.className + ' block text-2xl font-bold'}>{fase.nome}</strong>{fase.texto}</span>
                 </li>
               ))}
             </ol>
+            <p className="mt-6 font-semibold text-[#f2c230]">Do adulto saem novos ovos, e o ciclo recomeça.</p>
           </div>
         </section>
 
-        <section className="px-5 py-12">
+        <section className="px-5 py-14">
           <div className="max-w-3xl mx-auto">
-            <h2 className={titulo + ' mb-6'}>{c.erros.titulo}</h2>
-            <ul className="space-y-3">
-              {c.erros.itens.map((erro) => (
-                <li key={erro} className="flex gap-3"><X className="w-5 h-5 mt-0.5 shrink-0 text-[#b4481a]" />{erro}</li>
+            <h2 className={titulo + ' mb-6'}>{c.solucao.titulo}</h2>
+            <div className="grid gap-4 sm:grid-cols-2">
+              {c.solucao.colunas.map((col, i) => (
+                <div key={col.titulo} className={'rounded-lg p-5 ' + (i === 0 ? 'bg-[#f1efee]' : 'bg-[#e6f2e4] border-2 border-[#2f6b3c]')}>
+                  <h3 className={display.className + ' text-3xl font-bold mb-3'}>{col.titulo}</h3>
+                  <ul className="space-y-3">
+                    {col.itens.map((item) => (
+                      <li key={item} className="flex gap-2">
+                        {i === 0 ? <X className="w-5 h-5 mt-0.5 shrink-0 text-[#a33a1f]" /> : <Check className="w-5 h-5 mt-0.5 shrink-0 text-[#2f6b3c]" />}
+                        {item}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
               ))}
-            </ul>
+            </div>
           </div>
         </section>
 
-        <section className="bg-[#1f3d2b] text-white px-5 py-12">
+        {c.paginas.length > 0 && (
+          <section className="px-5 py-14">
+            <div className="max-w-3xl mx-auto">
+              <h2 className={titulo + ' mb-6'}>Veja o guia por dentro</h2>
+              <div className="flex gap-3 overflow-x-auto snap-x">
+                {c.paginas.map((pg) => (
+                  <Image key={pg.src} src={pg.src} alt={pg.alt} width={600} height={850} className="w-64 h-auto shrink-0 snap-start rounded-lg border" />
+                ))}
+              </div>
+            </div>
+          </section>
+        )}
+
+        <section className="bg-[#f1efee] px-5 py-14">
           <div className="max-w-3xl mx-auto">
-            <p className="text-[#e9b949] text-sm font-semibold uppercase tracking-wider mb-2">{c.autor.titulo}</p>
             <h2 className={titulo + ' mb-3'}>{c.autor.nome}</h2>
-            <p className="text-lg text-green-50/90">{c.autor.texto}</p>
+            <p className="text-lg">{c.autor.texto}</p>
           </div>
         </section>
 
-        <section id="checkout" className="px-5 py-12">
-          <div className="max-w-md mx-auto bg-white rounded-xl border-2 border-[#1f3d2b] p-6 text-center shadow-xl">
-            <OptimizedImage src="/ebook-logo.webp" alt={c.oferta.titulo} width={240} height={240} className="mx-auto rounded-lg mb-4" sizes="240px" />
-            <h2 className="font-serif text-2xl font-bold mb-4">{c.oferta.titulo}</h2>
+        {c.depoimentos.length > 0 && (
+          <section className="px-5 py-14">
+            <div className="max-w-3xl mx-auto space-y-6">
+              <h2 className={titulo}>Quem já usou</h2>
+              {c.depoimentos.map((d) => (
+                <blockquote key={d.nome} className="border-l-4 border-[#5b2a86] pl-4">
+                  <p className="text-lg mb-2">{d.texto}</p>
+                  <footer>{d.nome}, {d.cidade}</footer>
+                </blockquote>
+              ))}
+            </div>
+          </section>
+        )}
+
+        <section id="checkout" className="bg-[#14301f] px-5 py-14">
+          <div className="max-w-md mx-auto bg-white rounded-xl p-6 text-center">
+            <Image src="/ebook-logo.webp" alt={c.oferta.titulo} width={260} height={260} className="mx-auto rounded-lg mb-4" />
+            <h2 className={display.className + ' text-4xl font-bold leading-none mb-4'}>{c.oferta.titulo}</h2>
             <ul className="text-left space-y-2 mb-5">
               {c.oferta.itens.map((item) => (
-                <li key={item} className="flex gap-2"><CheckCircle className="w-5 h-5 mt-0.5 shrink-0 text-[#2f7a45]" />{item}</li>
+                <li key={item} className="flex gap-2"><Check className="w-5 h-5 mt-0.5 shrink-0 text-[#2f6b3c]" />{item}</li>
               ))}
             </ul>
-            <p className="font-serif text-4xl font-bold mb-4">{c.oferta.preco}</p>
-            <button type="button" id="botao-compra-allpes" onClick={handleCheckoutRedirect} className={botao + ' !w-full text-xl'}>
+            <p className={display.className + ' text-6xl font-bold mb-4'}>{c.oferta.preco}</p>
+            <button type="button" id="botao-compra-allpes" onClick={handleCheckoutRedirect} className={botao + ' w-full text-xl'}>
               {c.oferta.botao}
             </button>
-            <p className="text-sm text-[#4d5a50] mt-3">{c.oferta.garantia}</p>
+            <p className="text-sm mt-3">{c.oferta.garantia}</p>
+          </div>
+        </section>
+
+        <section className="px-5 py-14">
+          <div className="max-w-3xl mx-auto">
+            <h2 className={titulo + ' mb-6'}>{c.faq.titulo}</h2>
+            {c.faq.itens.map((q) => (
+              <details key={q.p} className="border-b border-[#d6d3d1] py-4">
+                <summary className="font-semibold text-lg cursor-pointer">{q.p}</summary>
+                <p className="pt-2">{q.r}</p>
+              </details>
+            ))}
           </div>
         </section>
       </main>
 
-      <footer className="px-5 py-8 text-center text-sm text-[#4d5a50] border-t border-[#d9d1bd]">
+      <footer className="px-5 py-8 text-center text-sm border-t border-[#d6d3d1]">
         <p className="max-w-2xl mx-auto mb-4">{c.aviso}</p>
         <p className="mb-2">Contato: {c.contato}</p>
         <a href="/privacidade" className="underline">Política de Privacidade</a>
       </footer>
 
       <div className="fixed bottom-0 inset-x-0 z-40 bg-white/95 border-t border-[#d9d1bd] p-3 sm:hidden">
-        <button type="button" onClick={scrollToCheckout} className={botao}>{c.topo.botao}</button>
+        <button type="button" onClick={scrollToCheckout} className={botao + ' w-full'}>{c.topo.botao}</button>
       </div>
 
       {/* Modal de Pré-Checkout */}

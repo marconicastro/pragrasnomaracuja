@@ -41,6 +41,25 @@ export const conteudo = {
       'Comprar o produto mais caro achando que resolve sozinho',
     ],
   },
+  solucao: {
+    titulo: 'Antes de gastar com calda, saiba o que você está combatendo',
+    colunas: [
+      { titulo: 'No escuro', itens: ['Aplica quando o estrago já apareceu', 'Mira só no adulto', 'Repete a receita do vizinho'] },
+      { titulo: 'Com método', itens: ['Olha ponteira e flor antes de decidir', 'Considera as 4 fases da praga', 'Decide pelo que vê na própria lavoura'] },
+    ],
+  },
+  // Só preencher com conteúdo real. Vazio = a seção não aparece.
+  depoimentos: [] as { nome: string; cidade: string; texto: string }[],
+  paginas: [] as { src: string; alt: string }[],
+  faq: {
+    titulo: 'Perguntas frequentes',
+    itens: [
+      { p: 'Como recebo o guia?', r: 'O pagamento é feito na Cakto, e o acesso é enviado depois da confirmação.' },
+      { p: 'Serve para outras culturas?', r: 'O guia foi escrito para o maracujá.' },
+      { p: 'O guia substitui o agrônomo?', r: 'Não. Para comprar e aplicar defensivo é preciso receita de profissional habilitado.' },
+      { p: 'E se eu não gostar?', r: 'Você tem 30 dias de garantia para pedir o dinheiro de volta.' },
+    ],
+  },
   autor: {
     titulo: 'Quem está do outro lado',
     nome: 'Marconi Castro',
