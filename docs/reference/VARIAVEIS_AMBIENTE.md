@@ -14,7 +14,7 @@
 
 ### **Novo Access Token:**
 ```
-EAAUsqHMv8GcBPZBd4a9KcWdYkRKSxcyIHYCKAoN6Xw8OCnXVe2t87dIyqminQxQk8uDya87G5eNd2SvvPgmha3OZC9TlMWAODOL4PiV5FZAtng4bANQMOPBnXWwfwR1WdNHVPH0rN8hlf43zB5ErnnLmmzm4MU6ls8ZAgBuKMEHBEcIV9Xxp4HbUGuszOgZDZD
+[TOKEN REMOVIDO - ver Vercel/GTM]
 ```
 
 ---
@@ -38,7 +38,7 @@ Adicione estas variáveis ao seu arquivo `.env` ou `.env.local`:
 # ============================================
 
 NEXT_PUBLIC_META_PIXEL_ID=1403975024017865
-META_ACCESS_TOKEN=EAAUsqHMv8GcBPZBd4a9KcWdYkRKSxcyIHYCKAoN6Xw8OCnXVe2t87dIyqminQxQk8uDya87G5eNd2SvvPgmha3OZC9TlMWAODOL4PiV5FZAtng4bANQMOPBnXWwfwR1WdNHVPH0rN8hlf43zB5ErnnLmmzm4MU6ls8ZAgBuKMEHBEcIV9Xxp4HbUGuszOgZDZD
+META_ACCESS_TOKEN=[TOKEN REMOVIDO - ver Vercel/GTM]
 
 # Test Event Code (opcional - para debug no Meta Events Manager)
 # META_TEST_EVENT_CODE=TEST12345
