@@ -47,6 +47,12 @@ export default function RootLayout({
           />
         </noscript>
         <UTMTrackingInit />
+        {/* Cakto tracker - captura origem/UTMs da página de vendas para o checkout */}
+        <Script
+          id="cakto-tracker"
+          src="https://api.cakto.com.br/api/product/checkout/tracker.js"
+          strategy="afterInteractive"
+        />
         <ConsentBanner />
         {children}
       </body>
