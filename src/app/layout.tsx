@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { Inter } from 'next/font/google';
 import './globals.css';
 import ConsentBanner from '@/components/ConsentBanner';
+import UTMTrackingInit from '@/components/UTMTrackingInit';
 import Script from 'next/script';
 
 const inter = Inter({ subsets: ['latin'] });
@@ -45,6 +46,7 @@ export default function RootLayout({
             style={{ display: 'none', visibility: 'hidden' }}
           />
         </noscript>
+        <UTMTrackingInit />
         <ConsentBanner />
         {children}
       </body>

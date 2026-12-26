@@ -481,7 +481,7 @@ export function pushPurchase(
     // ✅ client_user_agent apenas em user_data (GTM Server-Side captura automaticamente do request HTTP)
     // ✅ Campos também dentro de user_data (para compatibilidade)
     user_data: preparedUserData
-  });
+  }, `purchase_${transactionId}`);
 }
 
 /**

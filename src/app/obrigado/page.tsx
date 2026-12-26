@@ -83,15 +83,11 @@ function ObrigadoContent() {
       if (!finalOrderId) {
         // Tentar buscar do sessionStorage (se salvamos antes)
         finalOrderId = sessionStorage.getItem('lastOrderId');
-        if (!finalOrderId) {
-          // Gerar temporário (webhook garante com order_id real)
-          finalOrderId = `browser_${Date.now()}`;
-          console.log('ℹ️ Order ID temporário gerado (webhook garante order_id real)');
-        }
       }
       
+      // Sem order_id real nao dispara Purchase no browser (ID temporario duplicaria a venda na Meta; webhook garante).
       // PASSO 4: Disparar Purchase via browser (EQM 9.3 via CAPIG!)
-      if (finalEmail && !purchaseSent) {
+      if (finalEmail && finalOrderId && !purchaseSent) {
         try {
           console.log('🎉 Disparando Purchase via browser (EQM 9.3 via CAPIG):', {
             orderId: finalOrderId,
