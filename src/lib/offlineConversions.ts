@@ -604,7 +604,7 @@ export async function sendOfflinePurchase(
     
     // Gerar Event ID usando função centralizada
     const { generateEventId } = await import('./utils/eventId');
-    const eventID = generateEventId('Purchase', purchaseData.orderId);
+    const eventID = `purchase_${purchaseData.orderId}`; // determinístico: mesmo ID do browser para deduplicação Meta
     
     // Calcular Data Quality Score do Purchase
     let dataQualityScore = 0;
@@ -1103,7 +1103,7 @@ export async function sendPurchaseToGTM(
       // Metadata adicional
       // ✅ CRÍTICO: Usar mesmo formato do navegador: ${orderId}_${timestamp}
       // timestamp deve ser em milissegundos (Date.now()) para igualar com navegador
-      event_id: `${purchaseData.orderId}_${purchaseData.timestamp || Date.now()}`,
+      event_id: `purchase_${purchaseData.orderId}`, // determinístico: mesmo ID do browser (/obrigado) para deduplicação Meta
       event_source_url: 'https://www.maracujazeropragas.com/obrigado',
       action_source: 'other', // ✅ Server-side via webhook (não 'website')
       ...(userData.client_ip_address && { client_ip_address: userData.client_ip_address }),
