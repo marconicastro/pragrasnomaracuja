@@ -88,15 +88,6 @@ export async function POST(request: NextRequest) {
       });
     }
     
-    // Capturar IP dos headers (CRÍTICO para EQM +1.68% conversões!)
-    const client_ip_address = 
-      request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ||
-      request.headers.get('x-real-ip') ||
-      request.headers.get('cf-connecting-ip') ||
-      undefined;
-    
-    console.log('📍 IP capturado do webhook:', client_ip_address || 'não disponível');
-    
     // ⚠️ NORMALIZAÇÃO CRÍTICA: Normalizar dados do webhook para padrão Facebook
     // Garante que todos os dados sigam o padrão do Facebook antes de usar
     const originalData = {
@@ -139,14 +130,16 @@ export async function POST(request: NextRequest) {
       timestamp: payload.data.paidAt ? new Date(payload.data.paidAt).getTime() : Date.now()
     };
     
-    // Enriquecer userData com IP (se não tiver no KV)
+    // fbc/fbp: dado guardado no KV; se faltar, o que a Cakto devolver.
+    // IP e user agent só do KV: os headers deste request são da Cakto, não do comprador.
     const enrichedUserData = {
       ...userData,
-      client_ip_address: userData?.client_ip_address || client_ip_address
+      fbc: userData?.fbc || payload.data.fbc || undefined,
+      fbp: userData?.fbp || payload.data.fbp || undefined
     };
     
     // Enviar Purchase para GTM Server-Side (ao invés de Meta CAPI direto)
-    const result = await sendPurchaseToGTM(purchaseData, enrichedUserData || {});
+    const result = await sendPurchaseToGTM(purchaseData, enrichedUserData);
     
     // 4. Log de performance
     const duration = Date.now() - startTime;

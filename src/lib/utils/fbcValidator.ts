@@ -34,10 +34,10 @@ export function isValidFbcFormat(fbc: string): boolean {
 }
 
 /**
- * Valida se fbc está dentro da janela válida (24 horas)
+ * Valida se fbc está dentro da janela válida (90 dias)
  * 
  * @param fbc - Facebook Click ID
- * @returns true se fbc é válido e dentro da janela de 24h
+ * @returns true se fbc é válido e dentro da janela de 90 dias
  */
 export function isValidFbcTimestamp(fbc: string): boolean {
   if (!isValidFbcFormat(fbc)) return false;
@@ -58,10 +58,10 @@ export function isValidFbcTimestamp(fbc: string): boolean {
   
   const diff = now - fbcTime;
   
-  // Janela válida: 24 horas (86400000 ms)
-  const VALID_WINDOW_MS = 24 * 60 * 60 * 1000;
+  // Janela válida: 90 dias (mesma duração do cookie _fbc)
+  const VALID_WINDOW_MS = 90 * 24 * 60 * 60 * 1000;
   
-  // fbc deve ser do passado (não futuro) e dentro de 24h
+  // fbc deve ser do passado (não futuro) e dentro de 90 dias
   return diff >= 0 && diff <= VALID_WINDOW_MS;
 }
 
@@ -84,7 +84,7 @@ export function validateFbc(fbc: string): {
   }
   
   if (!isValidFbcTimestamp(fbc)) {
-    return { valid: false, reason: 'fbc timestamp outside valid window (24h)' };
+    return { valid: false, reason: 'fbc timestamp outside valid window (90 dias)' };
   }
   
   return { valid: true };

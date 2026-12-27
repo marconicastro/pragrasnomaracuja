@@ -286,6 +286,8 @@ export default function App() {
     }
 
     // Salvar fbp/fbc + ATTRIBUTION + GEOLOCALIZAÇÃO no Vercel KV para Offline Conversions (Purchase via webhook)
+    // fbc salvo no KV, reaproveitado na URL do checkout
+    let fbcDoClique: string | undefined;
     try {
       const { getMetaCookies, getAttributionInsights, getAdvancedUserData } = await import('@/lib/advancedDataPersistence');
       const metaCookies = getMetaCookies();
@@ -340,7 +342,7 @@ export default function App() {
       if (fbclidFromUrl && fbclidFromUrl.length >= 20) {
         // ✅ Criar novo fbc baseado no fbclid da URL (clique atual)
         // Formato: fb.1.{timestamp}.{fbclid}
-        const timestamp = Math.floor(Date.now() / 1000); // Timestamp em segundos
+        const timestamp = Date.now(); // Meta espera milissegundos no fbc
         fbcToUse = `fb.1.${timestamp}.${fbclidFromUrl}`;
         console.log('✅ Novo fbc criado a partir do fbclid da URL (clique atual):', {
           fbclid: fbclidFromUrl.substring(0, 20) + '...',
@@ -352,6 +354,8 @@ export default function App() {
           fbc: metaCookies.fbc.substring(0, 50) + '...'
         });
       }
+      
+      fbcDoClique = fbcToUse;
       
       // 🔍 DEBUG: Log do fbc antes de enviar
       console.log('🔍 DEBUG fbc antes de enviar para save-tracking:', {
@@ -567,7 +571,8 @@ export default function App() {
     const { getMetaCookies } = await import('@/lib/advancedDataPersistence');
     const metaCookies = getMetaCookies();
     if (metaCookies.fbp) checkoutUrl.searchParams.set('fbp', metaCookies.fbp);
-    if (metaCookies.fbc) checkoutUrl.searchParams.set('fbc', metaCookies.fbc);
+    const fbcCheckout = fbcDoClique || metaCookies.fbc;
+    if (fbcCheckout) checkoutUrl.searchParams.set('fbc', fbcCheckout);
     
     // ===== 4. UTMs (preservar atribuição de ads) =====
     const { getUTMAttribution } = await import('@/lib/utmTracking');
