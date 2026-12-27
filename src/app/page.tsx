@@ -697,12 +697,14 @@ export default function App() {
 
   return (
     <div className="min-h-screen bg-white text-[#17211b] pb-24 sm:pb-0">
-      <header id="topo" className="relative min-h-[86svh] flex items-end bg-[#173b28] text-white">
-        <Image src="/travamento-ponteiras.jpg" alt="Mão segurando uma ponteira de maracujazeiro com folhas pequenas e enroladas" fill priority sizes="100vw" className="object-cover" />
-        <div className="absolute inset-0 bg-gradient-to-t from-[#173b28] via-[#173b28]/80 to-transparent" />
-        <div className={'relative w-full px-5 pb-8 pt-40 ' + coluna}>
-          <h1 className={display.className + ' text-[3.25rem] sm:text-7xl font-bold leading-[0.95] text-balance mb-4'}>{c.topo.titulo}</h1>
-          <p className="text-lg mb-6">{c.topo.sub}</p>
+      <header id="topo" className="bg-[#173b28] text-white">
+        <div className="relative h-[46svh] min-h-72 sm:h-[60svh]">
+          <Image src="/travamento-ponteiras.jpg" alt="Mão segurando uma ponteira de maracujazeiro com folhas pequenas e enroladas" fill priority sizes="100vw" className="object-cover object-[center_55%]" />
+          <div className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-[#173b28] to-transparent" />
+        </div>
+        <div className={'px-5 pt-3 pb-8 ' + coluna}>
+          <h1 className={display.className + ' text-[2.75rem] sm:text-7xl font-bold leading-[0.98] text-balance mb-3'}>{c.topo.titulo}</h1>
+          <p className="text-lg mb-5">{c.topo.sub}</p>
           <button type="button" onClick={scrollToCheckout} className={botao + ' w-full sm:w-auto'}>{c.topo.botao}</button>
         </div>
       </header>
