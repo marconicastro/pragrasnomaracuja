@@ -12,10 +12,8 @@ export const conteudo = {
   },
   sinais: {
     titulo: 'O que olhar na sua lavoura',
-    itens: [
-      { src: '/travamento-ponteiras.jpg', w: 640, h: 853, titulo: 'Ponteira que não desenvolve', texto: 'Brotação curta, folhas novas pequenas e enroladas.' },
-      { src: '/frutos-manchados.jpg', w: 640, h: 295, titulo: 'Fruto manchado', texto: 'Casca marcada perde valor na hora da venda.' },
-    ],
+    // Confirmar o diagnostico desta foto antes de publicar
+    fruto: { titulo: 'Fruto manchado', texto: 'Casca marcada perde valor na hora da venda.', alt: 'Frutos verdes de maracujá com manchas claras na casca' },
     dica: {
       titulo: 'Teste rápido de campo',
       texto: 'Bata a ponteira ou a flor sobre uma folha de papel branco. O trips aparece como um risquinho claro ou escuro, de 1 a 2 mm, se mexendo.',
@@ -24,6 +22,9 @@ export const conteudo = {
   ciclo: {
     titulo: 'As 4 fases do trips',
     intro: 'Quem mira só no adulto deixa as outras fases para trás, e a praga volta.',
+    naPlanta: 'Na planta',
+    noSolo: 'No solo',
+    fecho: 'Do adulto saem novos ovos, e o ciclo recomeça.',
     fases: [
       { nome: 'Ovo', texto: 'Fica dentro do tecido da planta, protegido.' },
       { nome: 'Ninfa', texto: 'Raspa e suga as partes novas: brotos, botões e flores.' },
@@ -31,14 +32,9 @@ export const conteudo = {
       { nome: 'Adulto', texto: 'Voa, reinfesta a área e põe novos ovos.' },
     ],
   },
-  erros: {
-    titulo: 'Erros que custam caro',
-    itens: [
-      'Agir só quando o adulto já está em toda parte',
-      'Esquecer ovos, ninfas e pupas',
-      'Copiar a receita do vizinho sem olhar a própria lavoura',
-      'Comprar o produto mais caro achando que resolve sozinho',
-    ],
+  virose: {
+    titulo: 'Virose do endurecimento é outra história',
+    texto: 'O endurecimento dos frutos é causado por vírus (no Brasil, principalmente o CABMV), transmitido por pulgões e por ferramentas e mãos contaminadas. Não é dano do trips. Se suspeitar de virose, procure um agrônomo para confirmar.',
   },
   solucao: {
     titulo: 'Antes de gastar com calda, saiba o que você está combatendo',
@@ -47,17 +43,10 @@ export const conteudo = {
       { titulo: 'Com método', itens: ['Olha ponteira e flor antes de decidir', 'Considera as 4 fases da praga', 'Decide pelo que vê na própria lavoura'] },
     ],
   },
+  // Preencher SO a partir do PDF final entregue pela Cakto. Vazio = nao aparece em producao.
   guia: {
     titulo: 'O que vem no guia',
-    itens: [
-      { titulo: 'Ciclo do trips', texto: 'Ovo, ninfa, pupa e adulto: onde cada fase fica e por que mirar só no adulto não resolve.' },
-      { titulo: 'Monitoramento', texto: 'Como olhar ponteira, flor e fruto e registrar o que você vê na própria lavoura.' },
-      { titulo: 'Nível de ação', texto: 'Critérios para decidir quando agir, sem aplicar no escuro.' },
-      { titulo: 'Rotação de modos de ação', texto: 'Como alternar modos de ação para não selecionar praga resistente.' },
-      { titulo: 'Controle biológico', texto: 'Inimigos naturais e cuidados para não eliminá-los junto com a praga.' },
-      { titulo: 'Práticas culturais', texto: 'Manejos da área que reduzem a pressão da praga.' },
-      { titulo: 'Plano de manejo', texto: 'Um passo a passo para juntar tudo na rotina da lavoura.' },
-    ],
+    itens: [] as { titulo: string; texto: string }[],
   },
   // Só preencher com conteúdo real. Vazio = a seção não aparece.
   depoimentos: [] as { nome: string; cidade: string; texto: string }[],
@@ -78,10 +67,10 @@ export const conteudo = {
   },
   oferta: {
     titulo: 'Guia de Controle de Trips no Maracujá',
-    itens: ['Ciclo do trips: ovo, ninfa, pupa e adulto', 'Monitoramento na lavoura', 'Nível de ação: quando agir', 'Rotação de modos de ação', 'Controle biológico', 'Práticas culturais', 'Plano de manejo'],
+    capa: '', // capa limpa do guia final, ex.: '/capa-guia.webp'
     preco: 'R$ 39,90',
     garantia: 'Garantia de 30 dias. Pagamento processado pela Cakto.',
-    botao: 'COMPRAR AGORA',
+    botao: 'Comprar agora',
   },
   aviso: 'Este material é educativo e não substitui o receituário agronômico. Defensivos só com receita de profissional habilitado. Os resultados variam conforme a lavoura, o clima e o manejo.',
   contato: 'maracujalucrativo@gmail.com',

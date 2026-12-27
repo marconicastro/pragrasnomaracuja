@@ -212,6 +212,25 @@ export default function App() {
     };
   }, []); // Array vazio - executar apenas uma vez
 
+  // Espacos "aguardando PDF" aparecem so no preview
+  const [isPreview, setIsPreview] = useState(false);
+  // Barra fixa some enquanto o topo ou a oferta estao na tela
+  const [mostrarBarra, setMostrarBarra] = useState(false);
+
+  useEffect(() => {
+    setIsPreview(isTrackingDisabled());
+    const visiveis = new Set<Element>();
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((e) => (e.isIntersecting ? visiveis.add(e.target) : visiveis.delete(e.target)));
+      setMostrarBarra(visiveis.size === 0);
+    });
+    ['topo', 'checkout'].forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) observer.observe(el);
+    });
+    return () => observer.disconnect();
+  }, []);
+
   // Função para abrir o modal de pré-checkout
   const openPreCheckoutModal = (event: React.MouseEvent) => {
     event.preventDefault();
@@ -220,6 +239,13 @@ export default function App() {
 
   // Função para processar os dados do pré-checkout e redirecionar
   const handlePreCheckoutSubmit = async (formData) => {
+    // Preview: nao salva nada e nao abre o checkout real
+    if (isTrackingDisabled()) {
+      setIsPreCheckoutModalOpen(false);
+      window.alert('Preview: o checkout está desligado. Em produção, este botão abre a Cakto.');
+      return;
+    }
+
     console.log('🚀 Dados recebidos do formulário:', formData);
     
     // Processamento rápido dos dados essenciais
@@ -647,76 +673,108 @@ export default function App() {
     openPreCheckoutModal(event);
   };
 
-  const botao = 'rounded-md bg-[#f2c230] hover:bg-[#ffd44d] text-[#14301f] font-bold text-lg px-8 py-4 shadow-lg cursor-pointer focus-visible:outline-4 focus-visible:outline-[#5b2a86]';
-  const titulo = display.className + ' text-4xl sm:text-5xl font-bold leading-none';
-  const faseCor = ['#2f6b3c', '#5b2a86', '#7a4a2a', '#14301f'];
+  const botao = 'min-h-14 rounded-lg bg-[#f3c11b] hover:bg-[#ffd23f] text-[#173b28] font-bold text-lg px-8 py-4 cursor-pointer focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-[#4b2472]';
+  const titulo = display.className + ' text-4xl sm:text-5xl font-bold leading-[1.02] text-balance';
+  const coluna = 'max-w-2xl mx-auto';
+  const temGuia = c.guia.itens.length > 0;
+
+  const aguardando = (texto: string) => (
+    <div className="rounded-lg border-2 border-dashed border-[#8a8f87] p-6 text-center text-[#4d554e]">
+      <strong className="block">Aguardando o PDF final</strong>
+      {texto} Este aviso só aparece no preview.
+    </div>
+  );
+
+  const fase = (nome: string) => {
+    const f = c.ciclo.fases.find((item) => item.nome === nome)!;
+    return (
+      <li key={f.nome}>
+        <strong className={display.className + ' block text-3xl font-bold'}>{f.nome}</strong>
+        {f.texto}
+      </li>
+    );
+  };
 
   return (
-    <div className="min-h-screen bg-white text-[#18211b] pb-24 sm:pb-0">
-      <header className="relative min-h-[88svh] flex items-end bg-[#14301f] text-white">
-        <Image src="/travamento-ponteiras.jpg" alt="Mão segurando ponteira de maracujazeiro com folhas enroladas" fill priority sizes="100vw" className="object-cover" />
-        <div className="absolute inset-0 bg-gradient-to-t from-[#14301f] via-[#14301f]/75 to-transparent" />
-        <div className="relative w-full max-w-3xl mx-auto px-5 pb-10 pt-40">
-          <h1 className={display.className + ' text-[3.25rem] sm:text-7xl font-bold leading-[0.95] mb-4'}>{c.topo.titulo}</h1>
-          <p className="text-lg mb-6 max-w-xl">{c.topo.sub}</p>
+    <div className="min-h-screen bg-white text-[#17211b] pb-24 sm:pb-0">
+      <header id="topo" className="relative min-h-[86svh] flex items-end bg-[#173b28] text-white">
+        <Image src="/travamento-ponteiras.jpg" alt="Mão segurando uma ponteira de maracujazeiro com folhas pequenas e enroladas" fill priority sizes="100vw" className="object-cover" />
+        <div className="absolute inset-0 bg-gradient-to-t from-[#173b28] via-[#173b28]/80 to-transparent" />
+        <div className={'relative w-full px-5 pb-8 pt-40 ' + coluna}>
+          <h1 className={display.className + ' text-[3.25rem] sm:text-7xl font-bold leading-[0.95] text-balance mb-4'}>{c.topo.titulo}</h1>
+          <p className="text-lg mb-6">{c.topo.sub}</p>
           <button type="button" onClick={scrollToCheckout} className={botao + ' w-full sm:w-auto'}>{c.topo.botao}</button>
         </div>
       </header>
 
       <main>
-        <section className="bg-[#5b2a86] text-white px-5 py-8">
-          <div className="max-w-3xl mx-auto">
-            <h2 className={display.className + ' text-3xl font-bold leading-none mb-2'}>{c.clima.titulo}</h2>
+        <section className="bg-[#4b2472] text-white px-5 py-8">
+          <div className={coluna}>
+            <h2 className={display.className + ' text-3xl font-bold leading-tight mb-2'}>{c.clima.titulo}</h2>
             <p>{c.clima.texto}</p>
           </div>
         </section>
 
         <section className="px-5 py-14">
-          <div className="max-w-3xl mx-auto">
+          <div className={coluna}>
             <h2 className={titulo + ' mb-6'}>{c.sinais.titulo}</h2>
-            <div className="grid grid-cols-2 gap-3">
-              {c.sinais.itens.slice(1).map((item, i) => (
-                <figure key={item.src} className={i === 0 ? 'col-span-2' : 'col-span-2 sm:col-span-2'}>
-                  <Image src={item.src} alt={item.titulo} width={item.w} height={item.h} sizes="(max-width: 768px) 100vw, 768px" className={'w-full rounded-lg object-cover ' + (i === 0 ? 'h-auto' : 'h-80 sm:h-96')} />
-                  <figcaption className="pt-3 pb-4"><strong className="block text-lg">{item.titulo}</strong>{item.texto}</figcaption>
-                </figure>
-              ))}
-            </div>
-            <div className="bg-[#f2c230] rounded-lg p-5">
-              <strong className={display.className + ' block text-3xl font-bold mb-1'}>{c.sinais.dica.titulo}</strong>
-              <p>{c.sinais.dica.texto}</p>
-            </div>
+            <figure className="mb-10">
+              <Image src="/frutos-manchados.jpg" alt={c.sinais.fruto.alt} width={640} height={295} sizes="(max-width: 672px) 100vw, 672px" className="w-full h-auto rounded-lg" />
+              <figcaption className="pt-3"><strong className="block text-lg">{c.sinais.fruto.titulo}</strong>{c.sinais.fruto.texto}</figcaption>
+            </figure>
+
+            <h3 className={display.className + ' text-3xl font-bold mb-2'}>{c.sinais.dica.titulo}</h3>
+            <p className="mb-4">{c.sinais.dica.texto}</p>
+            {/* Desenho da folha com escala. Nao e foto. */}
+            <svg viewBox="0 0 320 190" role="img" aria-label="Desenho de uma folha de papel com pequenos riscos, ao lado de uma escala de 2 milímetros" className="w-full h-auto rounded-lg bg-[#173b28]">
+              <rect x="22" y="16" width="276" height="158" fill="#ffffff" transform="rotate(-2 160 95)" />
+              <g stroke="#6b5416" strokeWidth="3" strokeLinecap="round">
+                <path d="M74 58l11 4M132 100l4 -11M198 52l12 1M228 112l-10 6M96 128l9 -7M170 134l12 3" />
+              </g>
+              <circle cx="204" cy="52" r="17" fill="none" stroke="#4b2472" strokeWidth="2" />
+              <path d="M198 78h12M198 73v10M210 73v10" stroke="#17211b" strokeWidth="1.5" />
+              <text x="204" y="97" textAnchor="middle" fontSize="12" fill="#17211b">2 mm</text>
+              <text x="160" y="163" textAnchor="middle" fontSize="11" fill="#4d554e">Desenho ilustrativo, fora de escala</text>
+            </svg>
           </div>
         </section>
 
-        <section className="bg-[#14301f] text-white px-5 py-14">
-          <div className="max-w-3xl mx-auto">
+        <section className="bg-[#173b28] text-white pt-14">
+          <div className={'px-5 ' + coluna}>
             <h2 className={titulo + ' mb-3'}>{c.ciclo.titulo}</h2>
-            <p className="text-green-100 mb-8">{c.ciclo.intro}</p>
-            <ol className="relative">
-              <span aria-hidden="true" className="absolute left-7 top-7 bottom-7 w-1 bg-[#f2c230]" />
-              {c.ciclo.fases.map((fase, i) => (
-                <li key={fase.nome} className="relative flex gap-4 pb-6 last:pb-0">
-                  <span className={display.className + ' shrink-0 w-14 h-14 rounded-full border-4 border-[#f2c230] flex items-center justify-center text-2xl font-bold'} style={{ backgroundColor: faseCor[i] }}>{i + 1}</span>
-                  <span className="pt-1"><strong className={display.className + ' block text-2xl font-bold'}>{fase.nome}</strong>{fase.texto}</span>
-                </li>
-              ))}
-            </ol>
-            <p className="mt-6 font-semibold text-[#f2c230]">Do adulto saem novos ovos, e o ciclo recomeça.</p>
+            <p className="mb-8">{c.ciclo.intro}</p>
+            <h3 className="font-semibold text-[#f3c11b] mb-4">{c.ciclo.naPlanta}</h3>
+            <ul className="space-y-5 pb-8">{['Ovo', 'Ninfa', 'Adulto'].map(fase)}</ul>
+          </div>
+          <div className="bg-[#5a3a24] border-t-4 border-[#c08a5c] px-5 py-8">
+            <div className={coluna}>
+              <h3 className="font-semibold text-[#f3c11b] mb-4">{c.ciclo.noSolo}</h3>
+              <ul>{['Pupa'].map(fase)}</ul>
+              <p className="mt-5">{c.ciclo.fecho}</p>
+            </div>
           </div>
         </section>
 
         <section className="px-5 py-14">
-          <div className="max-w-3xl mx-auto">
+          <div className={coluna}>
+            <div className="border-l-8 border-[#4b2472] bg-[#f4f0f8] rounded-r-lg p-5">
+              <h2 className={display.className + ' text-3xl font-bold leading-tight mb-2'}>{c.virose.titulo}</h2>
+              <p>{c.virose.texto}</p>
+            </div>
+          </div>
+        </section>
+
+        <section className="px-5 pb-14">
+          <div className={coluna}>
             <h2 className={titulo + ' mb-6'}>{c.solucao.titulo}</h2>
-            <div className="grid gap-4 sm:grid-cols-2">
+            <div className="grid gap-6 sm:grid-cols-2 mb-8">
               {c.solucao.colunas.map((col, i) => (
-                <div key={col.titulo} className={'rounded-lg p-5 ' + (i === 0 ? 'bg-[#f1efee]' : 'bg-[#e6f2e4] border-2 border-[#2f6b3c]')}>
+                <div key={col.titulo} className={'border-t-4 pt-3 ' + (i === 0 ? 'border-[#a33a1f]' : 'border-[#2f6b3c]')}>
                   <h3 className={display.className + ' text-3xl font-bold mb-3'}>{col.titulo}</h3>
                   <ul className="space-y-3">
                     {col.itens.map((item) => (
                       <li key={item} className="flex gap-2">
-                        {i === 0 ? <X className="w-5 h-5 mt-0.5 shrink-0 text-[#a33a1f]" /> : <Check className="w-5 h-5 mt-0.5 shrink-0 text-[#2f6b3c]" />}
+                        {i === 0 ? <X aria-hidden="true" className="w-5 h-5 mt-0.5 shrink-0 text-[#a33a1f]" /> : <Check aria-hidden="true" className="w-5 h-5 mt-0.5 shrink-0 text-[#2f6b3c]" />}
                         {item}
                       </li>
                     ))}
@@ -724,49 +782,55 @@ export default function App() {
                 </div>
               ))}
             </div>
+            <button type="button" onClick={scrollToCheckout} className={botao + ' w-full'}>{c.topo.botao}</button>
           </div>
         </section>
 
-        <section className="px-5 py-14">
-          <div className="max-w-3xl mx-auto">
-            <h2 className={titulo + ' mb-6'}>{c.guia.titulo}</h2>
-            <ul className="space-y-4">
-              {c.guia.itens.map((item) => (
-                <li key={item.titulo} className="flex gap-3">
-                  <Check className="w-6 h-6 mt-0.5 shrink-0 text-[#2f6b3c]" />
-                  <span><strong className="block text-lg">{item.titulo}</strong>{item.texto}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </section>
-
-        {c.paginas.length > 0 && (
-          <section className="px-5 py-14">
-            <div className="max-w-3xl mx-auto">
-              <h2 className={titulo + ' mb-6'}>Veja o guia por dentro</h2>
-              <div className="flex gap-3 overflow-x-auto snap-x">
-                {c.paginas.map((pg) => (
-                  <Image key={pg.src} src={pg.src} alt={pg.alt} width={600} height={850} className="w-64 h-auto shrink-0 snap-start rounded-lg border" />
-                ))}
-              </div>
+        {(temGuia || isPreview) && (
+          <section className="px-5 py-14 bg-[#f2f4ef]">
+            <div className={coluna}>
+              <h2 className={titulo + ' mb-6'}>{c.guia.titulo}</h2>
+              {temGuia ? (
+                <ul className="space-y-4">
+                  {c.guia.itens.map((item) => (
+                    <li key={item.titulo} className="border-b border-[#cfd5cb] pb-4">
+                      <strong className="block text-lg">{item.titulo}</strong>{item.texto}
+                    </li>
+                  ))}
+                </ul>
+              ) : aguardando('A lista do que o guia entrega entra aqui.')}
             </div>
           </section>
         )}
 
-        <section className="bg-[#f1efee] px-5 py-14">
-          <div className="max-w-3xl mx-auto">
-            <h2 className={titulo + ' mb-3'}>{c.autor.nome}</h2>
+        {(c.paginas.length > 0 || isPreview) && (
+          <section className="px-5 py-14">
+            <div className={coluna}>
+              <h2 className={titulo + ' mb-6'}>Veja o guia por dentro</h2>
+              {c.paginas.length > 0 ? (
+                <div className="flex gap-3 overflow-x-auto snap-x">
+                  {c.paginas.map((pg) => (
+                    <Image key={pg.src} src={pg.src} alt={pg.alt} width={600} height={850} className="w-64 h-auto shrink-0 snap-start rounded-lg border" />
+                  ))}
+                </div>
+              ) : aguardando('Aqui entram 3 páginas reais.')}
+            </div>
+          </section>
+        )}
+
+        <section className="px-5 py-12 border-t border-[#d9ddd6]">
+          <div className={coluna}>
+            <h2 className={display.className + ' text-3xl font-bold mb-2'}>{c.autor.titulo}</h2>
             <p className="text-lg">{c.autor.texto}</p>
           </div>
         </section>
 
         {c.depoimentos.length > 0 && (
           <section className="px-5 py-14">
-            <div className="max-w-3xl mx-auto space-y-6">
+            <div className={coluna + ' space-y-6'}>
               <h2 className={titulo}>Quem já usou</h2>
               {c.depoimentos.map((d) => (
-                <blockquote key={d.nome} className="border-l-4 border-[#5b2a86] pl-4">
+                <blockquote key={d.nome} className="border-l-4 border-[#4b2472] pl-4">
                   <p className="text-lg mb-2">{d.texto}</p>
                   <footer>{d.nome}, {d.cidade}</footer>
                 </blockquote>
@@ -775,15 +839,19 @@ export default function App() {
           </section>
         )}
 
-        <section id="checkout" className="bg-[#14301f] px-5 py-14">
+        <section id="checkout" className="bg-[#4b2472] px-5 py-14">
           <div className="max-w-md mx-auto bg-white rounded-xl p-6 text-center">
-            <Image src="/ebook-logo.webp" alt={c.oferta.titulo} width={260} height={260} className="mx-auto rounded-lg mb-4" />
-            <h2 className={display.className + ' text-4xl font-bold leading-none mb-4'}>{c.oferta.titulo}</h2>
-            <ul className="text-left space-y-2 mb-5">
-              {c.oferta.itens.map((item) => (
-                <li key={item} className="flex gap-2"><Check className="w-5 h-5 mt-0.5 shrink-0 text-[#2f6b3c]" />{item}</li>
-              ))}
-            </ul>
+            {c.oferta.capa ? (
+              <Image src={c.oferta.capa} alt={'Capa do ' + c.oferta.titulo} width={260} height={368} className="mx-auto mb-5 w-52 h-auto rounded-md border" />
+            ) : isPreview && <div className="mb-5">{aguardando('A capa limpa entra aqui.')}</div>}
+            <h2 className={display.className + ' text-4xl font-bold leading-none text-balance mb-4'}>{c.oferta.titulo}</h2>
+            {temGuia && (
+              <ul className="text-left space-y-2 mb-5">
+                {c.guia.itens.map((item) => (
+                  <li key={item.titulo} className="flex gap-2"><Check aria-hidden="true" className="w-5 h-5 mt-0.5 shrink-0 text-[#2f6b3c]" />{item.titulo}</li>
+                ))}
+              </ul>
+            )}
             <p className={display.className + ' text-6xl font-bold mb-4'}>{c.oferta.preco}</p>
             <button type="button" id="botao-compra-allpes" onClick={handleCheckoutRedirect} className={botao + ' w-full text-xl'}>
               {c.oferta.botao}
@@ -793,27 +861,29 @@ export default function App() {
         </section>
 
         <section className="px-5 py-14">
-          <div className="max-w-3xl mx-auto">
-            <h2 className={titulo + ' mb-6'}>{c.faq.titulo}</h2>
+          <div className={coluna}>
+            <h2 className={titulo + ' mb-4'}>{c.faq.titulo}</h2>
             {c.faq.itens.map((q) => (
-              <details key={q.p} className="border-b border-[#d6d3d1] py-4">
-                <summary className="font-semibold text-lg cursor-pointer">{q.p}</summary>
-                <p className="pt-2">{q.r}</p>
+              <details key={q.p} className="border-b border-[#d9ddd6]">
+                <summary className="font-semibold text-lg cursor-pointer py-4">{q.p}</summary>
+                <p className="pb-4">{q.r}</p>
               </details>
             ))}
           </div>
         </section>
       </main>
 
-      <footer className="px-5 py-8 text-center text-sm border-t border-[#d6d3d1]">
+      <footer className="px-5 py-8 text-center text-sm border-t border-[#d9ddd6]">
         <p className="max-w-2xl mx-auto mb-4">{c.aviso}</p>
         <p className="mb-2">Contato: {c.contato}</p>
-        <a href="/privacidade" className="underline">Política de Privacidade</a>
+        <a href="/privacidade" className="inline-block py-3 underline">Política de Privacidade</a>
       </footer>
 
-      <div className="fixed bottom-0 inset-x-0 z-40 bg-white/95 border-t border-[#d9d1bd] p-3 sm:hidden">
-        <button type="button" onClick={scrollToCheckout} className={botao + ' w-full'}>{c.topo.botao}</button>
-      </div>
+      {mostrarBarra && (
+        <div className="fixed bottom-0 inset-x-0 z-40 bg-white border-t border-[#d9ddd6] p-3 sm:hidden">
+          <button type="button" onClick={scrollToCheckout} className={botao + ' w-full'}>{c.topo.botao}</button>
+        </div>
+      )}
 
       {/* Modal de Pré-Checkout */}
       <PreCheckoutModal
