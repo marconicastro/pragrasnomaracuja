@@ -202,33 +202,7 @@ export function pushToDataLayer(eventData: DataLayerEvent, eventId?: string): vo
     window.dataLayer.push(eventDataWithMeta);
   
     // ✅ DEBUG COMPLETO: Sempre logar para diagnóstico (mesmo em produção)
-    console.log('🔍 DEBUG GTM - DataLayer Push:', {
-      event: eventDataWithMeta.event,
-      event_id: finalEventId,
-      action_source: eventDataWithMeta.action_source,
-      has_user_data: !!eventDataWithMeta.user_data,
-      user_data_keys: eventDataWithMeta.user_data ? Object.keys(eventDataWithMeta.user_data) : [],
-      user_data_summary: eventDataWithMeta.user_data ? {
-        has_email: !!eventDataWithMeta.user_data.email_address,
-        has_phone: !!eventDataWithMeta.user_data.phone_number,
-        has_user_id: !!eventDataWithMeta.user_data.user_id,
-        has_fbp: !!eventDataWithMeta.user_data.fbp,
-        has_fbc: !!eventDataWithMeta.user_data.fbc,
-        has_city: !!eventDataWithMeta.user_data.city,
-        has_state: !!eventDataWithMeta.user_data.region,
-        has_zip: !!eventDataWithMeta.user_data.postal_code,
-        has_country: !!eventDataWithMeta.user_data.country,
-        has_client_user_agent: !!eventDataWithMeta.user_data.client_user_agent
-      } : null,
-      custom_data: {
-        value: eventDataWithMeta.value,
-        currency: eventDataWithMeta.currency,
-        content_ids: eventDataWithMeta.content_ids,
-        num_items: eventDataWithMeta.num_items
-      },
-      timestamp: new Date().toISOString(),
-      dataLayer_index: window.dataLayer.length - 1
-    });
+    
     
     // ✅ Salvar no localStorage para comparação posterior (útil para debug)
     if (typeof Storage !== 'undefined') {
@@ -260,7 +234,7 @@ export function pushToDataLayer(eventData: DataLayerEvent, eventId?: string): vo
     }
     
   } catch (error) {
-    console.error('❌ Erro ao enviar para DataLayer:', error);
+    
   }
 }
 

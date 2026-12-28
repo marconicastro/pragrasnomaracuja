@@ -126,7 +126,7 @@ export async function getIPGeolocation(): Promise<IPGeolocation | null> {
       
       // SO retorna se tiver dados REAIS
       if (!data.country_code) {
-        console.warn('IP geolocation API retornou dados invalidos');
+        
         return null;
       }
       
@@ -138,7 +138,7 @@ export async function getIPGeolocation(): Promise<IPGeolocation | null> {
       };
     }
   } catch (error) {
-    console.debug('IP geolocation nao disponivel');
+    
   }
   
   // Se falhar, retorna NULL (ZERO dados fake!)
@@ -219,7 +219,7 @@ export function captureProgressiveData(field: string, value: string): void {
       break;
   }
   
-  console.debug('?? Progressive data captured:', field);
+  
 }
 
 export function getProgressiveData(): typeof progressiveData {
@@ -390,12 +390,12 @@ export async function enrichColdEvent(): Promise<EnrichedEventData> {
             country: geo.country
           }, false); // Sem consent ainda (s? geo p?blica)
           
-          console.log('?? Geolocaliza??o salva no localStorage para uso futuro!');
+          
         }
       }
       // Se API falhar, NAO adiciona nada (ZERO dados fake!)
     } catch (error) {
-      console.debug('Erro ao obter geolocation, continuando sem localizacao');
+      
       // NAO adiciona dados fake!
     }
   }
@@ -419,11 +419,7 @@ export async function enrichColdEvent(): Promise<EnrichedEventData> {
   // 6. Calcular Data Quality Score
   const dataQualityScore = calculateColdEventQuality(user_data);
   
-  console.log('?? Cold event enriched:', {
-    fields: Object.keys(user_data).length,
-    dataQualityScore,
-    sources
-  });
+  
   
   return {
     user_data,

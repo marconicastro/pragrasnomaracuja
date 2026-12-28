@@ -74,7 +74,7 @@ async function getLocationByIP(ip: string): Promise<Partial<ClientInfo>> {
     const data = await response.json();
     
     if (data.status === 'fail') {
-      console.warn('❌ Falha na API principal (ip-api.com):', data.message);
+      
       return await getLocationByIPBackup1(ip);
     }
     
@@ -97,7 +97,7 @@ async function getLocationByIP(ip: string): Promise<Partial<ClientInfo>> {
     
     // Se dados críticos faltarem, tentar API backup para completar
     if (!locationData.region || !locationData.postalCode) {
-      console.log('🔄 Dados incompletos na API principal (region/zip), tentando backup...');
+      
       const backupData = await getLocationByIPBackup1(ip);
       
       // Complementar apenas os dados faltantes
@@ -109,11 +109,11 @@ async function getLocationByIP(ip: string): Promise<Partial<ClientInfo>> {
       };
     }
     
-    console.log('✅ API principal funcionou com dados completos');
+    
     return locationData;
     
   } catch (error) {
-    console.error('❌ Erro na API principal:', error);
+    
     return await getLocationByIPBackup1(ip);
   }
 }
@@ -121,7 +121,7 @@ async function getLocationByIP(ip: string): Promise<Partial<ClientInfo>> {
 // API Backup 1: ipgeolocation.io (gratuito)
 async function getLocationByIPBackup1(ip: string): Promise<Partial<ClientInfo>> {
   try {
-    console.log('🔄 Tentando API Backup 1 (ipgeolocation.io)...');
+    
     
     const response = await fetch(`https://api.ipgeolocation.io/ipgeo?apiKey=free&ip=${ip}&fields=country_code2,country_name,state_prov,city,zipcode,latitude,longitude,time_zone,isp,organization`);
     
@@ -148,7 +148,7 @@ async function getLocationByIPBackup1(ip: string): Promise<Partial<ClientInfo>> 
     
     // Se ainda faltar dados críticos, tentar próxima API
     if (!locationData.region || !locationData.postalCode) {
-      console.log('🔄 Dados ainda incompletos no Backup 1, tentando Backup 2...');
+      
       const backupData = await getLocationByIPBackup2(ip);
       
       return {
@@ -159,11 +159,11 @@ async function getLocationByIPBackup1(ip: string): Promise<Partial<ClientInfo>> 
       };
     }
     
-    console.log('✅ API Backup 1 funcionou');
+    
     return locationData;
     
   } catch (error) {
-    console.error('❌ Erro na API Backup 1:', error);
+    
     return await getLocationByIPBackup2(ip);
   }
 }
@@ -171,7 +171,7 @@ async function getLocationByIPBackup1(ip: string): Promise<Partial<ClientInfo>> 
 // API Backup 2: ipapi.co (gratuito)
 async function getLocationByIPBackup2(ip: string): Promise<Partial<ClientInfo>> {
   try {
-    console.log('🔄 Tentando API Backup 2 (ipapi.co)...');
+    
     
     const response = await fetch(`https://ipapi.co/${ip}/json/`);
     
@@ -198,7 +198,7 @@ async function getLocationByIPBackup2(ip: string): Promise<Partial<ClientInfo>> 
     
     // Se ainda faltar dados, tentar última API
     if (!locationData.region || !locationData.postalCode) {
-      console.log('🔄 Dados ainda incompletos no Backup 2, tentando Backup 3...');
+      
       const backupData = await getLocationByIPBackup3(ip);
       
       return {
@@ -209,11 +209,11 @@ async function getLocationByIPBackup2(ip: string): Promise<Partial<ClientInfo>> 
       };
     }
     
-    console.log('✅ API Backup 2 funcionou');
+    
     return locationData;
     
   } catch (error) {
-    console.error('❌ Erro na API Backup 2:', error);
+    
     return await getLocationByIPBackup3(ip);
   }
 }
@@ -221,7 +221,7 @@ async function getLocationByIPBackup2(ip: string): Promise<Partial<ClientInfo>> 
 // API Backup 3: ip-api.com (endpoint alternativo)
 async function getLocationByIPBackup3(ip: string): Promise<Partial<ClientInfo>> {
   try {
-    console.log('🔄 Tentando API Backup 3 (ip-api.com alternativo)...');
+    
     
     const response = await fetch(`http://ip-api.com/json/${ip}`);
     
@@ -232,7 +232,7 @@ async function getLocationByIPBackup3(ip: string): Promise<Partial<ClientInfo>> 
     const data = await response.json();
     
     if (data.status === 'fail') {
-      console.warn('❌ Todas as APIs falharam, usando dados padrão Brasil');
+      
       return getDefaultBrazilData(ip);
     }
     
@@ -252,18 +252,18 @@ async function getLocationByIPBackup3(ip: string): Promise<Partial<ClientInfo>> 
       lon: data.lon
     };
     
-    console.log('✅ API Backup 3 funcionou');
+    
     return locationData;
     
   } catch (error) {
-    console.error('❌ Erro na API Backup 3:', error);
+    
     return getDefaultBrazilData(ip);
   }
 }
 
 // Dados padrão Brasil (último recurso)
 function getDefaultBrazilData(ip: string): Partial<ClientInfo> {
-  console.log('🇧🇷 Usando dados padrão Brasil (último recurso)');
+  
   
   return {
     ip: ip,
@@ -286,7 +286,7 @@ export async function GET(request: Request) {
   try {
     // 1. Obter IP real do cliente
     const clientIP = getClientIP(request);
-    console.log('🌐 IP do cliente detectado:', clientIP);
+    
     
     // 2. Obter informações de geolocalização com múltiplos backups
     const locationData = await getLocationByIP(clientIP);
@@ -309,14 +309,7 @@ export async function GET(request: Request) {
     };
     
     // 4. Log para debug
-    console.log('📍 Informações completas do cliente:', {
-      ip: clientInfo.ip,
-      city: clientInfo.city,
-      region: clientInfo.region,
-      country: clientInfo.country,
-      postalCode: clientInfo.postalCode,
-      source: 'api/client-info'
-    });
+    
     
     // 5. Retornar dados
     return NextResponse.json({
@@ -326,7 +319,7 @@ export async function GET(request: Request) {
     });
     
   } catch (error) {
-    console.error('❌ Erro na API client-info:', error);
+    
     
     return NextResponse.json({
       success: false,

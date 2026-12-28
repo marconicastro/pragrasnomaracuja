@@ -94,7 +94,7 @@ export default function PreCheckoutModal({ isOpen, onClose, onSubmit }: PreCheck
       await onSubmit(data);
       reset();
     } catch (error) {
-      console.error('Erro ao enviar formulário:', error);
+      
     } finally {
       setIsSubmitting(false);
     }

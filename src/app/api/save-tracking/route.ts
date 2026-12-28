@@ -17,9 +17,41 @@ import {
  * Salva dados no Vercel KV para uso posterior em Offline Conversions (Purchase)
  */
 
+// Rate limit simples por IP (instância): 20 req/min
+const hits = new Map<string, { count: number; reset: number }>();
+function rateLimited(ip: string): boolean {
+  const now = Date.now();
+  const h = hits.get(ip);
+  if (!h || now > h.reset) { hits.set(ip, { count: 1, reset: now + 60_000 }); return false; }
+  h.count += 1;
+  return h.count > 20;
+}
+const str = (v: unknown, max = 300): string | undefined =>
+  typeof v === 'string' && v.length <= max ? v : undefined;
+
 export async function POST(request: NextRequest) {
   try {
-    const data = await request.json();
+    const origin = request.headers.get('origin');
+    if (origin && !/^https:\/\/(www\.)?maracujazeropragas\.com$/.test(origin)) {
+      return NextResponse.json({ error: 'Origin not allowed' }, { status: 403 });
+    }
+    const ipKey = request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || 'unknown';
+    if (rateLimited(ipKey)) {
+      return NextResponse.json({ error: 'Too many requests' }, { status: 429 });
+    }
+    const raw = await request.text();
+    if (raw.length > 20_000) {
+      return NextResponse.json({ error: 'Payload too large' }, { status: 413 });
+    }
+    const data = JSON.parse(raw);
+    if (!data || typeof data !== 'object' || Array.isArray(data)) {
+      return NextResponse.json({ error: 'Invalid payload' }, { status: 400 });
+    }
+    // Só strings curtas nos campos conhecidos; resto é descartado
+    for (const k of Object.keys(data)) {
+      if (typeof data[k] === 'string' && data[k].length > 2000) data[k] = undefined;
+      else if (data[k] !== undefined && !['string','number','boolean'].includes(typeof data[k])) data[k] = undefined;
+    }
     
     // CRÍTICO: Capturar IP dos headers (EQM +1.68% conversões!)
     const client_ip_address = 
@@ -28,7 +60,7 @@ export async function POST(request: NextRequest) {
       request.headers.get('cf-connecting-ip') ||
       undefined;
     
-    console.log('📍 IP capturado do request:', client_ip_address || 'não disponível');
+    
     
     const { 
       email, fbp, fbc, firstName, lastName, phone, city, state, zip,
@@ -51,11 +83,8 @@ export async function POST(request: NextRequest) {
       client_user_agent
     } = data;
     
-    if (!email) {
-      return NextResponse.json(
-        { error: 'Email is required' },
-        { status: 400 }
-      );
+    if (!str(email) || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      return NextResponse.json({ error: 'Valid email is required' }, { status: 400 });
     }
     
     // ⚠️ NORMALIZAÇÃO CRÍTICA: Normalizar TODOS os dados para padrão Facebook antes de salvar
@@ -75,17 +104,7 @@ export async function POST(request: NextRequest) {
     const fbcToSave = (fbc && fbc !== 'undefined' && fbc !== 'null') ? fbc : undefined;
     
     // 🔍 DEBUG: Log do que será salvo
-    console.log('🔍 DEBUG dados recebidos para salvar no KV:', {
-      email: normalizedEmail,
-      hasFbp: !!fbp,
-      hasFbc: !!fbc,
-      fbcOriginal: fbc || 'null',
-      fbcToSave: fbcToSave || 'null',
-      fbcWasFiltered: fbc && fbc !== fbcToSave,
-      hasFirstName: !!normalizedFirstName,
-      hasPhone: !!normalizedPhone,
-      hasCity: !!normalizedCity
-    });
+    
     
     const success = await saveUserTracking({
       email: normalizedEmail,  // ✅ Normalizado
@@ -146,10 +165,10 @@ export async function POST(request: NextRequest) {
     }
     
   } catch (error: any) {
-    console.error('Error saving tracking data:', error);
+    
     return NextResponse.json({
       success: false,
-      error: error.message
+      error: 'Failed to save tracking data'
     }, { status: 500 });
   }
 }

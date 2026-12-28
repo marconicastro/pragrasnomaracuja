@@ -35,11 +35,11 @@ export async function getClientInfo(): Promise<ClientInfo> {
   try {
     // Verificar cache
     if (clientInfoCache && (Date.now() - cacheTimestamp) < CACHE_DURATION) {
-      console.log('📦 Usando client info do cache');
+      
       return clientInfoCache;
     }
 
-    console.log('🌐 Obtendo client info em tempo real...');
+    
     
     const response = await fetch('/api/client-info', {
       method: 'GET',
@@ -64,18 +64,12 @@ export async function getClientInfo(): Promise<ClientInfo> {
     clientInfoCache = result.data;
     cacheTimestamp = Date.now();
 
-    console.log('✅ Client info obtida com sucesso:', {
-      ip: result.data.ip,
-      city: result.data.city,
-      state: result.data.state,
-      zip: result.data.zip,
-      country: result.data.country
-    });
+    
 
     return result.data;
 
   } catch (error) {
-    console.error('❌ Erro ao obter client info:', error);
+    
     
     // Retornar dados básicos como fallback
     const fallbackData: ClientInfo = {
@@ -100,7 +94,7 @@ export async function getClientInfo(): Promise<ClientInfo> {
 export function clearClientInfoCache(): void {
   clientInfoCache = null;
   cacheTimestamp = 0;
-  console.log('🗑️ Cache de client info limpo');
+  
 }
 
 /**
@@ -154,20 +148,12 @@ export async function getEnrichedClientData(persistedData?: any) {
       })
     };
 
-    console.log('🎯 Dados enriquecidos combinados:', {
-      hasPersistedData: !!persistedData,
-      hasRealIP: !!enrichedData.client_ip_address,
-      city: enrichedData.ct,
-      state: enrichedData.st,
-      zip: enrichedData.zip,
-      country: enrichedData.country,
-      source: enrichedData.client_info_source
-    });
+    
 
     return enrichedData;
 
   } catch (error) {
-    console.error('❌ Erro ao enriquecer dados do cliente:', error);
+    
     
     // Fallback básico
     return {

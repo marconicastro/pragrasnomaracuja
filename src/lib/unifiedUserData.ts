@@ -40,15 +40,15 @@ interface CompleteUserData {
  * 3. Padrões seguros - GARANTE COBERTURA
  */
 export async function getCompleteUserData(): Promise<CompleteUserData> {
-  console.group('🔍 SISTEMA UNIFICADO - Obtendo Dados Completos');
+  
   
   // 1. Obter dados persistidos (formulário)
   const persistedData = getPersistedUserData();
-  console.log('📦 Dados Persistidos:', persistedData ? '✅ Disponíveis' : '❌ Não encontrados');
+  
   
   // 2. Obter geolocalização automática (API)
   const locationData = await getBestAvailableLocation();
-  console.log('🌍 Geolocalização API:', locationData);
+  
   
   // 3. COMBINAR INTELIGENTEMENTE
   const completeData: CompleteUserData = {
@@ -69,8 +69,8 @@ export async function getCompleteUserData(): Promise<CompleteUserData> {
     source: determineSource(persistedData, locationData)
   };
   
-  console.log('🎯 DADOS COMPLETOS GERADOS:', completeData);
-  console.groupEnd();
+  
+  
   
   return completeData;
 }
@@ -129,7 +129,7 @@ export async function formatCompleteUserDataForMeta(): Promise<{
     formattedData.zp = completeData.zip.replace(/\D/g, '');
   }
   
-  console.log('📤 Dados formatados para Meta:', formattedData);
+  
   return formattedData;
 }
 
@@ -149,7 +149,7 @@ async function hashData(data: string | null | undefined): Promise<string | null>
     const hashHex = hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
     return hashHex;
   } catch (error) {
-    console.error('Erro no hash:', error);
+    
     return null;
   }
 }
@@ -189,7 +189,7 @@ export async function getHashedUserDataForMeta(): Promise<{
     client_user_agent: formattedData.client_user_agent
   };
   
-  console.log('🔐 Dados hasheados para Meta:', hashedData);
+  
   return hashedData;
 }
 
@@ -205,15 +205,15 @@ export async function getStandardizedUserData() {
  * Debug: Compara qualidade dos dados antes/depois
  */
 export async function debugDataQuality() {
-  console.group('📊 ANÁLISE DE QUALIDADE DE DADOS');
+  
   
   // Dados antigos (apenas persistidos)
   const oldData = formatUserDataForMeta(getPersistedUserData());
-  console.log('📦 Dados Antigos (apenas persistidos):', oldData);
+  
   
   // Dados novos (completos)
   const newData = await formatCompleteUserDataForMeta();
-  console.log('🚀 Dados Novos (completos + API):', newData);
+  
   
   // Comparação
   const comparison = {
@@ -225,8 +225,8 @@ export async function debugDataQuality() {
     total_fields_after: Object.values(newData).filter(v => v).length
   };
   
-  console.log('📈 MELHORIAS OBTIDAS:', comparison);
-  console.groupEnd();
+  
+  
   
   return comparison;
 }

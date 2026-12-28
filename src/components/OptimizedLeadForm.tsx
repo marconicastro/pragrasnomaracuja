@@ -84,7 +84,7 @@ export function OptimizedLeadForm({
       }, 2000);
       
     } catch (error) {
-      console.error('Erro no formulário:', error);
+      
       alert('Erro ao enviar formulário. Tente novamente.');
     } finally {
       setIsSubmitting(false);

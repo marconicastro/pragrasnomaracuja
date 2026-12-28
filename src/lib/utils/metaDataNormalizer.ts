@@ -228,7 +228,7 @@ export function logNormalization(
   }
   
   if (Object.keys(changes).length > 0) {
-    console.log(`🔧 ${context} - Dados alterados:`, changes);
+    
   }
 }
 
