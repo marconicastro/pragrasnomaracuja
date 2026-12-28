@@ -505,7 +505,8 @@ export async function sendOfflinePurchase(
           const parts = sanitizedFbc.split('.');
           const fbcTimestamp = parseInt(parts[2]);
           const now = Math.floor(Date.now() / 1000);
-          const diff = now - fbcTimestamp;
+          // fbc novo usa milissegundos (13 dígitos); os antigos, segundos
+          const diff = now - (parts[2]?.length === 13 ? Math.floor(fbcTimestamp / 1000) : fbcTimestamp);
           const diffHours = (diff / 3600).toFixed(2);
           
           console.warn('⚠️ fbc inválido detectado:', fbcValidation.reason);
