@@ -60,7 +60,7 @@ export default function RootLayout({
           id="cakto-tracker"
           src="https://api.cakto.com.br/api/product/checkout/tracker.js"
           strategy="afterInteractive"
-          data-offer="h7zcd2w_988145"
+          data-offer="hacr962_605077"
         />)}
         <ConsentBanner />
         {children}

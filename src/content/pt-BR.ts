@@ -46,7 +46,13 @@ export const conteudo = {
   // Preencher SO a partir do PDF final entregue pela Cakto. Vazio = nao aparece em producao.
   guia: {
     titulo: 'O que vem no guia',
-    itens: [] as { titulo: string; texto: string }[],
+    itens: [
+      { titulo: '36 páginas em PDF', texto: 'Guia Premium Trips no Maracujá, edição dez/2026, com acesso pela área de membros da Cakto.' },
+      { titulo: 'Reconhecer e monitorar', texto: 'Sinais na ponteira, na flor e no fruto, teste da folha branca e armadilhas azuis.' },
+      { titulo: 'Manejo por fase', texto: 'Ciclo do trips, manejo cultural, controle biológico e regras de rotação de grupos, sem calendário de pulverização.' },
+      { titulo: 'Aplicação com critério', texto: 'Horário protegendo a mamangava, segurança, carência e conferência do registro no Agrofit.' },
+      { titulo: 'Plano e fichas', texto: 'Plano de 4 semanas e fichas imprimíveis de monitoramento e de rotação/aplicação.' },
+    ],
   },
   // Só preencher com conteúdo real. Vazio = a seção não aparece.
   depoimentos: [] as { nome: string; cidade: string; texto: string }[],
@@ -67,7 +73,7 @@ export const conteudo = {
   },
   oferta: {
     titulo: 'Guia de Controle de Trips no Maracujá',
-    capa: '', // capa limpa do guia final, ex.: '/capa-guia.webp'
+    capa: '/capa-guia.svg',
     preco: 'R$ 39,90',
     garantia: 'Garantia de 30 dias. Pagamento processado pela Cakto.',
     botao: 'Comprar agora',
