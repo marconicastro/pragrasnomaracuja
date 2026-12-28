@@ -649,7 +649,7 @@ export default function App() {
       action: 'scroll_to_checkout'
     });
     
-    document.getElementById('checkout')?.scrollIntoView({ behavior: 'smooth' });
+    document.getElementById('checkout')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
 
   // Função principal de checkout (REDIRECIONAMENTO)
@@ -703,13 +703,13 @@ export default function App() {
   return (
     <div className="min-h-screen bg-white text-[#17211b] pb-24 sm:pb-0">
       <header id="topo" className="bg-[#173b28] text-white">
-        <div className="relative h-[46svh] min-h-72 sm:h-[60svh]">
+        <div className="relative h-[34svh] min-h-56 sm:h-[60svh] sm:min-h-72">
           <Image src="/travamento-ponteiras.jpg" alt="Mão segurando uma ponteira de maracujazeiro com folhas pequenas e enroladas" fill priority sizes="100vw" className="object-cover object-[center_55%]" />
           <div className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-[#173b28] to-transparent" />
         </div>
-        <div className={'px-5 pt-3 pb-8 ' + coluna}>
-          <h1 className={display.className + ' text-[2.75rem] sm:text-7xl font-bold leading-[0.98] text-balance mb-3'}>{c.topo.titulo}</h1>
-          <p className="text-lg mb-5">{c.topo.sub}</p>
+        <div className={'px-5 pt-3 pb-6 sm:pb-8 ' + coluna}>
+          <h1 className={display.className + ' text-[2.35rem] sm:text-7xl font-bold leading-[0.98] text-balance mb-3'}>{c.topo.titulo}</h1>
+          <p className="text-base sm:text-lg mb-4 sm:mb-5">{c.topo.sub}</p>
           <button type="button" onClick={scrollToCheckout} className={botao + ' w-full sm:w-auto'}>{c.topo.botao}</button>
         </div>
       </header>
@@ -722,7 +722,7 @@ export default function App() {
           </div>
         </section>
 
-        <section className="px-5 py-14">
+        <section className="px-5 py-10 sm:py-14">
           <div className={coluna}>
             <h2 className={titulo + ' mb-6'}>{c.sinais.titulo}</h2>
             <figure className="mb-10">
@@ -762,7 +762,7 @@ export default function App() {
           </div>
         </section>
 
-        <section className="px-5 py-14">
+        <section className="px-5 py-10 sm:py-14">
           <div className={coluna}>
             <div className="border-l-8 border-[#4b2472] bg-[#f4f0f8] rounded-r-lg p-5">
               <h2 className={display.className + ' text-3xl font-bold leading-tight mb-2'}>{c.virose.titulo}</h2>
@@ -794,7 +794,7 @@ export default function App() {
         </section>
 
         {(temGuia || isPreview) && (
-          <section className="px-5 py-14 bg-[#f2f4ef]">
+          <section className="px-5 py-10 sm:py-14 bg-[#f2f4ef]">
             <div className={coluna}>
               <h2 className={titulo + ' mb-6'}>{c.guia.titulo}</h2>
               {temGuia ? (
@@ -811,7 +811,7 @@ export default function App() {
         )}
 
         {(c.paginas.length > 0 || isPreview) && (
-          <section className="px-5 py-14">
+          <section className="px-5 py-10 sm:py-14">
             <div className={coluna}>
               <h2 className={titulo + ' mb-6'}>Veja o guia por dentro</h2>
               {c.paginas.length > 0 ? (
@@ -833,7 +833,7 @@ export default function App() {
         </section>
 
         {c.depoimentos.length > 0 && (
-          <section className="px-5 py-14">
+          <section className="px-5 py-10 sm:py-14">
             <div className={coluna + ' space-y-6'}>
               <h2 className={titulo}>Quem já usou</h2>
               {c.depoimentos.map((d) => (
@@ -846,28 +846,28 @@ export default function App() {
           </section>
         )}
 
-        <section id="checkout" className="bg-[#4b2472] px-5 py-14">
-          <div className="max-w-md mx-auto bg-white rounded-xl p-6 text-center">
+        <section id="checkout" className="bg-[#4b2472] px-4 py-8 sm:px-5 sm:py-14 scroll-mt-3">
+          <div className="max-w-md mx-auto bg-white rounded-xl p-5 sm:p-6 text-center">
             {c.oferta.capa ? (
-              <Image src={c.oferta.capa} alt={'Capa do ' + c.oferta.titulo} width={260} height={368} className="mx-auto mb-5 w-52 h-auto rounded-md border" />
+              <Image src={c.oferta.capa} alt={'Capa do ' + c.oferta.titulo} width={260} height={368} className="mx-auto mb-3 sm:mb-5 w-28 sm:w-52 h-auto rounded-md border" />
             ) : isPreview && <div className="mb-5">{aguardando('A capa limpa entra aqui.')}</div>}
-            <h2 className={display.className + ' text-4xl font-bold leading-none text-balance mb-4'}>{c.oferta.titulo}</h2>
+            <h2 className={display.className + ' text-3xl sm:text-4xl font-bold leading-none text-balance mb-3 sm:mb-4'}>{c.oferta.titulo}</h2>
             {temGuia && (
-              <ul className="text-left space-y-2 mb-5">
+              <ul className="text-left space-y-1.5 sm:space-y-2 mb-4 sm:mb-5 text-[15px] leading-snug sm:text-base">
                 {c.guia.itens.map((item) => (
                   <li key={item.titulo} className="flex gap-2"><Check aria-hidden="true" className="w-5 h-5 mt-0.5 shrink-0 text-[#2f6b3c]" />{item.titulo}</li>
                 ))}
               </ul>
             )}
-            <p className={display.className + ' text-6xl font-bold mb-4'}>{c.oferta.preco}</p>
+            <p className={display.className + ' text-5xl sm:text-6xl font-bold mb-3 sm:mb-4'}>{c.oferta.preco}</p>
             <button type="button" id="botao-compra-allpes" onClick={handleCheckoutRedirect} className={botao + ' w-full text-xl'}>
               {c.oferta.botao}
             </button>
-            <p className="text-sm mt-3">{c.oferta.garantia}</p>
+            <p className="text-[13px] sm:text-sm mt-3">{c.oferta.garantia}</p>
           </div>
         </section>
 
-        <section className="px-5 py-14">
+        <section className="px-5 py-10 sm:py-14">
           <div className={coluna}>
             <h2 className={titulo + ' mb-4'}>{c.faq.titulo}</h2>
             {c.faq.itens.map((q) => (
@@ -887,7 +887,7 @@ export default function App() {
       </footer>
 
       {mostrarBarra && (
-        <div className="fixed bottom-0 inset-x-0 z-40 bg-white border-t border-[#d9ddd6] p-3 sm:hidden">
+        <div className="fixed bottom-0 inset-x-0 z-40 bg-white border-t border-[#d9ddd6] px-3 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:hidden">
           <button type="button" onClick={scrollToCheckout} className={botao + ' w-full'}>{c.topo.botao}</button>
         </div>
       )}
