@@ -35,7 +35,7 @@ function ObrigadoContent() {
       //    - Buscar email do localStorage (do Lead)
       //    - Buscar dados do usuário via API (KV)
       //    - Gerar order_id temporário (webhook garante com order_id real)
-      //    - Disparar Purchase via browser (EQM 9.3 via CAPIG!)
+      //    - Disparar Purchase via browser (deduplicado com o webhook)
       
       let finalOrderId = orderId;
       let finalEmail = email;
@@ -60,7 +60,7 @@ function ObrigadoContent() {
       }
       
       // PASSO 3: Se ainda não tiver orderId, gerar temporário
-      // IMPORTANTE: Webhook já enviou com order_id real, então este é só para EQM 9.3
+      // IMPORTANTE: Webhook já enviou com order_id real; browser é complementar
       // Meta deduplica por event_id único OU por email + timestamp
       if (!finalOrderId) {
         // Tentar buscar do sessionStorage (se salvamos antes)
@@ -68,13 +68,13 @@ function ObrigadoContent() {
       }
       
       // Sem order_id real nao dispara Purchase no browser (ID temporario duplicaria a venda na Meta; webhook garante).
-      // PASSO 4: Disparar Purchase via browser (EQM 9.3 via CAPIG!)
+      // PASSO 4: Disparar Purchase via browser
       if (finalEmail && finalOrderId && !purchaseSent) {
         try {
-          console.log('🎉 Disparando Purchase via browser (EQM 9.3 via CAPIG):', {
+          console.log('🎉 Disparando Purchase via browser:', {
             orderId: finalOrderId,
             email: finalEmail,
-            via: 'Browser + CAPIG Gateway',
+            via: 'Browser',
             source: orderId ? 'URL params' : 'localStorage + API fallback',
             note: 'Webhook já enviou com order_id real (backup garantido)'
           });
@@ -94,13 +94,13 @@ function ObrigadoContent() {
               purchase_source: 'cakto_success_page',
               purchase_method: 'credit_card',
               // IMPORTANTE: Marcar como browser event para diferenciação
-              fb_event_source: 'browser_capig',
+              fb_event_source: 'browser',
               fb_tracking_version: '2.0_elite_browser'
             }
           );
           
           setPurchaseSent(true);
-          console.log('✅ Purchase enviado via browser + CAPIG (EQM 9.3 garantido!)');
+          console.log('✅ Purchase enviado via browser');
           console.log('ℹ️ Nota: Webhook também enviará (deduplicação automática pelo Meta)');
         } catch (error) {
           console.error('❌ Erro ao disparar Purchase:', error);
@@ -132,7 +132,7 @@ function ObrigadoContent() {
         
         {/* Subtítulo */}
         <p className="text-lg text-gray-600 mb-8">
-          Obrigado pela sua confiança. Seu pedido está sendo processado e você receberá os detalhes por email.
+          Obrigado pela sua confiança. Seu acesso ao guia fica na área de membros da Cakto (Cakto Members), com o e-mail usado na compra.
         </p>
         
         {/* Informações do Pedido */}
@@ -148,9 +148,9 @@ function ObrigadoContent() {
           <div className="flex items-start gap-3 text-left">
             <CheckCircle className="w-5 h-5 text-green-600 mt-0.5 flex-shrink-0" />
             <div>
-              <p className="font-semibold text-gray-900">Verifique seu email</p>
+              <p className="font-semibold text-gray-900">Entre na área de membros</p>
               <p className="text-sm text-gray-600">
-                {email ? `Enviamos os detalhes para ${email}` : 'Enviamos os detalhes para seu email'}
+                {email ? `Use o e-mail da compra: ${email}` : 'Use o e-mail informado na compra'}
               </p>
             </div>
           </div>
@@ -160,7 +160,7 @@ function ObrigadoContent() {
             <div>
               <p className="font-semibold text-gray-900">Acesso ao produto</p>
               <p className="text-sm text-gray-600">
-                Você receberá o link de acesso em instantes
+                O Guia Premium Trips no Maracujá (PDF, 36 páginas) está disponível para leitura e download na área de membros da Cakto. Se não encontrar, fale com o suporte no WhatsApp comercial final 3772.
               </p>
             </div>
           </div>
@@ -172,8 +172,8 @@ function ObrigadoContent() {
             <p className="font-semibold mb-2">🔍 Debug - Status do Tracking:</p>
             <ul className="space-y-1">
               <li>✅ PageView: Enviado</li>
-              <li>{purchaseSent ? '✅' : '⏳'} Purchase: {purchaseSent ? 'Enviado via browser + CAPIG' : 'Processando...'}</li>
-              <li>📊 EQM esperado: 9.3 (via CAPIG)</li>
+              <li>{purchaseSent ? '✅' : '⏳'} Purchase: {purchaseSent ? 'Enviado via browser' : 'Processando...'}</li>
+              <li>📊 EMQ medido em 27/12/2026: Purchase 6,9/10 (meta 9+)</li>
               <li>🔄 Deduplicação: Automática (event_id único)</li>
             </ul>
           </div>

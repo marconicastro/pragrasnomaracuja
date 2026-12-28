@@ -884,6 +884,7 @@ export default function App() {
         <p className="max-w-2xl mx-auto mb-4">{c.aviso}</p>
         <p className="mb-2">Contato: {c.contato}</p>
         <a href="/privacidade" className="inline-block py-3 underline">Política de Privacidade</a>
+        <a href="/termos" className="inline-block py-3 px-3 underline">Termos de Uso</a>
       </footer>
 
       {mostrarBarra && (
