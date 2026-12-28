@@ -35,7 +35,7 @@ export default function OptimizedImage({
 
   const handleError = () => {
     setImageError(true);
-    console.error(`❌ Erro ao carregar imagem: ${src}`);
+    
   };
 
   const handleLoad = () => {

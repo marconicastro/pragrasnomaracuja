@@ -96,21 +96,21 @@ export function validateCaktoWebhook(
 ): boolean {
   try {
     if (!payload.secret) {
-      console.error('? Webhook sem campo "secret"');
+      
       return false;
     }
     
     // Compara??o segura
     if (payload.secret !== expectedSecret) {
-      console.error('? Secret inv?lido no webhook');
+      
       return false;
     }
     
-    console.log('? Webhook Cakto validado com sucesso');
+    
     return true;
     
   } catch (error) {
-    console.error('? Erro ao validar webhook:', error);
+    
     return false;
   }
 }
@@ -189,7 +189,7 @@ export async function getUserDataByEmailOrPhone(
       
       if (userData) {
         matchedBy = 'email';
-        console.log('✅ User data encontrado por EMAIL:', email);
+        
       }
     }
     
@@ -207,14 +207,14 @@ export async function getUserDataByEmailOrPhone(
       
       if (userData) {
         matchedBy = 'phone';
-        console.log('✅ User data encontrado por TELEFONE:', phone);
+        
       }
     }
     
     await prisma.$disconnect();
     
     if (!userData) {
-      console.warn('⚠️ User data NÃO encontrado:', { email, phone });
+      
       return null;
     }
     
@@ -231,7 +231,7 @@ export async function getUserDataByEmailOrPhone(
     };
     
   } catch (error) {
-    console.error('? Erro ao buscar user data:', error);
+    
     return null;
   }
 }
@@ -267,21 +267,7 @@ export async function getUserDataFromKVOrPrisma(
     const kvData = await getUserTracking(email, phone);
     
     if (kvData) {
-      console.log('✅ User data encontrado no Vercel KV:', {
-        email: kvData.email,
-        hasFbp: !!kvData.fbp,
-        hasFbc: !!kvData.fbc,
-        fbc: kvData.fbc ? kvData.fbc.substring(0, 40) + '...' : 'undefined', // 🔍 DEBUG
-        fbcLength: kvData.fbc?.length || 0, // 🔍 DEBUG
-        hasCity: !!kvData.city,
-        hasState: !!kvData.state,
-        hasZip: !!kvData.zip,
-        hasFbclid: !!kvData.fbclid,
-        hasGclid: !!kvData.gclid,
-        city: kvData.city,
-        state: kvData.state,
-        zip: kvData.zip
-      });
+      
       
       // Retornar TODOS os dados (incluindo UTMs, fbclid, gclid, etc)
       return {
@@ -298,10 +284,10 @@ export async function getUserDataFromKVOrPrisma(
         ...kvData
       };
     } else {
-      console.warn('⚠️ User data NÃO encontrado no KV:', { email, phone });
+      
     }
   } catch (error) {
-    console.warn('⚠️ Vercel KV não disponível, tentando Prisma:', error);
+    
   }
   
   // 2. FALLBACK: Usar Prisma se KV não disponível (somente se DATABASE_URL configurado)
@@ -309,11 +295,11 @@ export async function getUserDataFromKVOrPrisma(
     if (process.env.DATABASE_URL) {
       return await getUserDataByEmailOrPhone(email, phone);
     } else {
-      console.warn('⚠️ Prisma não disponível (DATABASE_URL não configurado)');
+      
       return null;
     }
   } catch (error) {
-    console.error('❌ Erro ao buscar no Prisma:', error);
+    
     return null;
   }
 }
@@ -375,16 +361,12 @@ export async function saveUserTrackingData(data: {
     
     await prisma.$disconnect();
     
-    console.log('? User tracking data salvo:', {
-      email: data.email,
-      hasFbp: !!data.fbp,
-      hasFbc: !!data.fbc
-    });
+    
     
     return true;
     
   } catch (error) {
-    console.error('? Erro ao salvar user tracking data:', error);
+    
     return false;
   }
 }
@@ -426,18 +408,7 @@ export async function sendOfflinePurchase(
   
   try {
     // DEBUG: Ver exatamente o que recebemos do KV
-    console.log('🔍 DEBUG - userData recebido do KV:', {
-      hasFbp: !!userData.fbp,
-      hasFbc: !!userData.fbc,
-      hasCity: !!userData.city,
-      hasState: !!userData.state,
-      hasZip: !!userData.zip,
-      city: userData.city,
-      state: userData.state,
-      zip: userData.zip,
-      fbp: userData.fbp ? userData.fbp.substring(0, 30) + '...' : undefined,
-      fbc: userData.fbc ? userData.fbc.substring(0, 40) + '...' : undefined
-    });
+    
     
     const stapeUrl = process.env.NEXT_PUBLIC_STAPE_CONTAINER_URL;
     const pixelId = process.env.NEXT_PUBLIC_META_PIXEL_ID;
@@ -466,40 +437,33 @@ export async function sendOfflinePurchase(
     // Adicionar dados persistidos (CRÍTICO para atribuição!)
     if (userData.fbp) {
       user_data.fbp = userData.fbp;
-      console.log('✅ fbp adicionado');
+      
     } else {
-      console.warn('⚠️ fbp ausente (impacto: -20 DQS)');
+      
     }
     
     // fbc: VALIDAR antes de enviar (Meta rejeita fbc fake/modificado!)
     // CRÍTICO: fbc DEVE ser preservado EXATAMENTE como vem do cookie
     // Qualquer modificação (lowercase, truncamento, etc) causa erro no Meta CAPI
     if (userData.fbc) {
-      console.log('🔍 DEBUG fbc antes de validar:', {
-        fbc: userData.fbc.substring(0, 40) + '...',
-        fbcLength: userData.fbc.length,
-        hasFbc: !!userData.fbc
-      });
+      
       
       const { sanitizeFbc } = await import('./utils/fbcSanitizer');
       const sanitizedFbc = sanitizeFbc(userData.fbc);
       
-      console.log('🔍 DEBUG fbc após sanitizar:', {
-        sanitized: sanitizedFbc ? sanitizedFbc.substring(0, 40) + '...' : 'null',
-        isValid: !!sanitizedFbc
-      });
+      
       
       if (sanitizedFbc) {
         // Validação completa: formato + timestamp dentro de 90 dias
         const fbcValidation = validateFbc(sanitizedFbc);
         
-        console.log('🔍 DEBUG fbc validação:', fbcValidation);
+        
         
         if (fbcValidation.valid) {
           // PRESERVAR EXATAMENTE como está (sem nenhuma modificação!)
           user_data.fbc = sanitizedFbc;
-          console.log('✅ fbc válido, preservado exatamente e dentro da janela de 90 dias');
-          console.log('🔍 fbc preview:', sanitizedFbc.substring(0, 40) + '...');
+          
+          
         } else {
           // DEBUG: Mostrar detalhes do fbc expirado
           const parts = sanitizedFbc.split('.');
@@ -509,29 +473,16 @@ export async function sendOfflinePurchase(
           const diff = now - (parts[2]?.length === 13 ? Math.floor(fbcTimestamp / 1000) : fbcTimestamp);
           const diffHours = (diff / 3600).toFixed(2);
           
-          console.warn('⚠️ fbc inválido detectado:', fbcValidation.reason);
-          console.warn('🔍 DEBUG fbc:', {
-            fbcTimestamp,
-            nowTimestamp: now,
-            diffSeconds: diff,
-            diffHours: `${diffHours}h`,
-            fbcAge: diff > 0 ? `${diffHours}h atrás` : 'futuro',
-            isValidWindow: diff <= 90 * 86400 // 90 dias em segundos
-          });
+          
+          
           // NÃO adicionar fbc inválido!
         }
       } else {
-        console.warn('⚠️ fbc não passou na sanitização básica - não enviando');
-        console.warn('🔍 DEBUG fbc sanitização:', {
-          original: userData.fbc ? userData.fbc.substring(0, 40) + '...' : 'undefined',
-          sanitized: sanitizedFbc
-        });
+        
+        
       }
     } else {
-      console.warn('⚠️ fbc não encontrado em userData:', {
-        hasUserData: !!userData,
-        hasFbc: !!userData?.fbc
-      });
+      
     }
     
     // External ID (session) - NÃO hashear (conforme doc Meta)
@@ -543,7 +494,7 @@ export async function sendOfflinePurchase(
       // Gerar external_id baseado no email NORMALIZADO (fallback se não tiver session)
       // SEMPRE gerar para garantir 100% cobertura!
       user_data.external_id = `purchase_${hashSHA256(normalizedEmail).substring(0, 16)}`;
-      console.log('✅ external_id gerado (fallback):', user_data.external_id);
+      
     }
     
     // Geolocalização (do Lead salvo) - NORMALIZAR E HASHEAR!
@@ -551,25 +502,25 @@ export async function sendOfflinePurchase(
     if (userData.city) {
       const normalizedCity = normalizeCity(userData.city);
       user_data.ct = hashSHA256(normalizedCity);
-      console.log('✅ City adicionada (normalizada):', normalizedCity);
+      
     } else {
-      console.warn('⚠️ City ausente (cobertura reduzida: -5 DQS)');
+      
     }
     
     if (userData.state) {
       const normalizedState = normalizeState(userData.state);
       user_data.st = hashSHA256(normalizedState);
-      console.log('✅ State adicionado (normalizado):', normalizedState);
+      
     } else {
-      console.warn('⚠️ State ausente (cobertura reduzida: -5 DQS)');
+      
     }
     
     if (userData.zip) {
       const normalizedZip = normalizeZip(userData.zip);
       user_data.zp = hashSHA256(normalizedZip);
-      console.log('✅ ZIP adicionado (normalizado):', normalizedZip);
+      
     } else {
-      console.warn('⚠️ ZIP ausente (cobertura reduzida: -3 DQS)');
+      
     }
     
     // País sempre BR (NORMALIZAR E HASHEAR!) - SEMPRE enviar (garante 100% cobertura)
@@ -580,16 +531,16 @@ export async function sendOfflinePurchase(
     // Esses campos NÃO são hasheados (conforme doc Meta)
     if (userData.client_ip_address) {
       user_data.client_ip_address = userData.client_ip_address;
-      console.log('📍 IP adicionado:', userData.client_ip_address);
+      
     } else {
-      console.warn('⚠️ IP ausente (impacto: -1.68% conversões)');
+      
     }
     
     if (userData.client_user_agent) {
       user_data.client_user_agent = userData.client_user_agent;
-      console.log('🖥️ User Agent adicionado:', userData.client_user_agent.substring(0, 50) + '...');
+      
     } else {
-      console.warn('⚠️ User Agent ausente (impacto: -1.68% conversões)');
+      
     }
     
     // Preparar evento - SEMPRE usar timestamp ATUAL (melhor prática)
@@ -597,11 +548,7 @@ export async function sendOfflinePurchase(
     const now = Math.floor(Date.now() / 1000);
     const eventTime = now;
     
-    console.log('🕐 Timestamp do evento:', {
-      unix: eventTime,
-      iso: new Date(eventTime * 1000).toISOString(),
-      local: new Date(eventTime * 1000).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo' })
-    });
+    
     
     // Gerar Event ID usando função centralizada
     const { generateEventId } = await import('./utils/eventId');
@@ -663,9 +610,9 @@ export async function sendOfflinePurchase(
         customData.fb_attribution_journey = userDataTyped.attributionJourney;
       }
       
-      console.log('✅ Attribution data do Lead encontrada e adicionada ao Purchase!');
+      
     } else {
-      console.log('ℹ️ Attribution data não disponível (user não tinha Lead salvo)');
+      
     }
     
     // SOMENTE adicionar UTMs SE tiver dados REAIS do Lead
@@ -680,9 +627,9 @@ export async function sendOfflinePurchase(
       customData.utm_touch_count = userDataTyped.utmTouchCount;
       customData.utm_channels = userDataTyped.utmChannels;
       
-      console.log('✅ UTM data do Lead encontrada e adicionada ao Purchase!');
+      
     } else {
-      console.log('ℹ️ UTM data não disponível (user não tinha UTMs no Lead)');
+      
     }
     
     // Metadata sobre match (SOMENTE se matched)
@@ -718,17 +665,17 @@ export async function sendOfflinePurchase(
       // Validar fbclid: deve ter formato válido (geralmente 24+ caracteres alfanuméricos)
       if (userDataTyped.fbclid && isValidUrlParam(userDataTyped.fbclid) && userDataTyped.fbclid.length >= 20) {
         urlParams.set('fbclid', userDataTyped.fbclid);
-        console.log('✅ fbclid adicionado à URL:', userDataTyped.fbclid.substring(0, 20) + '...');
+        
       } else if (userDataTyped.fbclid) {
-        console.warn('⚠️ fbclid inválido (muito curto ou formato incorreto), não adicionando à URL');
+        
       }
       
       // Validar gclid: deve ter formato válido (geralmente 20+ caracteres)
       if (userDataTyped.gclid && isValidUrlParam(userDataTyped.gclid) && userDataTyped.gclid.length >= 15) {
         urlParams.set('gclid', userDataTyped.gclid);
-        console.log('✅ gclid adicionado à URL:', userDataTyped.gclid.substring(0, 20) + '...');
+        
       } else if (userDataTyped.gclid) {
-        console.warn('⚠️ gclid inválido (muito curto ou formato incorreto), não adicionando à URL');
+        
       }
       
       // UTMs do Lead (first touch ou last touch - prioridade para last touch)
@@ -765,33 +712,14 @@ export async function sendOfflinePurchase(
       // Se tiver parâmetros válidos, adicionar à URL
       if (urlParams.toString()) {
         eventSourceUrl = `${eventSourceUrl}?${urlParams.toString()}`;
-        console.log('✅ event_source_url com parâmetros válidos:', eventSourceUrl.substring(0, 150) + (eventSourceUrl.length > 150 ? '...' : ''));
+        
       } else {
-        console.log('ℹ️ Nenhum parâmetro válido para adicionar à event_source_url');
+        
       }
     }
 
     // DEBUG: Ver o que será enviado no user_data
-    console.log('🔍 DEBUG - user_data final antes de enviar:', {
-      hasEmail: !!user_data.em,
-      hasPhone: !!user_data.ph,
-      hasFirstName: !!user_data.fn,
-      hasLastName: !!user_data.ln,
-      hasCity: !!user_data.ct,
-      hasState: !!user_data.st,
-      hasZip: !!user_data.zp,
-      hasCountry: !!user_data.country,
-      hasFbp: !!user_data.fbp,
-      hasFbc: !!user_data.fbc,
-      hasExternalId: !!user_data.external_id,
-      hasIp: !!user_data.client_ip_address,
-      hasUserAgent: !!user_data.client_user_agent,
-      // Debug: mostrar valores reais (hasheados)
-      cityHash: user_data.ct ? user_data.ct.substring(0, 20) + '...' : undefined,
-      stateHash: user_data.st ? user_data.st.substring(0, 20) + '...' : undefined,
-      zipHash: user_data.zp ? user_data.zp.substring(0, 20) + '...' : undefined,
-      fbpValue: user_data.fbp ? user_data.fbp.substring(0, 30) + '...' : undefined
-    });
+    
     
     // Preparar payload para Meta CAPI (formato padrão)
     const metaPayload: any = {
@@ -808,20 +736,7 @@ export async function sendOfflinePurchase(
     };
     
     // DEBUG: Log do payload completo (apenas user_data para verificar)
-    console.log('🔍 DEBUG - user_data no payload:', JSON.stringify({
-      em: user_data.em ? '***' : undefined,
-      ph: user_data.ph ? '***' : undefined,
-      fn: user_data.fn ? '***' : undefined,
-      ln: user_data.ln ? '***' : undefined,
-      ct: user_data.ct ? user_data.ct.substring(0, 20) + '...' : undefined,
-      st: user_data.st ? user_data.st.substring(0, 20) + '...' : undefined,
-      zp: user_data.zp ? user_data.zp.substring(0, 20) + '...' : undefined,
-      country: user_data.country ? user_data.country.substring(0, 20) + '...' : undefined,
-      fbp: user_data.fbp,
-      fbc: user_data.fbc,
-      external_id: user_data.external_id,
-      client_ip_address: user_data.client_ip_address
-    }, null, 2));
+    
     
     // Preparar payload para CAPIG (formato compatível com Meta CAPI)
     // CAPIG requer pixel_id no payload quando enviado server-side diretamente
@@ -854,21 +769,13 @@ export async function sendOfflinePurchase(
     if (testEventCode) {
       capigPayloadFinal.test_event_code = testEventCode;
       metaPayloadFinal.test_event_code = testEventCode;
-      console.log('🧪 Test Event Code ativado:', testEventCode);
+      
     }
     
-    console.log('📦 Payload CAPIG preparado (com pixel_id - requerido para server-side):', {
-      pixelId: capigPayloadFinal.pixel_id,
-      hasData: !!capigPayloadFinal.data,
-      eventCount: capigPayloadFinal.data?.length,
-      partnerAgent: capigPayloadFinal.partner_agent
-    });
-    console.log('📦 Payload Meta preparado (com pixel_id):', {
-      pixelId: metaPayloadFinal.pixel_id,
-      eventCount: metaPayloadFinal.data?.length
-    });
-    console.log('📊 Purchase Data Quality Score:', dataQualityScore);
-    console.log('🌐 event_source_url:', eventSourceUrl);
+    
+    
+    
+    
     
     // ⚠️ LIMITAÇÃO IDENTIFICADA: Stape CAPIG não suporta server-side events via fetch direto
     // CAPIG funciona apenas para browser events (via fbq + server_event_uri)
@@ -883,15 +790,7 @@ export async function sendOfflinePurchase(
     // não para receber eventos server-side via REST API
     
     // ✅ Enviar direto via Meta CAPI (funciona 100%, DQS 85, EQM ~8.0)
-    console.log('📤 Enviando Purchase via Meta CAPI direto (CAPIG não suporta server-side events):', {
-      orderId: purchaseData.orderId,
-      pixelId,
-      hasFbp: !!userData.fbp,
-      hasFbc: !!userData.fbc,
-      dataQualityScore,
-      eventSourceUrl,
-      motivo: 'CAPIG Stape só funciona para browser events (fbq), não server-side fetch'
-    });
+    
     
     let response;
     const accessToken = process.env.META_ACCESS_TOKEN;
@@ -929,7 +828,7 @@ export async function sendOfflinePurchase(
         custom_data_keys: Object.keys(event.custom_data)
       }))
     };
-    console.log('🔍 DEBUG - Payload completo que será enviado ao Meta:', JSON.stringify(payloadDebug, null, 2));
+    
     
     // Enviar direto (não usar CAPIG para server-side events)
     response = await fetch(metaEndpoint, {
@@ -945,7 +844,7 @@ export async function sendOfflinePurchase(
       throw new Error(`Meta CAPI error: ${response.status} - ${errorText}`);
     }
     
-    console.log('✅ SUCCESS: Purchase enviado via Meta CAPI direto (funcionando 100%!)');
+    
     
     // Parse response (pode ser JSON ou vazio)
     let result: any = {};
@@ -956,21 +855,14 @@ export async function sendOfflinePurchase(
       } else {
         // Resposta vazia (Meta às vezes retorna 200 sem body)
         result = { success: true, events_received: 1 };
-        console.log('ℹ️ Resposta vazia do servidor (assumindo sucesso)');
+        
       }
     } catch (parseError) {
-      console.warn('⚠️ Erro ao parsear resposta (assumindo sucesso se status 200):', parseError);
+      
       result = { success: true, events_received: 1 };
     }
     
-    console.log('✅ Purchase processado:', {
-      orderId: purchaseData.orderId,
-      eventID,
-      via: 'Meta CAPI direto',
-      eventSourceUrl,
-      response: result,
-      motivo: 'CAPIG Stape não suporta server-side events via fetch'
-    });
+    
     
     return { 
       success: true,
@@ -978,7 +870,7 @@ export async function sendOfflinePurchase(
     };
     
   } catch (error: any) {
-    console.error('? Erro ao enviar offline purchase:', error);
+    
     return { 
       success: false, 
       error: error.message 
@@ -1008,11 +900,15 @@ export async function sendPurchaseToGTM(
     external_id?: string;
     client_ip_address?: string;
     client_user_agent?: string;
+    utmFirstSource?: string; utmFirstMedium?: string; utmFirstCampaign?: string;
+    utmLastSource?: string; utmLastMedium?: string; utmLastCampaign?: string;
+    fbclid?: string; gclid?: string;
+    fb_campaign_id?: string; fb_adset_id?: string; fb_ad_id?: string;
   }
 ): Promise<{ success: boolean; error?: string; message?: string }> {
   
   try {
-    console.log('🚀 sendPurchaseToGTM() INICIADA');
+    
     
     const gtmServerUrl = process.env.GTM_SERVER_URL || 'https://event.maracujazeropragas.com';
     // IMPORTANTE: Usar Data Client para processar eventos server-side também
@@ -1020,42 +916,35 @@ export async function sendPurchaseToGTM(
     const clientName = process.env.GTM_WEBHOOK_CLIENT_NAME || 'Data Client';
     const gtmEndpoint = `${gtmServerUrl}/data?client_name=${encodeURIComponent(clientName)}`;
     
-    console.log('📍 GTM Server-Side Endpoint:', gtmEndpoint);
-    console.log('🔧 Client Name:', clientName);
+    
+    
     
     // ✅ Validar e preparar fbc antes de criar user_data
     // Seguindo GUIA_COMPLETO_IMPLEMENTACAO_FBC_PURCHASE_WEBHOOK.md - Passo 5
     let validatedFbc: string | undefined = undefined;
     if (userData.fbc) {
-      console.log('🔍 DEBUG fbc antes de validar:', {
-        fbc: userData.fbc.substring(0, 40) + '...',
-        fbcLength: userData.fbc.length,
-        hasFbc: !!userData.fbc
-      });
+      
       
       // 1. Sanitizar (remove apenas espaços externos)
       const { sanitizeFbc } = await import('./utils/fbcSanitizer');
       const sanitizedFbc = sanitizeFbc(userData.fbc);
       
-      console.log('🔍 DEBUG fbc após sanitizar:', {
-        sanitized: sanitizedFbc ? sanitizedFbc.substring(0, 40) + '...' : 'null',
-        isValid: !!sanitizedFbc
-      });
+      
       
       if (sanitizedFbc) {
         // 2. Validar (formato + timestamp dentro de 90 dias)
         const fbcValidation = validateFbc(sanitizedFbc);
-        console.log('🔍 DEBUG fbc validação:', fbcValidation);
+        
         
         if (fbcValidation.valid) {
           validatedFbc = sanitizedFbc;
-          console.log('✅ fbc válido, será incluído no Purchase');
+          
         } else {
-          console.warn('⚠️ fbc inválido no sendPurchaseToGTM:', fbcValidation.reason);
+          
         }
       }
     } else {
-      console.warn('⚠️ fbc não encontrado em userData');
+      
     }
     
     // Preparar dados no formato DataLayer
@@ -1108,21 +997,29 @@ export async function sendPurchaseToGTM(
       event_source_url: 'https://www.maracujazeropragas.com/obrigado',
       action_source: 'other', // ✅ Server-side via webhook (não 'website')
       ...(userData.client_ip_address && { client_ip_address: userData.client_ip_address }),
-      ...(userData.client_user_agent && { client_user_agent: userData.client_user_agent })
+      ...(userData.client_user_agent && { client_user_agent: userData.client_user_agent }),
+      // UTMs/atribuição guardadas no Lead, agora também no Purchase sGTM
+      custom_data: {
+        ...(userData.utmLastSource && { utm_source: userData.utmLastSource }),
+        ...(userData.utmLastMedium && { utm_medium: userData.utmLastMedium }),
+        ...(userData.utmLastCampaign && { utm_campaign: userData.utmLastCampaign }),
+        ...(userData.utmFirstSource && { utm_first_source: userData.utmFirstSource }),
+        ...(userData.utmFirstMedium && { utm_first_medium: userData.utmFirstMedium }),
+        ...(userData.utmFirstCampaign && { utm_first_campaign: userData.utmFirstCampaign }),
+        ...(userData.fbclid && { fbclid: userData.fbclid }),
+        ...(userData.gclid && { gclid: userData.gclid }),
+        ...(userData.fb_campaign_id && { fb_campaign_id: userData.fb_campaign_id }),
+        ...(userData.fb_adset_id && { fb_adset_id: userData.fb_adset_id }),
+        ...(userData.fb_ad_id && { fb_ad_id: userData.fb_ad_id }),
+      }
     };
     
-    console.log('📤 Enviando Purchase para GTM Server-Side:', {
-      endpoint: gtmEndpoint,
-      orderId: purchaseData.orderId,
-      value: purchaseData.value,
-      hasUserData: !!userData,
-      hasExternalId: !!userData.external_id
-    });
+    
     
     // Log completo do payload para debug
     // IMPORTANTE: GTM Server-Side espera array de eventos
     const payload = [eventData];  // Array de eventos
-    console.log('📦 Payload completo sendo enviado:', JSON.stringify(payload, null, 2));
+    
     
     // Enviar para GTM Server-Side
     // GTM Server-Side processa arrays e coloca dados em [0], então variáveis precisam usar 0.ecommerce.currency
@@ -1140,18 +1037,10 @@ export async function sendPurchaseToGTM(
     const responseHeaders = Object.fromEntries(response.headers.entries());
     const responseText = await response.text();
     
-    console.log('📥 Resposta do GTM Server-Side:', {
-      status: responseStatus,
-      statusText: response.statusText,
-      headers: responseHeaders,
-      body: responseText.substring(0, 500) // Primeiros 500 caracteres
-    });
+    
     
     if (!response.ok) {
-      console.error('❌ Erro na resposta do GTM Server-Side:', {
-        status: responseStatus,
-        body: responseText
-      });
+      
       throw new Error(`GTM Server-Side error: ${responseStatus} - ${responseText}`);
     }
     
@@ -1162,11 +1051,7 @@ export async function sendPurchaseToGTM(
       result = { success: true, rawResponse: responseText };
     }
     
-    console.log('✅ Purchase enviado para GTM Server-Side:', {
-      orderId: purchaseData.orderId,
-      response: result,
-      status: responseStatus
-    });
+    
     
     return {
       success: true,
@@ -1174,10 +1059,10 @@ export async function sendPurchaseToGTM(
     };
     
   } catch (error: any) {
-    console.error('❌ Erro ao enviar Purchase para GTM Server-Side:', error);
+    
     
     // Fallback: tentar enviar via Meta CAPI direto se GTM falhar
-    console.log('🔄 Tentando fallback: enviar via Meta CAPI direto...');
+    
     const fallbackResult = await sendOfflinePurchase(purchaseData, userData);
     
     return {
@@ -1200,17 +1085,11 @@ export async function processCaktoWebhook(
 ): Promise<{ success: boolean; message: string }> {
   
   try {
-    console.log('📤 Webhook Cakto recebido:', {
-      event: payload.event,
-      orderId: payload.data.refId,
-      email: payload.data.customer.email,
-      phone: payload.data.customer.phone,
-      status: payload.data.status
-    });
+    
     
     // Validar se ? um evento de compra aprovada
     if (payload.event !== 'purchase_approved') {
-      console.log(`📤 Evento "${payload.event}" ignorado (n?o ? purchase_approved)`);
+      
       return {
         success: true,
         message: `Evento ${payload.event} recebido mas ignorado`
@@ -1219,7 +1098,7 @@ export async function processCaktoWebhook(
     
     // Validar se o pagamento foi confirmado
     if (payload.data.status !== 'paid') {
-      console.log(`📤 Status "${payload.data.status}" ignorado (n?o ? paid)`);
+      
       return {
         success: true,
         message: `Status ${payload.data.status} ignorado`
@@ -1255,22 +1134,14 @@ export async function processCaktoWebhook(
     );
     
     if (!userData) {
-      console.warn('📤 User data N?O encontrado:', {
-        email: purchaseData.email,
-        phone: purchaseData.phone
-      });
-      console.warn('📤 Purchase ser? enviado sem fbp/fbc (atribui??o pode ser prejudicada)');
+      
+      
     } else {
-      console.log('? User data encontrado:', {
-        matchedBy: userData.matchedBy,
-        email: purchaseData.email,
-        hasFbp: !!userData.fbp,
-        hasFbc: !!userData.fbc
-      });
+      
       
       // Alerta se encontrou por telefone (email diferente)
       if (userData.matchedBy === 'phone') {
-        console.log('📤 Match por TELEFONE! Usu?rio usou email diferente no checkout');
+        
       }
     }
     
@@ -1290,7 +1161,7 @@ export async function processCaktoWebhook(
     };
     
   } catch (error: any) {
-    console.error('? Erro ao processar webhook Cakto:', error);
+    
     return {
       success: false,
       message: error.message

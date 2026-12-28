@@ -1,120 +1,32 @@
 'use client';
 
-import React, { useEffect, useState, Suspense } from 'react';
+import React, { useEffect, useRef, Suspense } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { CheckCircle, Download, ArrowRight } from 'lucide-react';
-import { trackPurchaseElite } from '@/lib/eliteMetaPixelTracking';
 import { trackPageViewElite } from '@/lib/eliteMetaPixelTracking';
 
 function ObrigadoContent() {
   const searchParams = useSearchParams();
-  const [purchaseSent, setPurchaseSent] = useState(false);
+  const pageViewSent = useRef(false);
   
   // Extrair dados da URL (enviados pelo Cakto via success_url)
   const orderId = searchParams.get('order_id') || searchParams.get('id') || searchParams.get('refId');
-  const email = searchParams.get('email');
-  const phone = searchParams.get('phone');
-  const name = searchParams.get('name');
-  const value = searchParams.get('value') || '39.9';
   
-  // Parsear nome (formato: "Nome Sobrenome")
-  const nameParts = name ? name.split(' ') : [];
-  const firstName = nameParts[0] || '';
-  const lastName = nameParts.slice(1).join(' ') || '';
   
   useEffect(() => {
-    // 1. Disparar PageView (obrigatório antes de Purchase)
-    trackPageViewElite({
-      page_name: 'Obrigado - Purchase Success',
-      page_category: 'conversion'
-    });
-    
-    // 2. Aguardar 1s para garantir que PageView foi processado
-    setTimeout(async () => {
-      // 3. ESTRATÉGIA SEM DADOS NA URL (Cakto não permite configurações externas):
-      //    - Buscar email do localStorage (do Lead)
-      //    - Buscar dados do usuário via API (KV)
-      //    - Gerar order_id temporário (webhook garante com order_id real)
-      //    - Disparar Purchase via browser (deduplicado com o webhook)
-      
-      let finalOrderId = orderId;
-      let finalEmail = email;
-      let finalPhone = phone || '';
-      let finalFirstName = firstName;
-      let finalLastName = lastName;
-      
-      // PASSO 1: Buscar email do localStorage (do Lead que fez InitiateCheckout)
-      if (!finalEmail) {
-        try {
-          const storedData = localStorage.getItem('userTrackingData');
-          if (storedData) {
-            const parsed = JSON.parse(storedData);
-            if (parsed.email) finalEmail = parsed.email;
-            if (!finalPhone && parsed.phone) finalPhone = parsed.phone;
-            if (!finalFirstName && parsed.firstName) finalFirstName = parsed.firstName;
-            if (!finalLastName && parsed.lastName) finalLastName = parsed.lastName;
-          }
-        } catch (e) {
-          console.warn('⚠️ Erro ao ler localStorage:', e);
-        }
-      }
-      
-      // PASSO 3: Se ainda não tiver orderId, gerar temporário
-      // IMPORTANTE: Webhook já enviou com order_id real; browser é complementar
-      // Meta deduplica por event_id único OU por email + timestamp
-      if (!finalOrderId) {
-        // Tentar buscar do sessionStorage (se salvamos antes)
-        finalOrderId = sessionStorage.getItem('lastOrderId');
-      }
-      
-      // Sem order_id real nao dispara Purchase no browser (ID temporario duplicaria a venda na Meta; webhook garante).
-      // PASSO 4: Disparar Purchase via browser
-      if (finalEmail && finalOrderId && !purchaseSent) {
-        try {
-          console.log('🎉 Disparando Purchase via browser:', {
-            orderId: finalOrderId,
-            email: finalEmail,
-            via: 'Browser',
-            source: orderId ? 'URL params' : 'localStorage + API fallback',
-            note: 'Webhook já enviou com order_id real (backup garantido)'
-          });
-          
-          await trackPurchaseElite(
-            finalOrderId,
-            {
-              email: finalEmail,
-              phone: finalPhone,
-              firstName: finalFirstName,
-              lastName: finalLastName
-            },
-            {
-              value: parseFloat(value),
-              currency: 'BRL',
-              // Metadata adicional
-              purchase_source: 'cakto_success_page',
-              purchase_method: 'credit_card',
-              // IMPORTANTE: Marcar como browser event para diferenciação
-              fb_event_source: 'browser',
-              fb_tracking_version: '2.0_elite_browser'
-            }
-          );
-          
-          setPurchaseSent(true);
-          console.log('✅ Purchase enviado via browser');
-          console.log('ℹ️ Nota: Webhook também enviará (deduplicação automática pelo Meta)');
-        } catch (error) {
-          console.error('❌ Erro ao disparar Purchase:', error);
-        }
-      } else if (!purchaseSent) {
-        console.warn('⚠️ Email não encontrado para Purchase via browser:', {
-          hasEmail: !!finalEmail,
-          hasOrderId: !!finalOrderId
-        });
-        console.log('ℹ️ Purchase será enviado APENAS via webhook (backup garantido)');
-      }
-    }, 1000);
-  }, [orderId, email, phone, firstName, lastName, value, purchaseSent]);
-  
+    // PageView uma única vez. Purchase é exclusivamente do servidor
+    // (webhook Cakto -> sGTM); disparar também no browser duplicava a venda.
+    if (pageViewSent.current) return;
+    pageViewSent.current = true;
+    // Recupera dados do formulário nas chaves reais de persistência
+    // (zc_user_data_v2 / zc_user_data) apenas para conferência local.
+    try {
+      const stored = localStorage.getItem('zc_user_data_v2') || localStorage.getItem('zc_user_data');
+      if (stored) JSON.parse(stored);
+    } catch { /* sem dados locais: webhook garante o Purchase */ }
+    trackPageViewElite({ page_name: 'Obrigado - Purchase Success', page_category: 'conversion' });
+  }, []);
+
   return (
     <div className="min-h-screen bg-gradient-to-br from-green-50 via-white to-blue-50 flex items-center justify-center p-4">
       <div className="max-w-2xl w-full bg-white rounded-2xl shadow-xl p-8 md:p-12 text-center">
@@ -150,7 +62,7 @@ function ObrigadoContent() {
             <div>
               <p className="font-semibold text-gray-900">Entre na área de membros</p>
               <p className="text-sm text-gray-600">
-                {email ? `Use o e-mail da compra: ${email}` : 'Use o e-mail informado na compra'}
+                'Use o e-mail informado na compra'
               </p>
             </div>
           </div>
@@ -172,7 +84,7 @@ function ObrigadoContent() {
             <p className="font-semibold mb-2">🔍 Debug - Status do Tracking:</p>
             <ul className="space-y-1">
               <li>✅ PageView: Enviado</li>
-              <li>{purchaseSent ? '✅' : '⏳'} Purchase: {purchaseSent ? 'Enviado via browser' : 'Processando...'}</li>
+              <li>Purchase: enviado pelo servidor (webhook)</li>
               <li>📊 EMQ medido em 27/12/2026: Purchase 6,9/10 (meta 9+)</li>
               <li>🔄 Deduplicação: Automática (event_id único)</li>
             </ul>

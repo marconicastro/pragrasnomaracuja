@@ -69,7 +69,7 @@ export const conteudo = {
   autor: {
     titulo: 'Quem está do outro lado',
     nome: 'Marconi Castro',
-    texto: 'Marconi Castro, auditor agrícola. Mais de 20 anos de agronegócio, com experiência direta com trips no maracujá.',
+    texto: 'Marconi Castro, técnico em agropecuária. Vendas de defensivos e insumos e assistência técnica a produtores de 2014 a 2025 no oeste baiano, com experiência direta com trips no maracujá.',
   },
   oferta: {
     titulo: 'Guia de Controle de Trips no Maracujá',

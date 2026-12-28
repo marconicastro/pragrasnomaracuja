@@ -72,7 +72,7 @@ export default function App() {
         state: persistedData.state,
         cep: persistedData.cep
       });
-      console.log('🎯 Dados persistidos carregados no estado do componente');
+      
     }
   }, []);
 
@@ -101,14 +101,14 @@ export default function App() {
         if (scrollPercentage >= 50 && !scroll50FiredRef.current && !scrollEventsFired['50']) {
           scroll50FiredRef.current = true;
           setScrollEventsFired(prev => ({ ...prev, '50': true }));
-          trackScrollDepthElite(50).catch(console.error);
+          trackScrollDepthElite(50).catch(() => {});
         }
 
         // Disparar evento de 75% do scroll (apenas uma vez)
         if (scrollPercentage >= 75 && !scroll75FiredRef.current && !scrollEventsFired['75']) {
           scroll75FiredRef.current = true;
           setScrollEventsFired(prev => ({ ...prev, '75': true }));
-          trackScrollDepthElite(75).catch(console.error);
+          trackScrollDepthElite(75).catch(() => {});
         }
         
         scrollTimeout = null;
@@ -138,10 +138,10 @@ export default function App() {
           time_on_page: 2
         })
         .then(() => {
-          console.log('🎯 ViewContent disparado por page_load (2s após PageView)');
+          
         })
         .catch((error) => {
-          console.error('❌ Erro ao disparar ViewContent:', error);
+          
           viewContentFiredRef.current = false;
           setViewContentFired(false);
         });
@@ -159,10 +159,10 @@ export default function App() {
           time_on_page: 10
         })
         .then(() => {
-          console.log('🎯 ViewContent disparado por timing (10s)');
+          
         })
         .catch((error) => {
-          console.error('❌ Erro ao disparar ViewContent:', error);
+          
           viewContentFiredRef.current = false;
           setViewContentFired(false);
         });
@@ -188,11 +188,11 @@ export default function App() {
             scroll_depth: 20
           })
           .then(() => {
-            console.log('🎯 ViewContent disparado por scroll (20%)');
+            
             window.removeEventListener('scroll', handleScrollForViewContent);
           })
           .catch((error) => {
-            console.error('❌ Erro ao disparar ViewContent:', error);
+            
             viewContentFiredRef.current = false;
             setViewContentFired(false);
           });
@@ -246,7 +246,7 @@ export default function App() {
       return;
     }
 
-    console.log('🚀 Dados recebidos do formulário:', formData);
+    
     
     // Processamento rápido dos dados essenciais
     const cleanFullName = formData.fullName
@@ -259,7 +259,7 @@ export default function App() {
     // Formatação rápida do telefone
     const phoneClean = formData.phone.replace(/\D/g, '');
     
-    // Salvar dados PERSISTENTEMENTE (com consentimento implícito ao preencher formulário)
+    // Salvar dados do formulário para match do webhook
     const userDataToSave = {
       email: formData.email,
       phone: phoneClean,
@@ -269,12 +269,12 @@ export default function App() {
       cep: formData.cep?.replace(/\D/g, '')
     };
     
-    saveUserData(userDataToSave, true); // Consentimento verdadeiro ao preencher formulário
+    saveUserData(userDataToSave, true);
     
     // Atualizar estado local
     setUserData(userDataToSave);
     
-    console.log('💾 Dados salvos persistentemente:', userDataToSave);
+    
 
     // Preparar dados do usuário para tracking ELITE
     // ✅ Usar função centralizada para garantir separação correta (sobrenome = todos os nomes restantes)
@@ -293,16 +293,16 @@ export default function App() {
 
     // Disparar evento Lead (ELITE - com advanced matching)
     // CRÍTICO: Lead deve ser enviado PRIMEIRO, antes de InitiateCheckout
-    console.log('📤 Enviando Lead (primeiro evento crítico)...');
+    
     try {
       const leadResult = await trackLeadElite(trackingUserData);
-      console.log('✅ Lead enviado com sucesso:', leadResult);
+      
       
       if (!leadResult.success) {
-        console.warn('⚠️ Lead não foi enviado com sucesso:', leadResult.warnings);
+        
       }
     } catch (error) {
-      console.error('❌ Erro ao disparar Lead:', error);
+      
       // Continuar mesmo se Lead falhar (não bloquear fluxo)
     }
 
@@ -320,10 +320,7 @@ export default function App() {
       const utmAttribution = getUTMAttribution();
       
       // IMPORTANTE: Buscar city/state/zip de MÚLTIPLAS fontes
-      console.log('🔍 DEBUG - Fontes de geolocalização:', {
-        fromTracking: { city: trackingUserData.city, state: trackingUserData.state, zip: trackingUserData.zip },
-        fromLocalStorage: { city: existingUserData?.city, state: existingUserData?.state, zip: existingUserData?.zip }
-      });
+      
       
       let geoData = {
         city: trackingUserData.city || existingUserData?.city,
@@ -333,7 +330,7 @@ export default function App() {
       
       // Se AINDA não tiver geolocalização, forçar busca da API IP AGORA
       if (!geoData.city || !geoData.state || !geoData.zip) {
-        console.warn('⚠️ Geolocalização vazia! Forçando busca via API IP...');
+        
         try {
           const { getCachedIPGeolocation } = await import('@/lib/coldEventsEnrichment');
           const ipGeo = await getCachedIPGeolocation();
@@ -342,17 +339,17 @@ export default function App() {
             geoData.city = geoData.city || ipGeo.city;
             geoData.state = geoData.state || ipGeo.state;
             geoData.zip = geoData.zip || ipGeo.zip;
-            console.log('✅ Geolocalização capturada via API IP (fallback):', ipGeo);
+            
           } else {
-            console.error('❌ API IP retornou null! Sem geolocalização disponível!');
+            
           }
         } catch (error) {
-          console.error('❌ ERRO ao buscar API IP:', error);
+          
         }
       }
       
-      console.log('📍 Geolocalização FINAL que será salva no KV:', geoData);
-      console.log('⚠️ CRÍTICO: Se ainda estiver undefined, DQS será 92 (ao invés de 98)!');
+      
+      
       
       // ✅ CRÍTICO: Verificar se há fbclid na URL (clique recente)
       // Se houver, criar novo fbc baseado no fbclid atual (ao invés de usar cookie antigo)
@@ -365,27 +362,15 @@ export default function App() {
         // Formato: fb.1.{timestamp}.{fbclid}
         const timestamp = Date.now(); // Meta espera milissegundos no fbc
         fbcToUse = `fb.1.${timestamp}.${fbclidFromUrl}`;
-        console.log('✅ Novo fbc criado a partir do fbclid da URL (clique atual):', {
-          fbclid: fbclidFromUrl.substring(0, 20) + '...',
-          fbc: fbcToUse.substring(0, 50) + '...',
-          timestamp
-        });
+        
       } else if (metaCookies.fbc) {
-        console.log('ℹ️ Usando fbc do cookie (sem fbclid na URL):', {
-          fbc: metaCookies.fbc.substring(0, 50) + '...'
-        });
+        
       }
       
       fbcDoClique = fbcToUse;
       
       // 🔍 DEBUG: Log do fbc antes de enviar
-      console.log('🔍 DEBUG fbc antes de enviar para save-tracking:', {
-        hasFbc: !!fbcToUse,
-        fbcLength: fbcToUse?.length || 0,
-        fbcPreview: fbcToUse ? fbcToUse.substring(0, 50) + '...' : 'null',
-        hasFbclidInUrl: !!fbclidFromUrl,
-        email: formData.email
-      });
+      
       
       if (!isTrackingDisabled()) await fetch('/api/save-tracking', {
         method: 'POST',
@@ -436,28 +421,28 @@ export default function App() {
         })
       });
       
-      console.log('✅ fbp/fbc + ATTRIBUTION salvos no Vercel KV para atribuição de Purchase');
+      
     } catch (error) {
-      console.error('⚠️ Erro ao salvar tracking (não bloqueia fluxo):', error);
+      
     }
 
     // CRÍTICO: Aguardar delay mínimo (2s) após Lead para garantir que dados foram processados
     // Conforme padrão Facebook/Stape CAPIG: InitiateCheckout sempre após Lead com delay
-    console.log('⏱️ Aguardando 2s após Lead antes de enviar InitiateCheckout...');
+    
     await new Promise(resolve => setTimeout(resolve, 2000));
 
     // Disparar evento InitiateCheckout (ELITE)
     // CRÍTICO: InitiateCheckout SEMPRE após Lead (já tem delay na fila, mas garantimos aqui também)
-    console.log('📤 Enviando InitiateCheckout (após Lead)...');
+    
     try {
       const checkoutResult = await trackInitiateCheckoutElite(trackingUserData);
-      console.log('✅ InitiateCheckout enviado com sucesso:', checkoutResult);
+      
       
       if (!checkoutResult.success) {
-        console.warn('⚠️ InitiateCheckout não foi enviado com sucesso:', checkoutResult.warnings);
+        
       }
     } catch (error) {
-      console.error('❌ Erro ao disparar InitiateCheckout:', error);
+      
       // Continuar mesmo se InitiateCheckout falhar (não bloquear redirecionamento)
     }
 
@@ -467,127 +452,10 @@ export default function App() {
     
     const checkoutUrl = new URL(CHECKOUT_URL);
     
-    // ===== 1. DADOS PESSOAIS (100% do mercado passa) =====
-    checkoutUrl.searchParams.set('name', cleanFullName);
-    checkoutUrl.searchParams.set('email', formData.email);
-    
-    // TELEFONE: Adicionar DDI +55 (Brasil) para Cakto reconhecer corretamente
-    const phoneWithDDI = phoneClean.startsWith('55') ? phoneClean : `55${phoneClean}`;
-    checkoutUrl.searchParams.set('phone', phoneWithDDI);
-    
-    // ===== 2. GEOLOCALIZAÇÃO (100% do mercado passa) =====
-    // Busca de MÚLTIPLAS fontes (prioridade):
-    // 1. localStorage (se já capturou antes)
-    // 2. API IP (se não tiver no localStorage)
-    
-    const { getAdvancedUserData } = await import('@/lib/advancedDataPersistence');
-    const existingData = getAdvancedUserData();
-    
-    // Tentar obter geolocalização (localStorage ou API IP)
-    let geoData = {
-      city: existingData?.city || trackingUserData.city,
-      state: existingData?.state || trackingUserData.state,
-      zip: existingData?.zip || trackingUserData.zip
-    };
-    
-    // Se NÃO tiver dados, tentar buscar da API IP agora
-    console.log('📍 Geolocalização antes da API IP:', {
-      hasCity: !!geoData.city,
-      hasState: !!geoData.state,
-      hasZip: !!geoData.zip,
-      city: geoData.city,
-      state: geoData.state,
-      zip: geoData.zip
-    });
-    
-    if (!geoData.city || !geoData.state || !geoData.zip) {
-      console.log('🔍 Tentando buscar geolocalização via API IP...');
-      try {
-        const { getCachedIPGeolocation } = await import('@/lib/coldEventsEnrichment');
-        const ipGeo = await getCachedIPGeolocation();
-        
-        console.log('🌍 API IP retornou:', ipGeo);
-        
-        if (ipGeo) {
-          geoData.city = geoData.city || ipGeo.city;
-          geoData.state = geoData.state || ipGeo.state;
-          geoData.zip = geoData.zip || ipGeo.zip;
-          
-          console.log('✅ Geolocalização final após merge:', geoData);
-        } else {
-          console.warn('⚠️ API IP retornou null (sem dados)');
-        }
-      } catch (error) {
-        console.error('❌ ERRO ao buscar geolocalização via API IP:', error);
-      }
-    } else {
-      console.log('✅ Já tem geolocalização completa (localStorage)');
-    }
-    
-    // Adicionar à URL (se tiver)
-    console.log('🔗 Adicionando à URL:', {
-      zip: geoData.zip ? geoData.zip.replace(/\D/g, '') : 'NÃO TEM',
-      city: geoData.city || 'NÃO TEM',
-      state: geoData.state ? geoData.state.toUpperCase() : 'NÃO TEM'
-    });
-    
-    if (geoData.zip) {
-      const cleanZip = geoData.zip.replace(/\D/g, '');
-      
-      // Formato com hífen (padrão brasileiro: 12345-678)
-      const formattedZip = cleanZip.length === 8 
-        ? `${cleanZip.substring(0, 5)}-${cleanZip.substring(5)}` 
-        : cleanZip;
-      
-      // Adicionar CEP em TODOS os formatos possíveis
-      // SEM HÍFEN (12345678):
-      checkoutUrl.searchParams.set('zip', cleanZip);
-      checkoutUrl.searchParams.set('zipcode', cleanZip);
-      checkoutUrl.searchParams.set('postal_code', cleanZip);
-      checkoutUrl.searchParams.set('cep', cleanZip);
-      checkoutUrl.searchParams.set('address_zip_code', cleanZip);
-      checkoutUrl.searchParams.set('address[zip_code]', cleanZip);
-      checkoutUrl.searchParams.set('customer[address][zip]', cleanZip);
-      
-      // COM HÍFEN (12345-678):
-      checkoutUrl.searchParams.set('zip_formatted', formattedZip);
-      checkoutUrl.searchParams.set('cep_formatted', formattedZip);
-      
-      console.log('✅ CEP adicionado em 9 formatos (com e sem hífen):', {
-        semHifen: cleanZip,
-        comHifen: formattedZip
-      });
-    } else {
-      console.warn('⚠️ CEP não adicionado (vazio)');
-    }
-    
-    if (geoData.city) {
-      // Adicionar cidade em múltiplos formatos
-      checkoutUrl.searchParams.set('city', geoData.city);
-      checkoutUrl.searchParams.set('address_city', geoData.city);
-      checkoutUrl.searchParams.set('address[city]', geoData.city);
-      checkoutUrl.searchParams.set('customer[address][city]', geoData.city);
-      console.log('✅ CITY adicionado em 4 formatos:', geoData.city);
-    } else {
-      console.warn('⚠️ CITY não adicionado (vazio)');
-    }
-    
-    if (geoData.state) {
-      const stateUpper = geoData.state.toUpperCase();
-      // Adicionar estado em múltiplos formatos
-      checkoutUrl.searchParams.set('state', stateUpper);
-      checkoutUrl.searchParams.set('address_state', stateUpper);
-      checkoutUrl.searchParams.set('address[state]', stateUpper);
-      checkoutUrl.searchParams.set('customer[address][state]', stateUpper);
-      console.log('✅ STATE adicionado em 4 formatos:', stateUpper);
-    } else {
-      console.warn('⚠️ STATE não adicionado (vazio)');
-    }
-    
-    // País sempre BR
-    checkoutUrl.searchParams.set('country', 'BR');
-    console.log('✅ COUNTRY adicionado: BR');
-    
+    // Dados pessoais NÃO vão na URL do checkout (privacidade/LGPD):
+    // o comprador confirma nome/e-mail/telefone na Cakto; o match do
+    // webhook usa o formulário salvo no KV com o mesmo e-mail/telefone.
+
     // ===== 3. META TRACKING (crítico para attribution) =====
     const { getMetaCookies } = await import('@/lib/advancedDataPersistence');
     const metaCookies = getMetaCookies();
@@ -627,7 +495,7 @@ export default function App() {
     
     const finalUrlString = checkoutUrl.toString();
     
-    console.log('🔗 URL do checkout (padrão mercado - 100% pré-preenchido):', finalUrlString);
+    
     
     // ✅ PADRÃO MERCADO: 500ms (Hotmart/Eduzz)
     // Garante que Lead + InitiateCheckout completem 100%
@@ -635,7 +503,7 @@ export default function App() {
     // 500ms é IMPERCEPTÍVEL mas garante tracking perfeito!
     await new Promise(resolve => setTimeout(resolve, 500));
     
-    console.log('✅ Eventos Lead + InitiateCheckout completados - redirecionando...');
+    
     
     // Fechar modal e redirecionar
     setIsPreCheckoutModalOpen(false);
@@ -656,7 +524,7 @@ export default function App() {
   const handleCheckoutRedirect = async (event: React.MouseEvent) => {
     event.preventDefault();
     
-    console.log('🛒 Botão COMPRAR AGORA clicado - disparando AddToCart...');
+    
     
     // Disparar AddToCart para botão "COMPRAR AGORA"
     try {
@@ -665,13 +533,13 @@ export default function App() {
         action: 'open_modal'
       });
       
-      console.log('🛒 AddToCart resultado:', result);
+      
       
       if (!result.success) {
-        console.warn('⚠️ AddToCart não foi enviado com sucesso:', result.warnings);
+        
       }
     } catch (error) {
-      console.error('❌ Erro ao disparar AddToCart:', error);
+      
     }
     
     // Redirecionar para o novo fluxo com modal

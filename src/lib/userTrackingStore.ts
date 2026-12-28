@@ -79,35 +79,25 @@ export async function saveUserTracking(data: Omit<UserTrackingData, 'createdAt' 
       };
       
       // Salvar por email (chave principal)
-      await kv.set(`user:email:${data.email.toLowerCase()}`, trackingData);
+      await kv.set(`user:email:${data.email.toLowerCase()}`, trackingData, { ex: 90 * 24 * 60 * 60 });
       
       // Salvar por telefone tamb?m (para busca alternativa)
       if (data.phone) {
         const phoneNormalized = normalizePhoneUtil(data.phone);
-        await kv.set(`user:phone:${phoneNormalized}`, trackingData);
+        await kv.set(`user:phone:${phoneNormalized}`, trackingData, { ex: 90 * 24 * 60 * 60 });
       }
       
-      console.log('? User tracking salvo no Vercel KV:', {
-        email: data.email,
-        hasFbp: !!data.fbp,
-        hasFbc: !!data.fbc,
-        hasCity: !!data.city,
-        hasState: !!data.state,
-        hasZip: !!data.zip,
-        city: data.city,
-        state: data.state,
-        zip: data.zip
-      });
+      
       
       return true;
     }
     
     // Fallback: Sem KV dispon?vel (desenvolvimento local)
-    console.warn('?? Vercel KV n?o dispon?vel, dados n?o persistidos');
+    
     return false;
     
   } catch (error) {
-    console.error('? Erro ao salvar no Vercel KV:', error);
+    
     return false;
   }
 }
@@ -127,7 +117,7 @@ export async function getUserTracking(
       let userData = await kv.get<UserTrackingData>(`user:email:${email.toLowerCase()}`);
       
       if (userData) {
-        console.log('? User data encontrado por EMAIL:', email);
+        
         return userData;
       }
       
@@ -137,21 +127,21 @@ export async function getUserTracking(
         userData = await kv.get<UserTrackingData>(`user:phone:${phoneNormalized}`);
         
         if (userData) {
-          console.log('? User data encontrado por TELEFONE:', phone);
-          console.warn('?? Email diferente! Checkout:', email, '| Original:', userData.email);
+          
+          
           return userData;
         }
       }
       
-      console.warn('? User data n?o encontrado:', { email, phone });
+      
       return null;
     }
     
-    console.warn('?? Vercel KV n?o dispon?vel');
+    
     return null;
     
   } catch (error) {
-    console.error('? Erro ao buscar no Vercel KV:', error);
+    
     return null;
   }
 }

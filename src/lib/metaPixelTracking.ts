@@ -30,7 +30,7 @@ function trackMetaEvent(
 ): { eventId: string; success: boolean } {
   
   if (typeof window === 'undefined' || !window.fbq) {
-    console.warn('?? Meta Pixel n?o est? carregado');
+    
     return { eventId: '', success: false };
   }
 
@@ -45,15 +45,11 @@ function trackMetaEvent(
       window.fbq('track', eventName, params, { eventID });
     }
 
-    console.log(`?? ${eventName} disparado`, {
-      eventID,
-      eventType,
-      via: 'Meta Pixel + Stape CAPIG Gateway'
-    });
+    
 
     return { eventId: eventID, success: true };
   } catch (error) {
-    console.error(`? Erro ao disparar ${eventName}:`, error);
+    
     return { eventId: eventID, success: false };
   }
 }

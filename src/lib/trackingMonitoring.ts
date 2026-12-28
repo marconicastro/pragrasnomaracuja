@@ -137,7 +137,7 @@ export function checkForIssues(): void {
   
   // Se houver issues, alertar
   if (issues.length > 0) {
-    console.warn('?? TRACKING ISSUES DETECTED:', issues);
+    
     
     // Aqui voc? poderia enviar para Slack, Email, etc.
     // sendSlackAlert(issues);
@@ -151,27 +151,27 @@ export function printMonitoringDashboard(): void {
   const stats1h = getTrackingStats(3600000);
   const stats24h = getTrackingStats(86400000);
   
-  console.group('?? TRACKING MONITORING DASHBOARD');
+  
   
   if (stats1h) {
-    console.log('\n? ?ltima Hora:');
-    console.log('  Total eventos:', stats1h.totalEvents);
-    console.log('  Taxa sucesso:', `${(stats1h.successRate * 100).toFixed(1)}%`);
-    console.log('  Data Quality:', stats1h.avgDataQuality.toFixed(1));
-    console.log('  Por tipo:', stats1h.eventCounts);
+    
+    
+    
+    
+    
     if (stats1h.warnings.length > 0) {
-      console.log('  ?? Warnings:', stats1h.warnings);
+      
     }
   }
   
   if (stats24h) {
-    console.log('\n?? ?ltimas 24h:');
-    console.log('  Total eventos:', stats24h.totalEvents);
-    console.log('  Taxa sucesso:', `${(stats24h.successRate * 100).toFixed(1)}%`);
-    console.log('  Data Quality:', stats24h.avgDataQuality.toFixed(1));
+    
+    
+    
+    
   }
   
-  console.groupEnd();
+  
 }
 
 // ===== INTEGRATION WITH TRACKING =====
@@ -202,7 +202,7 @@ export function withMonitoring<T extends (...args: any[]) => Promise<any>>(
       return result;
     } catch (error: any) {
       // Log de erro SEM eventId (n?o ? um evento real)
-      console.error(`? ${eventName} falhou:`, error.message);
+      
       
       throw error;
     }
