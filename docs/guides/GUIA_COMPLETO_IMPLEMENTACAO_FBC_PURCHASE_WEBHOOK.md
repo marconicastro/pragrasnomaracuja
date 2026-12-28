@@ -26,7 +26,7 @@ Este documento explica **passo a passo** como implementar a captura e uso do **f
 - **fbc** = Facebook Click ID
 - Identificador único criado quando o usuário clica em um anúncio do Facebook
 - Formato: `fb.1.{timestamp}.{fbclid}`
-- Validade: **24 horas** após o clique
+- Validade: **90 dias** após o clique (mesma duração do cookie `_fbc`, conforme a documentação da Meta; alterado em 27/12/2026, antes era 24h)
 - **CRÍTICO** para atribuição correta de conversões no Meta
 
 ### Fluxo Completo
@@ -88,7 +88,7 @@ Este documento explica **passo a passo** como implementar a captura e uso do **f
 │  Validação      │
 │  - Sanitizar    │
 │  - Validar      │
-│  - Verificar 24h│
+│  - Verificar 90d│
 └────────┬────────┘
          │
          ▼
@@ -174,7 +174,7 @@ const handlePreCheckoutSubmit = async (formData) => {
   if (fbclidFromUrl && fbclidFromUrl.length >= 20) {
     // ✅ Criar novo fbc baseado no fbclid da URL (clique atual)
     // Formato: fb.1.{timestamp}.{fbclid}
-    const timestamp = Math.floor(Date.now() / 1000); // Timestamp em segundos
+    const timestamp = Date.now(); // Meta espera milissegundos no fbc
     fbcToUse = `fb.1.${timestamp}.${fbclidFromUrl}`;
     console.log('✅ Novo fbc criado a partir do fbclid da URL (clique atual)');
   }
@@ -205,7 +205,7 @@ const handlePreCheckoutSubmit = async (formData) => {
 ```
 
 **⚠️ IMPORTANTE:**
-- **Prioridade 1:** Se houver `fbclid` na URL → criar novo `fbc` com timestamp atual (garante validade de 24h)
+- **Prioridade 1:** Se houver `fbclid` na URL → criar novo `fbc` com timestamp atual (renova a validade de 90 dias)
 - **Prioridade 2:** Se não houver `fbclid` na URL → usar `fbc` do cookie (pode ser antigo, mas é melhor que nada)
 - Capturar fbc **ANTES** de redirecionar para checkout externo
 - fbc só existe se usuário clicou em anúncio do Facebook
@@ -579,7 +579,7 @@ export function sanitizeFbc(fbc: string | null | undefined): string | null {
 
 ```typescript
 /**
- * Valida se fbc está dentro da janela válida (24 horas)
+ * Valida se fbc está dentro da janela válida (90 dias)
  */
 export function isValidFbcTimestamp(fbc: string): boolean {
   if (!isValidFbcFormat(fbc)) return false;
@@ -598,10 +598,10 @@ export function isValidFbcTimestamp(fbc: string): boolean {
   
   const diff = now - fbcTime;
   
-  // Janela válida: 24 horas (86400000 ms)
-  const VALID_WINDOW_MS = 24 * 60 * 60 * 1000;
+  // Janela válida: 90 dias
+  const VALID_WINDOW_MS = 90 * 24 * 60 * 60 * 1000;
   
-  // fbc deve ser do passado (não futuro) e dentro de 24h
+  // fbc deve ser do passado (não futuro) e dentro de 90 dias
   return diff >= 0 && diff <= VALID_WINDOW_MS;
 }
 
@@ -621,7 +621,7 @@ export function validateFbc(fbc: string): {
   }
   
   if (!isValidFbcTimestamp(fbc)) {
-    return { valid: false, reason: 'fbc timestamp outside valid window (24h)' };
+    return { valid: false, reason: 'fbc timestamp outside valid window (90 dias)' };
   }
   
   return { valid: true };
@@ -695,7 +695,7 @@ export async function sendPurchaseToGTM(
     });
     
     if (sanitizedFbc) {
-      // 2. Validar (formato + timestamp dentro de 24h)
+      // 2. Validar (formato + timestamp dentro de 90 dias)
       const fbcValidation = validateFbc(sanitizedFbc);
       console.log('🔍 DEBUG fbc validação:', fbcValidation);
       
@@ -794,7 +794,7 @@ export async function sendPurchaseToGTM(
 **⚠️ IMPORTANTE:**
 - GTM Server-Side espera **array de eventos**: `[eventData]`
 - fbc deve estar em `user_data.fbc` (não no nível raiz)
-- Validar fbc antes de incluir (formato + 24h)
+- Validar fbc antes de incluir (formato + 90 dias)
 
 ---
 
@@ -955,7 +955,7 @@ Criar endpoint de teste:
 import { saveUserTracking } from '@/lib/userTrackingStore';
 
 export async function POST() {
-  const now = Math.floor(Date.now() / 1000);
+  const now = Date.now(); // milissegundos
   const randomFbclid = Math.random().toString(36).substring(2, 15);
   const fbc = `fb.1.${now}.${randomFbclid}`;
   const fbp = `fb.1.${Date.now()}.123456789`;
@@ -1067,11 +1067,11 @@ curl -X POST http://localhost:3000/api/webhook-cakto \
 ### Problema 3: fbc está expirado
 
 **Sintomas:**
-- `fbc inválido: fbc timestamp outside valid window (24h)`
+- `fbc inválido: fbc timestamp outside valid window (90 dias)`
 
 **Soluções:**
-1. fbc tem validade de 24 horas
-2. Se compra acontecer após 24h do clique, fbc será rejeitado (comportamento esperado)
+1. fbc tem validade de 90 dias
+2. Se compra acontecer após 90 dias do clique, fbc será rejeitado (comportamento esperado)
 3. Verificar timestamp do fbc:
    ```typescript
    const parts = fbc.split('.');
@@ -1119,7 +1119,7 @@ curl -X POST http://localhost:3000/api/webhook-cakto \
 - [ ] Webhook `/api/webhook-cakto` criado
 - [ ] Função `getUserDataFromKVOrPrisma()` busca no KV
 - [ ] Função `sanitizeFbc()` criada (apenas trim)
-- [ ] Função `validateFbc()` criada (formato + 24h)
+- [ ] Função `validateFbc()` criada (formato + 90 dias)
 - [ ] Função `sendPurchaseToGTM()` valida e envia fbc
 - [ ] Variável GTM `{{webhook-ed -user_data.fbc}}` criada
 - [ ] Tag Facebook Purchase mapeada com fbc
@@ -1136,7 +1136,7 @@ curl -X POST http://localhost:3000/api/webhook-cakto \
 1. **Frontend** → Captura fbc do cookie `_fbc` quando Lead é gerado
 2. **API Save** → Salva fbc no Vercel KV (por email e telefone)
 3. **Webhook** → Recebe compra e busca fbc no KV (com normalização)
-4. **Validação** → Sanitiza e valida fbc (formato + 24h)
+4. **Validação** → Sanitiza e valida fbc (formato + 90 dias)
 5. **GTM** → Envia fbc no `user_data.fbc` do payload
 6. **Facebook** → Tag mapeia `{{webhook-ed -user_data.fbc}}` e envia
 
@@ -1144,7 +1144,7 @@ curl -X POST http://localhost:3000/api/webhook-cakto \
 
 ✅ **NORMALIZAÇÃO**: Email e telefone devem ser normalizados antes de buscar  
 ✅ **PRESERVAÇÃO**: fbc deve ser preservado EXATAMENTE (sem modificações)  
-✅ **VALIDAÇÃO**: Validar formato e timestamp (24h) antes de enviar  
+✅ **VALIDAÇÃO**: Validar formato e timestamp (90 dias) antes de enviar  
 ✅ **FORMATO GTM**: Payload deve ser array `[eventData]` e path usar `0.`  
 ✅ **FALLBACK**: Buscar por email primeiro, telefone como fallback  
 

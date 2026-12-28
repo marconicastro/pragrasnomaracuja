@@ -490,7 +490,7 @@ export async function sendOfflinePurchase(
       });
       
       if (sanitizedFbc) {
-        // Validação completa: formato + timestamp dentro de 24h
+        // Validação completa: formato + timestamp dentro de 90 dias
         const fbcValidation = validateFbc(sanitizedFbc);
         
         console.log('🔍 DEBUG fbc validação:', fbcValidation);
@@ -498,14 +498,15 @@ export async function sendOfflinePurchase(
         if (fbcValidation.valid) {
           // PRESERVAR EXATAMENTE como está (sem nenhuma modificação!)
           user_data.fbc = sanitizedFbc;
-          console.log('✅ fbc válido, preservado exatamente e dentro da janela de 24h');
+          console.log('✅ fbc válido, preservado exatamente e dentro da janela de 90 dias');
           console.log('🔍 fbc preview:', sanitizedFbc.substring(0, 40) + '...');
         } else {
           // DEBUG: Mostrar detalhes do fbc expirado
           const parts = sanitizedFbc.split('.');
           const fbcTimestamp = parseInt(parts[2]);
           const now = Math.floor(Date.now() / 1000);
-          const diff = now - fbcTimestamp;
+          // fbc novo usa milissegundos (13 dígitos); os antigos, segundos
+          const diff = now - (parts[2]?.length === 13 ? Math.floor(fbcTimestamp / 1000) : fbcTimestamp);
           const diffHours = (diff / 3600).toFixed(2);
           
           console.warn('⚠️ fbc inválido detectado:', fbcValidation.reason);
@@ -515,7 +516,7 @@ export async function sendOfflinePurchase(
             diffSeconds: diff,
             diffHours: `${diffHours}h`,
             fbcAge: diff > 0 ? `${diffHours}h atrás` : 'futuro',
-            isValidWindow: diff <= 86400 // 24h em segundos
+            isValidWindow: diff <= 90 * 86400 // 90 dias em segundos
           });
           // NÃO adicionar fbc inválido!
         }
@@ -1042,7 +1043,7 @@ export async function sendPurchaseToGTM(
       });
       
       if (sanitizedFbc) {
-        // 2. Validar (formato + timestamp dentro de 24h)
+        // 2. Validar (formato + timestamp dentro de 90 dias)
         const fbcValidation = validateFbc(sanitizedFbc);
         console.log('🔍 DEBUG fbc validação:', fbcValidation);
         

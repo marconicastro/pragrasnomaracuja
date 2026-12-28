@@ -552,7 +552,7 @@ const userData = await getUserDataFromKVOrPrisma(
 // ✅ sendPurchaseToGTM() valida automaticamente o fbc:
 // 1. Sanitiza (remove apenas espaços externos)
 // 2. Valida formato (fb.1.{timestamp}.{fbclid})
-// 3. Valida timestamp (dentro de 24 horas)
+// 3. Valida timestamp (dentro de 90 dias)
 // 4. Inclui no user_data apenas se válido
 await sendPurchaseToGTM(purchaseData, userData || {});
 ```
@@ -561,12 +561,12 @@ await sendPurchaseToGTM(purchaseData, userData || {});
 - Purchase via webhook é o método recomendado (mais confiável)
 - Browser Purchase pode não disparar se usuário fechar a página antes
 - **Captura de fbc:** Quando o Lead é gerado, o sistema verifica se há `fbclid` na URL:
-  - Se houver `fbclid` na URL → cria novo `fbc` com timestamp atual: `fb.1.{timestamp}.{fbclid}` (garante validade de 24h)
+  - Se houver `fbclid` na URL → cria novo `fbc` com timestamp atual: `fb.1.{timestamp}.{fbclid}` (renova a validade de 90 dias)
   - Se não houver `fbclid` na URL → usa `fbc` do cookie `_fbc` (pode ser antigo, mas é melhor que nada)
 - **Validação de fbc:** O `fbc` é automaticamente validado antes de ser incluído no Purchase:
   - Sanitização: Remove apenas espaços externos (preserva conteúdo interno)
   - Validação de formato: Verifica se segue padrão `fb.1.{timestamp}.{fbclid}`
-  - Validação de timestamp: Verifica se está dentro da janela de 24 horas
+  - Validação de timestamp: Verifica se está dentro da janela de 90 dias
   - Se inválido, o `fbc` não é incluído (evita erros no Meta CAPI)
 - Para mais detalhes sobre captura e validação de fbc, consulte: [`docs/guides/GUIA_COMPLETO_IMPLEMENTACAO_FBC_PURCHASE_WEBHOOK.md`](../guides/GUIA_COMPLETO_IMPLEMENTACAO_FBC_PURCHASE_WEBHOOK.md)
 
