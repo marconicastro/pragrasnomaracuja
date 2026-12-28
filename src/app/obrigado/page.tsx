@@ -59,24 +59,6 @@ function ObrigadoContent() {
         }
       }
       
-      // PASSO 2: Se tem email mas faltam outros dados, buscar do KV via API
-      if (finalEmail && (!finalPhone || !finalFirstName)) {
-        try {
-          const response = await fetch(`/api/get-recent-purchase?email=${encodeURIComponent(finalEmail)}`);
-          if (response.ok) {
-            const data = await response.json();
-            if (data.success && data.userData) {
-              if (!finalPhone && data.userData.phone) finalPhone = data.userData.phone;
-              if (!finalFirstName && data.userData.firstName) finalFirstName = data.userData.firstName;
-              if (!finalLastName && data.userData.lastName) finalLastName = data.userData.lastName;
-              console.log('✅ Dados do usuário recuperados do KV via API');
-            }
-          }
-        } catch (e) {
-          console.warn('⚠️ Erro ao buscar dados via API:', e);
-        }
-      }
-      
       // PASSO 3: Se ainda não tiver orderId, gerar temporário
       // IMPORTANTE: Webhook já enviou com order_id real, então este é só para EQM 9.3
       // Meta deduplica por event_id único OU por email + timestamp
