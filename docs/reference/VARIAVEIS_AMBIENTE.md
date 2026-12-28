@@ -1,122 +1,56 @@
-# 🔐 Variáveis de Ambiente - Configuração Completa
+# Variáveis de ambiente — referência (só nomes, nunca valores)
 
-**Data:** $(date)  
-**Status:** ✅ Configurado com novo Pixel
+Atualizado em 28/12/2026.
 
----
+Regra absoluta: este arquivo lista **nomes** de variáveis e onde obter cada valor. Valor de segredo não entra em repositório, documentação, print ou chat. Valor se cola direto no painel da Vercel (ou no cofre), marcado como Sensitive, só em Production quando for segredo.
 
-## 📋 Meta Pixel - Novo
+> Versões anteriores deste arquivo continham valor em texto claro. Remover do arquivo atual não apaga o histórico do Git: qualquer segredo que já esteve aqui deve ser rotacionado/revogado no provedor e o novo valor cadastrado só na Vercel. Registre a data da rotação, nunca o valor.
 
-### **Novo Pixel ID:**
-```
-1403975024017865
-```
+## Estado de referência (28/12/2026)
 
-### **Novo Access Token:**
-```
-[TOKEN REMOVIDO - ver Vercel/GTM]
-```
+- Página V3 em produção; PDF de 36 páginas entregue pelo Cakto Members V3.
+- Capig abandonado: variáveis de Capig não são mais usadas e devem ser removidas da Vercel; a chave antiga deve ser revogada no provedor.
+- UTMify congelado: nenhuma variável dele faz parte da estrutura atual.
+- EMQ medido em 27/12/2026: Purchase 6,9/10; Lead/InitiateCheckout 9,3/10; PageView/ViewContent/AddToCart 6,1/10.
 
----
+## Variáveis usadas
 
-## 🗑️ Pixel Antigo (REMOVIDO)
+| Nome | Para quê | Onde obter | Ambiente |
+|---|---|---|---|
+| `NEXT_PUBLIC_META_PIXEL_ID` | ID do dataset/pixel da oferta | Events Manager | Production e Preview* |
+| `META_ACCESS_TOKEN` | Token da Conversions API | Events Manager / usuário do sistema | Só Production, Sensitive |
+| `META_TEST_EVENT_CODE` | Código de teste do Events Manager | Events Manager → Test Events | Só durante teste; desligado em produção normal |
+| `NEXT_PUBLIC_GTM_ID` | Container GTM web | Google Tag Manager | Production e Preview* |
+| `GTM_SERVER_URL` | URL/subdomínio do sGTM | Stape / sGTM | Production |
+| `NEXT_PUBLIC_CAKTO_CHECKOUT_URL` | URL da oferta ativa do checkout | Painel do checkout | Production e Preview* |
+| `CAKTO_WEBHOOK_SECRET` | Validação do webhook de compra aprovada | Painel do checkout | Só Production, Sensitive |
+| `KV_REST_API_URL` | Endpoint do KV/Upstash | Criada ao conectar o KV na Vercel | Production |
+| `KV_REST_API_TOKEN` | Token do KV/Upstash | Criada ao conectar o KV na Vercel | Só Production, Sensitive |
 
-### **Pixel ID Antigo:**
-```
-642933108377475 (REMOVIDO)
-```
+\* Variável pública (`NEXT_PUBLIC_`) aparece no navegador: nunca coloque segredo nela. Mesmo assim, confira se o Preview deve apontar para a mesma oferta ou para ambiente de teste, e lembre que preview não dispara tracking de produção nem recebe compra de teste.
 
----
+Nomes exatos podem variar conforme o código da oferta; confira no código quais nomes são lidos antes de cadastrar, sem imprimir valor em log.
 
-## 🔧 Configuração no `.env`
+## Variáveis removidas / não usar
 
-Adicione estas variáveis ao seu arquivo `.env` ou `.env.local`:
+- Qualquer variável de Capig (gateway, identificador ou chave): estrutura abandonada; remover da Vercel e revogar a chave no provedor.
+- Qualquer variável de UTMify: congelado, fora da estrutura.
+- Pixel/dataset antigo: não manter ID antigo em variável "por garantia"; um único dataset correto por oferta.
 
-```env
-# ============================================
-# META PIXEL & CONVERSIONS API (NOVO)
-# ============================================
+## Como cadastrar ou trocar um valor
 
-NEXT_PUBLIC_META_PIXEL_ID=1403975024017865
-META_ACCESS_TOKEN=[TOKEN REMOVIDO - ver Vercel/GTM]
+1. Gere/obtenha o valor no provedor oficial.
+2. Cole direto na Vercel → projeto → Settings → Environment Variables.
+3. Segredo: marque Sensitive e limite a Production.
+4. Redeploy de produção para o valor novo valer.
+5. Prove com o teste correspondente (compra de teste para webhook/CAPI/KV) e anote data e resultado, sem o valor.
+6. Se era rotação por vazamento, revogue o valor antigo no provedor depois de provar o novo.
 
-# Test Event Code (opcional - para debug no Meta Events Manager)
-# META_TEST_EVENT_CODE=TEST12345
+## Checklist
 
-# ============================================
-# CAPIG STAPE
-# ============================================
-
-NEXT_PUBLIC_STAPE_CONTAINER_URL=https://capigateway.maracujazeropragas.com
-STAPE_CAPIG_IDENTIFIER=cfgzbpts
-STAPE_CAPIG_API_KEY=eyJpIjoiY2ZnemJwdHMiLCJoIjoiY2FwaWcuc3RhcGUucG0iLCJrIjoiNTgwZmIyMjkwMDdlZGFjMWFmYTQwNTkyOTI1NWFkZDQ5YjhlMjc1ZWNmZ3picHRzIn0=
-
-# ============================================
-# CAKTO CHECKOUT
-# ============================================
-
-NEXT_PUBLIC_CAKTO_CHECKOUT_URL=https://pay.cakto.com.br/seu_checkout_id
-CAKTO_WEBHOOK_SECRET=seu_webhook_secret_uuid
-
-# ============================================
-# VERCEL KV (Redis)
-# ============================================
-
-KV_REST_API_URL=sua_url_kv_aqui
-KV_REST_API_TOKEN=seu_token_kv_aqui
-```
-
----
-
-## ✅ Arquivos Atualizados
-
-### **1. `src/components/EliteMetaPixel.tsx`**
-- ✅ Pixel ID padrão: `1403975024017865` (novo)
-- ✅ Usa variável de ambiente `NEXT_PUBLIC_META_PIXEL_ID` se disponível
-- ✅ Fallback para novo pixel se variável não estiver definida
-
-### **2. `src/components/MetaPixelStape.tsx`**
-- ✅ Pixel ID padrão: `1403975024017865` (novo)
-- ✅ Usa variável de ambiente `NEXT_PUBLIC_META_PIXEL_ID` se disponível
-- ✅ Fallback para novo pixel se variável não estiver definida
-
-### **3. `src/lib/offlineConversions.ts`**
-- ✅ Usa `process.env.NEXT_PUBLIC_META_PIXEL_ID` (deve ser configurado)
-- ✅ Usa `process.env.META_ACCESS_TOKEN` (novo token)
-
----
-
-## 🔍 Onde o Pixel ID é Usado
-
-1. **Browser-side (Meta Pixel):**
-   - `EliteMetaPixel.tsx` - Inicialização do pixel
-   - `MetaPixelStape.tsx` - Inicialização com CAPIG
-
-2. **Server-side (Meta CAPI):**
-   - `offlineConversions.ts` - Purchase events via CAPI direto
-   - Endpoint: `https://graph.facebook.com/v18.0/{pixelId}/events`
-
----
-
-## ⚠️ IMPORTANTE
-
-1. **Adicione as variáveis ao `.env`** antes de fazer deploy
-2. **Remova o pixel antigo** (`642933108377475`) de qualquer configuração
-3. **Use apenas o novo pixel** (`1403975024017865`)
-4. **O novo token** já está configurado na CAPIG
-
----
-
-## 📝 Checklist
-
-- [x] Pixel ID atualizado em `EliteMetaPixel.tsx`
-- [x] Pixel ID atualizado em `MetaPixelStape.tsx`
-- [x] Documentação criada com novo token
-- [ ] Adicionar variáveis ao `.env` (fazer manualmente)
-- [ ] Verificar se CAPIG está usando o novo pixel
-- [ ] Testar eventos no Meta Events Manager
-
----
-
-**FIM DO DOCUMENTO**
-
+- [ ] Nenhum valor de segredo neste arquivo, no código ou em print
+- [ ] Segredos só em Production e marcados como Sensitive
+- [ ] Variáveis de Capig removidas e chave antiga revogada
+- [ ] `META_TEST_EVENT_CODE` desligado fora de teste
+- [ ] Redeploy feito após conectar KV ou trocar variável
+- [ ] Compra de teste provando webhook, KV e Purchase depois da troca

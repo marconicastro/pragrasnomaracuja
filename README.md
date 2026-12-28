@@ -55,7 +55,7 @@ Guias essenciais:
 4. [`docs/troubleshooting/TROUBLESHOOTING.md`](./docs/troubleshooting/TROUBLESHOOTING.md) — problemas comuns e debug de KV, Pixel e webhook.
 5. [`docs/reference/VARIAVEIS_AMBIENTE.md`](./docs/reference/VARIAVEIS_AMBIENTE.md) — nomes das variáveis de ambiente (valores ficam só na Vercel, nunca no repositório).
 
-> Parte dos guias antigos pode estar desatualizada em relação ao estado atual (por exemplo, referências a Capig e a números de qualidade de evento). Em caso de conflito, vale o estado descrito neste README e a medição mais recente no Events Manager.
+> Documentação atualizada em 28/12/2026 como passo a passo reutilizável em outra oferta. Em caso de conflito com material antigo fora de `docs/`, vale o estado descrito neste README e a medição mais recente no Events Manager.
 
 ---
 
