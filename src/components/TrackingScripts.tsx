@@ -8,7 +8,14 @@ import { hasConsent } from '@/lib/advancedDataPersistence';
 export default function TrackingScripts() {
   const [consented, setConsented] = useState(false);
   useEffect(() => {
-    try { setConsented(hasConsent('analytics') || hasConsent('marketing')); } catch { setConsented(false); }
+    const check = () => {
+      try { setConsented(hasConsent('analytics') || hasConsent('marketing')); } catch { setConsented(false); }
+    };
+    check();
+    // Aceite no banner carrega GTM/UTM/Cakto sem recarregar a página.
+    // Scripts têm id fixo (Next deduplica) e UTMTrackingInit monta uma vez.
+    window.addEventListener('consent-changed', check);
+    return () => window.removeEventListener('consent-changed', check);
   }, []);
   if (!consented) return null;
   return (
