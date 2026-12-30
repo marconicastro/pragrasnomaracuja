@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import Script from 'next/script';
 import { Inter } from 'next/font/google';
 import './globals.css';
 import ConsentBanner from '@/components/ConsentBanner';
@@ -35,6 +36,15 @@ export default function RootLayout({
       </head>
       <body className={inter.className}>
         {!trackingDisabled && <TrackingScripts />}
+        {/* Vercel Web Analytics: sem cookies, mede visitas reais (independe do banner). */}
+        {!trackingDisabled && (
+          <>
+            <Script id="vercel-va-init" strategy="afterInteractive">
+              {`window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };`}
+            </Script>
+            <Script src="/_vercel/insights/script.js" strategy="afterInteractive" defer />
+          </>
+        )}
         <ConsentBanner />
         {children}
       </body>
