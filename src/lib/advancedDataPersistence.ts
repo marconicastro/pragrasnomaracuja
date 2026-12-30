@@ -472,6 +472,11 @@ export function saveConsent(analytics: boolean, marketing: boolean): void {
   if (userData) {
     saveAdvancedUserData({ ...userData, consent: analytics });
   }
+
+  // Avisa a página sem recarregar: TrackingScripts ouve e carrega na hora.
+  if (typeof window !== 'undefined') {
+    window.dispatchEvent(new CustomEvent('consent-changed', { detail: consent }));
+  }
 }
 
 /**

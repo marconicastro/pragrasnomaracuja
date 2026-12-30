@@ -18,17 +18,13 @@ export default function ConsentBanner() {
     const hasAnalyticsConsent = hasConsent('analytics');
     
     if (!hasAnalyticsConsent) {
-      // Mostrar banner após 1 segundo
-      setTimeout(() => setShow(true), 1000);
+      setShow(true);
     }
   }, []);
   
   const handleAccept = () => {
     saveConsent(true, true);
     setShow(false);
-    
-    // Recarregar para inicializar tracking
-    window.location.reload();
   };
   
   const handleReject = () => {
@@ -44,13 +40,8 @@ export default function ConsentBanner() {
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
           
           <div className="flex-1">
-            <h3 className="font-bold text-lg mb-2">
-              🍪 Cookies e Privacidade
-            </h3>
-            <p className="text-sm text-gray-300">
-              Usamos cookies e tecnologias similares para melhorar sua experiência, 
-              personalizar conteúdo e analisar o tráfego do site. Ao clicar em "Aceitar", 
-              você concorda com o uso de cookies conforme nossa{' '}
+            <p className="text-sm text-gray-200">
+              Usamos cookies para medir visitas e anúncios. Você decide:{' '}
               <a href="/privacidade" className="underline">Política de Privacidade</a>.
             </p>
           </div>
@@ -58,16 +49,15 @@ export default function ConsentBanner() {
           <div className="flex gap-3 flex-shrink-0">
             <Button
               onClick={handleReject}
-              variant="outline"
-              className="bg-transparent border-white text-white hover:bg-white hover:text-gray-900"
+              className="bg-white text-gray-900 hover:bg-gray-200 min-w-28"
             >
               Rejeitar
             </Button>
             <Button
               onClick={handleAccept}
-              className="bg-green-600 hover:bg-green-700 text-white"
+              className="bg-white text-gray-900 hover:bg-gray-200 min-w-28"
             >
-              Aceitar Todos
+              Aceitar
             </Button>
           </div>
         </div>
