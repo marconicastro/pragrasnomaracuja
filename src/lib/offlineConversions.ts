@@ -100,8 +100,11 @@ export function validateCaktoWebhook(
       return false;
     }
     
-    // Compara??o segura
-    if (payload.secret !== expectedSecret) {
+    // Comparação em tempo constante (evita adivinhar o segredo pelo tempo de resposta).
+    // Hash SHA-256 dos dois lados garante buffers de mesmo tamanho para timingSafeEqual.
+    const received = crypto.createHash('sha256').update(String(payload.secret)).digest();
+    const expected = crypto.createHash('sha256').update(String(expectedSecret)).digest();
+    if (!crypto.timingSafeEqual(received, expected)) {
       
       return false;
     }
