@@ -429,7 +429,8 @@ export default function App() {
     // CRÍTICO: Aguardar delay mínimo (2s) após Lead para garantir que dados foram processados
     // Conforme padrão Facebook/Stape CAPIG: InitiateCheckout sempre após Lead com delay
     
-    await new Promise(resolve => setTimeout(resolve, 2000));
+    // Espera reduzida de 2000ms para 800ms (a ordem Lead -> InitiateCheckout continua garantida pelos awaits)
+    await new Promise(resolve => setTimeout(resolve, 800));
 
     // Disparar evento InitiateCheckout (ELITE)
     // CRÍTICO: InitiateCheckout SEMPRE após Lead (já tem delay na fila, mas garantimos aqui também)
@@ -501,7 +502,7 @@ export default function App() {
     // Garante que Lead + InitiateCheckout completem 100%
     // InitiateCheckout é o ÚLTIMO evento (precisa mais tempo!)
     // 500ms é IMPERCEPTÍVEL mas garante tracking perfeito!
-    await new Promise(resolve => setTimeout(resolve, 500));
+    await new Promise(resolve => setTimeout(resolve, 400));
     
     
     
