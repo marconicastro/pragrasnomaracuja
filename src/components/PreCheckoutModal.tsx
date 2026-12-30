@@ -206,6 +206,11 @@ export default function PreCheckoutModal({ isOpen, onClose, onSubmit }: PreCheck
             )}
           </Button>
 
+          <p className="text-xs text-gray-600 text-center">
+            Ao continuar, esses dados vão para a Cakto, que processa o pagamento.{' '}
+            <a href="/privacidade" target="_blank" rel="noopener" className="underline">Política de Privacidade</a>
+          </p>
+
           {/* Selos de Segurança */}
           <div className="flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-4 pt-2 sm:pt-3 border-t border-gray-200">
             <div className="flex items-center gap-1.5 text-xs text-gray-600">

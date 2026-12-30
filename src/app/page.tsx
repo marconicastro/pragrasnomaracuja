@@ -453,9 +453,11 @@ export default function App() {
     
     const checkoutUrl = new URL(CHECKOUT_URL);
     
-    // Dados pessoais NÃO vão na URL do checkout (privacidade/LGPD):
-    // o comprador confirma nome/e-mail/telefone na Cakto; o match do
-    // webhook usa o formulário salvo no KV com o mesmo e-mail/telefone.
+    // Só os 3 campos que o comprador acabou de digitar, para ele não digitar de novo.
+    // Parâmetros oficiais da Cakto: name, email, phone. O formulário avisa sobre o envio.
+    checkoutUrl.searchParams.set('name', cleanFullName);
+    checkoutUrl.searchParams.set('email', formData.email.trim());
+    checkoutUrl.searchParams.set('phone', phoneClean);
 
     // ===== 3. META TRACKING (crítico para attribution) =====
     const { getMetaCookies } = await import('@/lib/advancedDataPersistence');
@@ -511,40 +513,25 @@ export default function App() {
     window.location.href = finalUrlString;
   };
 
-  const scrollToCheckout = async () => {
-    // Disparar evento específico de CTA
-    await trackCTAClickElite('Quero Economizar', {
+  const scrollToCheckout = () => {
+    // Rolar na hora; a medição roda em segundo plano
+    // (ela consulta a localização por IP e pode levar até 2s)
+    trackCTAClickElite('Quero Economizar', {
       cta_type: 'main_checkout_scroll',
       action: 'scroll_to_checkout'
-    });
+    }).catch(() => {});
     
     document.getElementById('checkout')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
 
   // Função principal de checkout (REDIRECIONAMENTO)
-  const handleCheckoutRedirect = async (event: React.MouseEvent) => {
-    event.preventDefault();
-    
-    
-    
-    // Disparar AddToCart para botão "COMPRAR AGORA"
-    try {
-      const result = await trackAddToCartElite('COMPRAR AGORA', {
-        cta_type: 'final_checkout_modal',
-        action: 'open_modal'
-      });
-      
-      
-      
-      if (!result.success) {
-        
-      }
-    } catch (error) {
-      
-    }
-    
-    // Redirecionar para o novo fluxo com modal
+  const handleCheckoutRedirect = (event: React.MouseEvent) => {
+    // Abrir o formulário na hora; AddToCart é enviado em segundo plano
     openPreCheckoutModal(event);
+    trackAddToCartElite('COMPRAR AGORA', {
+      cta_type: 'final_checkout_modal',
+      action: 'open_modal'
+    }).catch(() => {});
   };
 
   const botao = 'min-h-14 rounded-lg bg-[#f3c11b] hover:bg-[#ffd23f] text-[#173b28] font-bold text-lg px-8 py-4 cursor-pointer focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-[#4b2472]';
