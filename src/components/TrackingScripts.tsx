@@ -1,5 +1,5 @@
 'use client';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Script from 'next/script';
 import UTMTrackingInit from '@/components/UTMTrackingInit';
 import { hasConsent } from '@/lib/advancedDataPersistence';
@@ -7,9 +7,24 @@ import { hasConsent } from '@/lib/advancedDataPersistence';
 // GTM, tracker Cakto e UTMs só carregam após consentimento (banner LGPD).
 export default function TrackingScripts() {
   const [consented, setConsented] = useState(false);
+  const pageViewIdPushed = useRef(false);
   useEffect(() => {
     const check = () => {
-      try { setConsented(hasConsent('analytics') || hasConsent('marketing')); } catch { setConsented(false); }
+      try {
+        const ok = hasConsent('analytics') || hasConsent('marketing');
+        // O PageView do GTM dispara em DOM Ready e lê a variável {{event_id}} do dataLayer.
+        // Sem um event_id aqui, o PageView (navegador e servidor) sai sem ID e a Meta
+        // não consegue deduplicar. Empurra um ID único ANTES de o GTM carregar, uma vez
+        // por carregamento de página. (Sem "event": só define a variável, não cria evento.)
+        if (ok && !pageViewIdPushed.current) {
+          pageViewIdPushed.current = true;
+          const w = window as unknown as { dataLayer?: Record<string, unknown>[] };
+          w.dataLayer = w.dataLayer || [];
+          const rand = Math.random().toString(36).substring(2, 12);
+          w.dataLayer.push({ event_id: `page_view_${Date.now()}_${rand}` });
+        }
+        setConsented(ok);
+      } catch { setConsented(false); }
     };
     check();
     // Aceite no banner carrega GTM/UTM/Cakto sem recarregar a página.
