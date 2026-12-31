@@ -30,7 +30,7 @@
 .fases .protegida { background: var(--sol); }
 .mensagem { margin-bottom: 18px; padding: 14px 16px; background: #dcf6cb; border-radius: 16px 16px 4px 16px; white-space: pre-line; }
 .folha .rodape { margin-top: 28px; font-size: 14px; color: var(--suave); }
-.rodape a { text-decoration: underline; }
+.link, .rodape a { text-decoration: underline; }
 @media (min-width: 900px) {
   .quiz { grid-template: 1fr / 1fr 1fr; }
   .foto, .inicio .foto { height: 100vh; position: sticky; top: 0; }

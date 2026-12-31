@@ -9,7 +9,7 @@ import css from './quiz.module.css';
 const WHATSAPP = '';
 
 type Pergunta = 'viu' | 'onde' | 'pes' | 'aplicou' | 'quer';
-type Tela = 'ini' | Pergunta | 'ciclo' | 'fim' | 'outro';
+type Tela = 'ini' | Pergunta | 'ciclo' | 'fim' | 'outro' | 'virose';
 type Respostas = Partial<Record<Pergunta, string>>;
 type Opcao = { valor: string; texto: string; detalhe?: string };
 
@@ -17,13 +17,16 @@ const FOTO = { mao: '/quiz/mao.webp', rua: '/quiz/rua.webp', frutos: '/quiz/frut
 const ORDEM: Tela[] = ['ini', 'viu', 'onde', 'pes', 'aplicou', 'ciclo', 'quer', 'fim'];
 const LISTA: Pergunta[] = ['viu', 'onde', 'pes', 'aplicou', 'quer'];
 
+// Fruto endurecido costuma ser virose transmitida por pulgão (Embrapa): não leva à oferta de trips.
+const FRUTO_DURO = 'Fruto duro ou deformado';
+
 const PERGUNTAS: Record<Pergunta, { foto: string; titulo: string; opcoes: Opcao[] }> = {
   viu: {
     foto: FOTO.rua,
-    titulo: 'Você já viu o trips na sua lavoura?',
+    titulo: 'Você está tendo problema com trips no seu maracujá?',
     opcoes: [
-      { valor: 'sim', texto: 'Sim, já vi' },
-      { valor: 'duvida', texto: 'Acho que é, mas não tenho certeza' },
+      { valor: 'sim', texto: 'Sim, já vi o trips' },
+      { valor: 'duvida', texto: 'Acho que é trips, mas não tenho certeza' },
       { valor: 'outro', texto: 'Não, meu problema é outro' },
     ],
   },
@@ -33,7 +36,8 @@ const PERGUNTAS: Record<Pergunta, { foto: string; titulo: string; opcoes: Opcao[
     opcoes: [
       { valor: 'Aparece mais na ponteira', texto: 'Na ponteira' },
       { valor: 'Aparece mais na flor', texto: 'Na flor' },
-      { valor: 'Aparece mais no fruto', texto: 'No fruto' },
+      { valor: FRUTO_DURO, texto: 'No fruto, que fica duro ou deformado' },
+      { valor: 'Aparece mais no fruto, sem endurecer', texto: 'No fruto, sem endurecer' },
       { valor: 'Aparece em mais de um lugar', texto: 'Em mais de um lugar' },
     ],
   },
@@ -87,7 +91,7 @@ function montarMensagem(r: Respostas) {
 }
 
 /** Conta a etapa sem cookies (Vercel Web Analytics) e sem enviar as respostas. */
-function medir(etapa: 'comecou' | 'terminou' | 'outro-problema' | 'whatsapp') {
+function medir(etapa: 'comecou' | 'terminou' | 'outro-problema' | 'fruto-duro' | 'whatsapp') {
   if (isTrackingDisabled()) return;
   const w = window as unknown as {
     va?: (tipo: string, dados: Record<string, string>) => void;
@@ -96,7 +100,7 @@ function medir(etapa: 'comecou' | 'terminou' | 'outro-problema' | 'whatsapp') {
   const path = `/quiz/${etapa}`;
   w.va?.('pageview', { route: path, path });
   // Só chega ao GTM depois do aceite de cookies. Ainda sem acionador lá.
-  (w.dataLayer = w.dataLayer || []).push({ event: `quiz_${etapa.replace('-', '_')}` });
+  (w.dataLayer = w.dataLayer || []).push({ event: `quiz_${etapa.replaceAll('-', '_')}` });
 }
 
 export default function Quiz({ fontClass }: { fontClass: string }) {
@@ -134,6 +138,7 @@ export default function Quiz({ fontClass }: { fontClass: string }) {
     if (t === 'viu') medirUmaVez('comecou');
     if (t === 'fim') medirUmaVez('terminou');
     if (t === 'outro') medirUmaVez('outro-problema');
+    if (t === 'virose') medirUmaVez('fruto-duro');
     mostrar(t);
   };
   const proxima = () => ir(ORDEM[ORDEM.indexOf(tela) + 1]);
@@ -141,6 +146,7 @@ export default function Quiz({ fontClass }: { fontClass: string }) {
   const responder = (p: Pergunta, valor: string) => {
     setRespostas((r) => ({ ...r, [p]: valor }));
     if (p === 'viu' && valor === 'outro') ir('outro');
+    else if (p === 'onde' && valor === FRUTO_DURO) ir('virose');
     else ir(ORDEM[ORDEM.indexOf(p) + 1]);
   };
 
@@ -149,7 +155,7 @@ export default function Quiz({ fontClass }: { fontClass: string }) {
   const atual: Tela = incompleta ? 'ini' : tela;
   const pergunta = ehPergunta(atual) ? PERGUNTAS[atual] : null;
   const foto = pergunta?.foto ?? (atual === 'ciclo' ? FOTO.rua : FOTO.mao);
-  const progresso = atual === 'outro' ? 100 : (ORDEM.indexOf(atual) / (ORDEM.length - 1)) * 100;
+  const progresso = atual === 'outro' || atual === 'virose' ? 100 : (ORDEM.indexOf(atual) / (ORDEM.length - 1)) * 100;
   const mensagem = atual === 'fim' ? montarMensagem(respostas) : '';
 
   return (
@@ -196,7 +202,7 @@ export default function Quiz({ fontClass }: { fontClass: string }) {
             <h1 ref={titulo} tabIndex={-1}>
               {respostas.aplicou?.includes('voltou') ? 'Por que o trips costuma voltar' : 'Por que o trips é difícil de controlar'}
             </h1>
-            <p>Ele passa por quatro fases, e duas ficam mais protegidas da aplicação.</p>
+            <p>Você bate a mão na ponteira e vê cair o adulto. Mas são quatro fases, e duas ficam mais protegidas da aplicação.</p>
             <ol className={css.fases}>
               {FASES.map((f) => (
                 <li key={f.nome} className={f.protegida ? css.protegida : undefined}><b>{f.nome}</b>{f.texto}</li>
@@ -232,6 +238,15 @@ export default function Quiz({ fontClass }: { fontClass: string }) {
             <p>O guia e o acompanhamento do Augusto são só para trips no maracujá. Não seria certo te vender algo que não resolve o seu problema.</p>
             <p>Procure a assistência técnica rural do seu município ou um agrônomo da região, e leve fotos da planta.</p>
             <button type="button" className={css.botao} onClick={() => responder('viu', 'duvida')}>Na verdade, pode ser trips</button>
+          </>
+        )}
+        {atual === 'virose' && (
+          <>
+            <h1 ref={titulo} tabIndex={-1}>Fruto duro costuma ser virose</h1>
+            <p>Segundo a Embrapa, o endurecimento do fruto é causado por um vírus que o pulgão transmite. Controlar o trips não resolve isso.</p>
+            <p>Só olhando de perto dá para ter certeza. Procure a assistência técnica rural do seu município ou um agrônomo da região.</p>
+            <p><a className={css.link} href="https://www.infoteca.cnptia.embrapa.br/infoteca/bitstream/doc/1123980/1/FOLDER-Virus-do-endurecimento-dos-frutos-do-maracujazeiro-13-07-20.pdf">Ver o folheto da Embrapa</a></p>
+            <button type="button" className={css.botao} onClick={() => responder('onde', 'O fruto está duro ou deformado, mas também vi trips')}>Também vi trips na lavoura</button>
           </>
         )}
         <p className={css.rodape}><a href="/privacidade">Política de Privacidade</a></p>
