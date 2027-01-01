@@ -7,74 +7,52 @@ export const taxa = 'R$\u00a00,99';
 // (com o mesmo nome, a versão antiga pode continuar em cache).
 // pronta: true  = imagem já em 3D, com fundo transparente (a página não inclina de novo).
 // pronta: false = capa plana na proporção 2:3; o efeito de livro é feito na página.
-export const capa = { src: '/capa-guia-folha.webp', largura: 900, altura: 1254, pronta: true };
+export const capa = { src: '/venda/capa-trips.webp', largura: 900, altura: 1254, pronta: true };
 
-// Identificação de quem vende (Decreto 7.962/2013, art. 2º).
-// Campo vazio aparece como "a preencher" na prévia e IMPEDE o build de produção.
-export const vendedor = {
-  nome: '',
-  documento: '',
-  endereco: '',
-  whatsapp: '', // só números: 55 + DDD + número
-  email: 'maracujalucrativo@gmail.com',
-};
+// Nome, CNPJ e endereço ficam só na Vercel (NEXT_PUBLIC_VENDEDOR), porque o repositório é público.
+export const email = 'maracujalucrativo@gmail.com';
 
 export type Foto = { src: string; alt: string; pedido: string };
 
-// src vazio = espaço marcado na prévia; em produção o espaço não aparece.
-// Não colocar legenda de trips sem confirmação do diagnóstico.
-export const fotos = {
-  teste: { src: '', alt: '', pedido: 'Folha branca com o trips em cima, bem de perto' },
-  // Páginas do PDF atual (36 páginas, edição dez/2026). Não mostrar a 1 e a 34: trazem nome e registro.
-  paginas: [
-    { src: '/guia/pagina-05.webp', alt: 'Página 5 do guia: tabela com o ciclo do trips, onde cada fase fica e o ponto fraco dela', pedido: 'O ciclo e o ponto fraco de cada fase' },
-    { src: '/guia/pagina-12.webp', alt: 'Página 12 do guia: como posicionar, ler e trocar as armadilhas azuis', pedido: 'Como usar a armadilha azul' },
-    { src: '/guia/pagina-29.webp', alt: 'Página 29 do guia: plano de ação de quatro semanas', pedido: 'O plano de quatro semanas' },
-    { src: '/guia/pagina-31.webp', alt: 'Página 31 do guia: ficha da visita e listas do que conferir antes e depois de aplicar', pedido: 'Ficha para imprimir e levar' },
-  ],
-  galeria: [
-    { src: '', alt: '', pedido: 'Lavoura aberta, com o celular deitado' },
-    { src: '', alt: '', pedido: 'Ponteira travada, de perto' },
-    { src: '', alt: '', pedido: 'Flor ou botão, de perto' },
-    { src: '', alt: '', pedido: 'Fruto manchado, de perto' },
-    { src: '', alt: '', pedido: 'Mão mostrando a planta, sem rosto' },
-  ],
-} satisfies { teste: Foto; paginas: Foto[]; galeria: Foto[] };
-
-export const sinais = [
-  { t: 'A ponteira travou', d: 'As folhas novas saem pequenas e enroladas, e o ramo para de crescer.' },
-  { t: 'O botão e a flor caem', d: 'A planta floresce, mas parte da florada não vira fruto.' },
-  { t: 'O fruto fica marcado', d: 'A casca mancha quando o fruto ainda é novo, e a marca cresce com ele.' },
-  { t: 'Você aplicou, e voltou', d: 'Por uns dias parece resolvido. Depois a praga aparece de novo.' },
-];
-
-export const erros = [
-  { t: 'Mirar só no adulto', d: 'O adulto é o que você vê voando. O ovo, a ninfa e a pupa continuam na lavoura e viram a próxima leva.' },
-  { t: 'Pagar qualquer um com uma bomba costal', d: 'Quem aplica sem conhecer a fase da cultura e a fase da praga trabalha no escuro. E o custo da calda é seu.' },
-  { t: 'Comprar sem ninguém olhar a lavoura', d: 'Sem saber o que está no pé, a compra vira palpite. Produto caro não corrige diagnóstico errado.' },
-  { t: 'Copiar a receita do vizinho', d: 'A pressão da praga, o clima e o manejo dele são outros. O que serviu lá pode não servir aqui.' },
-  { t: 'Esperar o fruto manchar', d: 'Quando a marca aparece na casca, o dano já foi feito. Ela não sai mais, e o fruto perde valor.' },
-];
-
 export const fases = [
-  { t: 'Ovo', d: 'Fica dentro do tecido da planta, protegido.' },
-  { t: 'Ninfa', d: 'Também chamada de larva. Raspa e suga brotos, botões e flores.' },
-  { t: 'Pupa', d: 'Em boa parte vai para o solo. Não se alimenta e quase ninguém procura.' },
-  { t: 'Adulto', d: 'Voa, reinfesta a área e põe novos ovos.' },
+  { t: 'Ovo', d: 'Fica dentro da folha e do botão. A calda passa por cima.' },
+  { t: 'Ninfa', d: 'Também chamada de larva. Fica no broto, no botão e na flor, raspando e sugando.' },
+  { t: 'Pupa', d: 'Boa parte desce pro chão. Quase ninguém olha ali.' },
+  { t: 'Adulto', d: 'É o que você vê. Voa, espalha e põe ovo de novo.' },
 ];
 
-export const passosTeste = [
-  'Segure uma folha branca embaixo da ponteira ou da flor, sem encostar.',
-  'Dê três batidas firmes no ramo.',
-  'Conte na hora os risquinhos de 1 a 2 mm andando no papel. O adulto voa rápido.',
-  'Repita em pelo menos 10 pontos, sem escolher só a planta mais feia.',
+// Páginas do PDF atual (36 páginas, edição dez/2026). Nunca mostrar a 1, a 34 e a 35: trazem nome, registro e telefone.
+export const paginas: Foto[] = [
+  { src: '/guia/pagina-05.webp', alt: 'Página 5 do guia: tabela com o ciclo do trips, onde cada fase fica e o ponto fraco dela', pedido: 'Onde cada fase se esconde e o ponto fraco dela' },
+  { src: '/guia/pagina-12.webp', alt: 'Página 12 do guia: como posicionar, ler e trocar as armadilhas azuis', pedido: 'Como usar a armadilha azul' },
+  { src: '/guia/pagina-29.webp', alt: 'Página 29 do guia: plano de ação de quatro semanas', pedido: 'O plano de quatro semanas' },
+  { src: '/guia/pagina-31.webp', alt: 'Página 31 do guia: ficha da visita e listas do que conferir antes e depois de aplicar', pedido: 'Ficha para imprimir e levar pra roça' },
+];
+
+// A história, na mesma ordem e com as mesmas falas dos anúncios.
+// Só a flor e o fruto maduro são trips confirmado. Nas outras imagens a causa não é conhecida: manter "incerto".
+export type Cena = { t: string; d: string; img: string; alt: string; video?: string; incerto?: boolean; escuro?: boolean; pos?: string };
+export const historia: Cena[] = [
+  { t: 'Você passa na rua, olha de longe, e tá tudo verde.', d: 'Bonito. Parece que esse ano vai.', img: '/venda/lavoura.webp', video: '/venda/lavoura.mp4', alt: 'Linha de maracujá vista de longe, com céu azul' },
+  { t: 'Aí você bate a mão na ponteira: travada.', d: 'A folha nova vem miúda, enrolada, e o ramo não vai pra frente.', img: '/venda/ponteira.webp', alt: 'Ponteiras de maracujazeiro com folhas novas amareladas e enroladas', incerto: true, pos: '35% 40%' },
+  { t: 'Procura o botão, e ele apodreceu.', d: 'Era pra virar flor. Era pra virar fruto.', img: '/venda/botao.webp', video: '/venda/botao.mp4', alt: 'Botão de maracujá apodrecido na ponta', incerto: true, pos: '50% 75%' },
+  { t: 'E o fruto que vingou, manchou.', d: 'O comprador bate o olho, torce o nariz e joga o seu preço lá embaixo.', img: '/venda/fruto.webp', alt: 'Frutos verdes de maracujá com manchas claras na casca', incerto: true, pos: '42% 50%' },
+  { t: 'Você corre na revenda e compra o mais caro.', d: 'Bota a bomba nas costas e aplica. Com três dias o bicho tá lá de novo.', img: '/venda-rua.webp', alt: 'Rua entre duas linhas de maracujá', escuro: true },
+  { t: 'Ó ele aí, dentro da flor.', d: 'Esses risquinhos escuros são o trips. Ele é tão miúdo que você olha para a flor e não vê.', img: '/venda/flor.webp', video: '/venda/flor.mp4', alt: 'Trips, risquinhos escuros, andando na flor do maracujá' },
+];
+
+// Posição, em % da foto trips-na-flor.webp, de cada inseto marcado.
+export const insetos = [
+  { x: 30.3, y: 49 },
+  { x: 57, y: 60.2 },
+  { x: 27, y: 86.6 },
 ];
 
 export const comparacao = [
-  { o: 'Quem causa', trips: 'Um inseto pequeno, que raspa e suga as partes novas.', virose: 'Um vírus. No Brasil, principalmente o CABMV.' },
-  { o: 'Como chega', trips: 'Voando, de plantas hospedeiras e de áreas vizinhas.', virose: 'Por pulgões, mãos e ferramentas contaminadas.' },
-  { o: 'Sinal que chama atenção', trips: 'Ponteira travada, folha nova enrolada, botão caindo.', virose: 'Fruto duro e deformado, folha com mosaico.' },
-  { o: 'O guia resolve?', trips: 'É para isso que ele foi escrito.', virose: 'Ajuda a diferenciar, mas não cura. Planta com virose pede outro manejo.' },
+  { o: 'O que é', trips: 'Um bichinho que raspa e suga broto, botão e flor.', virose: 'Um vírus que entra na planta toda.' },
+  { o: 'Como chega', trips: 'Voando, do mato e da roça do lado.', virose: 'Principalmente pelo pulgão. Mão e ferramenta suja também passam.' },
+  { o: 'O que você vê', trips: 'Ponteira travada, folha nova enrolada, flor caindo.', virose: 'Folha com mosaico, fruto duro e com pouca polpa.' },
+  { o: 'O guia serve?', trips: 'Serve. Foi escrito para isso.', virose: 'Só ajuda a separar um do outro. Não cura. Se for só virose, não compre.' },
 ];
 
 // Sumário da página 2 do PDF.
@@ -87,24 +65,17 @@ export const capitulos = [
   { t: 'Executar', p: '29 a 33', d: 'O plano de 4 semanas, o ajuste por fase da cultura e três fichas para imprimir e levar para a roça.' },
 ];
 
-export const uso = [
-  { t: 'Leia no celular', d: 'O acesso chega pelo e-mail da compra. Dá para baixar o PDF e abrir na roça.' },
-  { t: 'Olhe a lavoura', d: 'Faça o teste da folha branca e preencha a ficha de monitoramento.' },
-  { t: 'Veja qual fase está lá', d: 'Compare com o guia antes de pensar em comprar qualquer coisa.' },
-  { t: 'Decida e anote', d: 'Siga o plano, registre o que fez e volte a olhar. Defensivo, só com receita.' },
-];
-
 export const serve = [
-  'Você planta maracujá e viu ponteira travada ou flor caindo.',
-  'Você já aplicou, melhorou e depois voltou.',
-  'Você quer entender a praga antes de gastar de novo.',
-  'Você topa olhar a lavoura toda semana e anotar.',
+  'Sua ponteira travou ou a flor tá caindo.',
+  'Você aplicou, melhorou uns dias e voltou tudo.',
+  'Você quer entender o bicho antes de gastar de novo.',
+  'Você topa olhar a roça toda semana e anotar.',
 ];
 export const naoServe = [
-  'Você procura um produto milagroso para aplicar uma vez só.',
+  'Você quer um produto milagroso pra aplicar uma vez só.',
   'Seu problema é virose, doença de fungo ou falta de adubo.',
-  'Sua cultura é outra. O guia foi escrito para o maracujá.',
-  'Você quer uma receita de defensivo. Isso exige profissional habilitado.',
+  'Você planta outra coisa. O guia é só de maracujá.',
+  'Você quer receita de defensivo. Isso só com profissional habilitado.',
 ];
 
 export const trajetoria = [

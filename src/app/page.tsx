@@ -207,13 +207,10 @@ export default function App() {
     };
   }, []); // Array vazio - executar apenas uma vez
 
-  // Espacos "aguardando PDF" aparecem so no preview
-  const [isPreview, setIsPreview] = useState(false);
   // Barra fixa some enquanto o topo ou a oferta estao na tela
   const [mostrarBarra, setMostrarBarra] = useState(false);
 
   useEffect(() => {
-    setIsPreview(isTrackingDisabled());
     const visiveis = new Set<Element>();
     const observer = new IntersectionObserver((entries) => {
       entries.forEach((e) => (e.isIntersecting ? visiveis.add(e.target) : visiveis.delete(e.target)));
@@ -544,7 +541,7 @@ export default function App() {
 
   return (
     <>
-      <PaginaVenda previa={isPreview} onVerOferta={scrollToCheckout} onComprar={handleCheckoutRedirect} />
+      <PaginaVenda onVerOferta={scrollToCheckout} onComprar={handleCheckoutRedirect} />
 
       {mostrarBarra && (
         <div className="barra-compra fixed bottom-0 inset-x-0 z-40 bg-white border-t border-[#d9ddd6] px-3 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] min-[900px]:hidden">
