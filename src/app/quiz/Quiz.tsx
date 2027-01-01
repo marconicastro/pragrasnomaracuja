@@ -101,17 +101,17 @@ function montarMensagem(c: Caso) {
   ].filter(Boolean).join('\n');
 }
 
-/** Conta por onde a pessoa passou, sem cookies (Vercel Web Analytics) e sem enviar as respostas. */
+/** Conta por onde a pessoa passou, sem cookies (Vercel Web Analytics), e avisa a Meta do toque no WhatsApp. Não envia as respostas. */
 function medir(etapa: Tela | 'whatsapp') {
   if (isTrackingDisabled()) return;
   const w = window as unknown as {
     va?: (tipo: string, dados: Record<string, string>) => void;
-    dataLayer?: Record<string, unknown>[];
+    fbq?: (acao: string, evento: string, dados: object, opcoes: { eventID: string }) => void;
   };
   const path = `/quiz/${etapa}`;
   w.va?.('pageview', { route: path, path });
-  // Só chega ao GTM depois do aceite de cookies. Ainda sem acionador lá.
-  if (etapa === 'fim' || etapa === 'whatsapp') (w.dataLayer = w.dataLayer || []).push({ event: `quiz_${etapa}` });
+  // O pixel só existe depois do aceite de cookies. "Contact" fica separado do "Lead" da página de vendas.
+  if (etapa === 'whatsapp') w.fbq?.('track', 'Contact', {}, { eventID: `quiz_whatsapp_${Date.now()}_${Math.random().toString(36).slice(2, 12)}` });
 }
 
 export default function Quiz({ fontClass, whatsapp, previa }: { fontClass: string; whatsapp: string; previa: boolean }) {
