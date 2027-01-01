@@ -23,12 +23,14 @@ export const fotos = {
   // Foto do Marconi, lavoura sadia. É outra lavoura: nunca apresentar como antes e depois.
   sadia: { src: '/quiz/mao.webp', alt: 'Maracujás verdes e sadios no pé', pedido: '' },
   guia: { src: '/quiz/capa-guia-folha.webp', alt: 'Capa do guia Controle de Trips no Maracujá', pedido: '' },
-  // Trips na flor: vídeo de um cliente do Marconi. Só publicar com o ok escrito do cliente.
-  // Botão e fruto com mancha clara: falta saber de quem são. Causa não confirmada, não dar nome.
+  // Desenho de um celular com conversa de exemplo. Sem nome, resultado ou depoimento.
+  acompanhamento: { src: '/quiz/acompanhamento.webp', alt: 'Desenho de um celular com uma conversa de acompanhamento e o aviso de 4 semanas', pedido: '' },
+  // Trips na flor: vídeo de um cliente do Marconi, que confirmou a autorização em 01/01/2027.
+  // Botão e fruto com mancha clara: uso liberado por ele. Causa não confirmada, não dar nome.
   tripsNaFlor: { src: '/quiz/trips-na-flor.webp', video: '/quiz/trips-na-flor.mp4', alt: 'Trips andando na flor do maracujá', pedido: '', legenda: 'Trips andando na flor do maracujá. É pequeno assim: tem que olhar de perto.' },
   flor: { src: '/quiz/botao-manchado-mini.webp', alt: '', pedido: '' },
   frutoManchaClara: { src: '/quiz/fruto-mancha-clara.webp', alt: 'Maracujás verdes com mancha clara em cima', pedido: '' },
-  // Já estavam na página de vendas. Um cliente mandou ao Marconi em 2026: falta o ok escrito dele antes de publicar. Causa não confirmada.
+  // Já estavam na página de vendas. Um cliente mandou ao Marconi em 2026, que confirmou a autorização. Causa não confirmada.
   ponteiraMao: { src: '/quiz/ponteira-mao.webp', alt: 'Mão segurando uma ponteira de maracujá com as folhas novas encrespadas', pedido: '' },
   viroseMao: { src: '/quiz/folha-virose-mao.webp', alt: 'Mão segurando um ramo de maracujá com folhas manchadas e com bolhas', pedido: '' },
   cascaGrande: { src: '/quiz/fruto-manchado.webp', alt: 'Maracujás verdes com a casca manchada de cinza', pedido: '' },
@@ -183,7 +185,7 @@ export const perguntas = {
     titulo: 'Daqui para a frente, como você prefere?',
     opcoes: [
       { id: 'guia', texto: 'Aprender e fazer sozinho', detalhe: 'Com o guia digital de 36 páginas', foto: fotos.guia, frase: 'Prefiro aprender e fazer sozinho, com o guia.' },
-      { id: 'junto', texto: 'Ter você me acompanhando', detalhe: '4 semanas pelo WhatsApp, serviço pago', frase: 'Prefiro ter o seu acompanhamento.' },
+      { id: 'junto', texto: 'Ter você me acompanhando', detalhe: '4 semanas pelo WhatsApp, serviço pago', foto: fotos.acompanhamento, frase: 'Prefiro ter o seu acompanhamento.' },
     ],
   },
 } satisfies Record<string, Pergunta>;

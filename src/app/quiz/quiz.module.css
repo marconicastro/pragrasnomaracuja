@@ -56,6 +56,8 @@
 .alta .foto{aspect-ratio:5/4}
 .alta+.dupla button{min-height:72px;padding-block:12px;font-size:21px}
 .dupla .miniatura{width:84px;height:117px;border-radius:0}
+.dupla button:has(.miniatura){gap:10px;padding-right:46px;font-size:clamp(18px,6.1vw,25px)}
+@media(max-width:350px){.dupla button:has(.miniatura){font-size:18px}.dupla .miniatura{width:68px;height:95px}}
 .miniatura.vaga{font-size:13px}
 
 .passos{counter-reset:n;display:grid;gap:14px}
