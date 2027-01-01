@@ -100,7 +100,6 @@
 .par{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .par .foto{aspect-ratio:4/5}
 .video{display:block;width:min(100%,calc(56dvh*9/16));aspect-ratio:9/16;margin-inline:auto;border-radius:14px;background-color:#03170d}
-.video.vaga{display:grid;padding:20px;background:#e3ead8}
 
 .mensagem{padding:16px 18px;border-radius:16px 16px 4px 16px;background:#d6f5c3;color:#12281c;font-size:17px;white-space:pre-line}
 

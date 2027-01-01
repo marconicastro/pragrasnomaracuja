@@ -51,9 +51,9 @@ export const fotos = {
   },
 } satisfies Record<string, Foto>;
 
-// Vídeo opcional antes do WhatsApp: 30 a 45 segundos, em pé, com legenda. Sem src, a tela só aparece na prévia.
-// Quem aparece ou fala tem que ser real. Técnico agropecuário não pode ser chamado de agrônomo.
-export const video = { src: '', capa: '', legenda: '' };
+// Vídeo em pé, com legenda na imagem, logo acima do botão do WhatsApp e só no caminho do trips. Sem src, não aparece.
+// Técnico agropecuário não pode ser chamado de agrônomo.
+export const video = { src: '', capa: '' };
 
 export type Opcao = { id: string; texto: string; detalhe?: string; frase: string; foto?: Foto; resposta?: { t: string; d: string }; sozinha?: boolean };
 export type Pergunta = { titulo: string; ajuda?: string; varias?: boolean; foto?: Foto; nota?: string; opcoes: Opcao[] };

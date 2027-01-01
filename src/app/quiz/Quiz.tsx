@@ -7,14 +7,14 @@ import { isTrackingDisabled } from '@/lib/trackingGuard';
 import css from './quiz.module.css';
 
 type Chave = keyof typeof perguntas;
-type Tela = 'ini' | Chave | 'inseto' | 'resposta' | 'ciclo' | 'manejo' | 'plano' | 'video' | 'fim' | 'outro' | 'virose';
+type Tela = 'ini' | Chave | 'inseto' | 'resposta' | 'ciclo' | 'manejo' | 'plano' | 'fim' | 'outro' | 'virose';
 // seguir: chegou com virose ou outro problema, mas contou que também viu o trips.
-type Caso = { r: Partial<Record<Chave, string[]>>; seguir: boolean; video: boolean };
+type Caso = { r: Partial<Record<Chave, string[]>>; seguir: boolean };
 
 const BLOCOS: { nome: string; telas: Tela[] }[] = [
   { nome: 'Sua roça', telas: ['sinais', 'outro', 'virose', 'viu', 'inseto', 'fase', 'pes', 'acompanha'] },
   { nome: 'O motivo', telas: ['aplicou', 'compra', 'tres', 'gasto', 'resposta', 'palpite', 'ciclo', 'tentou'] },
-  { nome: 'O que fazer', telas: ['manejo', 'plano', 'sadia', 'quer', 'video', 'fim'] },
+  { nome: 'O que fazer', telas: ['manejo', 'plano', 'sadia', 'quer', 'fim'] },
 ];
 const FUNDO: Partial<Record<Tela, string>> = { ini: css.mata, resposta: css.alerta, ciclo: css.lima, manejo: css.flor, plano: css.flor, virose: css.flor };
 
@@ -56,8 +56,8 @@ function proxima(t: Tela, c: Caso): Tela {
     case 'palpite': return 'ciclo';
     case 'ciclo': return 'manejo';
     case 'manejo': return 'sadia';
-    case 'sadia': return semTrips(c) ? (c.video ? 'video' : 'fim') : 'quer';
-    case 'quer': return c.video ? 'video' : 'fim';
+    case 'sadia': return semTrips(c) ? 'fim' : 'quer';
+    case 'quer': return 'fim';
     default: return 'fim';
   }
 }
@@ -116,7 +116,7 @@ function medir(etapa: Tela | 'whatsapp') {
 
 export default function Quiz({ fontClass, whatsapp, previa }: { fontClass: string; whatsapp: string; previa: boolean }) {
   const [pedida, setPedida] = useState<Tela>('ini');
-  const [caso, setCaso] = useState<Caso>({ r: {}, seguir: false, video: previa || !!video.src });
+  const [caso, setCaso] = useState<Caso>({ r: {}, seguir: false });
   const [aplicacao, setAplicacao] = useState<0 | 1 | 2>(0);
   const [voltando, setVoltando] = useState(false);
   const titulo = useRef<HTMLHeadingElement>(null);
@@ -180,6 +180,7 @@ export default function Quiz({ fontClass, whatsapp, previa }: { fontClass: strin
   const tres = escolhidas(caso, 'tres')[0];
   const bloco = BLOCOS.findIndex((b) => b.telas.includes(tela));
   const mensagem = tela === 'fim' ? montarMensagem(caso) : '';
+  const comVideo = !!video.src && !semTrips(caso);
   const h1 = { ref: titulo, tabIndex: -1 };
   const continuar = (texto = 'Continuar') => (
     <button type="button" className={css.botao} onClick={() => avancar()}>{texto}</button>
@@ -312,25 +313,17 @@ export default function Quiz({ fontClass, whatsapp, previa }: { fontClass: strin
           </>
         )}
 
-        {tela === 'video' && (
-          <>
-            <h1 {...h1}>Antes de enviar, veja em 40 segundos</h1>
-            {video.src
-              ? <video className={css.video} src={video.src} poster={video.capa || undefined} controls playsInline preload="none">{video.legenda && <track kind="captions" srcLang="pt-BR" src={video.legenda} default />}</video>
-              : <span className={`${css.video} ${css.vaga}`}>Espaço do vídeo curto, em pé, de 30 a 45 segundos</span>}
-            {continuar('Ver minha mensagem pronta')}
-            <p className={css.nota}>O vídeo é opcional. Você pode seguir sem assistir.</p>
-          </>
-        )}
-
         {tela === 'fim' && (
           <>
             <h1 {...h1}>{semTrips(caso) ? 'Antes de gastar de novo, me mostra a sua roça' : 'Antes da próxima aplicação, me mostra a sua roça'}</h1>
-            <p>Seu caso já está escrito. É só enviar:</p>
-            <blockquote className={css.mensagem}>{mensagem}</blockquote>
+            {comVideo
+              ? <video className={css.video} src={video.src} poster={video.capa} controls playsInline preload="none" />
+              : <p>Seu caso já está escrito. É só enviar:</p>}
+            {!comVideo && <blockquote className={css.mensagem}>{mensagem}</blockquote>}
             <a className={css.botao} href={`https://wa.me/${whatsapp}?text=${encodeURIComponent(mensagem)}`} onClick={() => medirUmaVez('whatsapp')}>
               Enviar no WhatsApp
             </a>
+            {comVideo && <><p>Seu caso já vai escrito assim:</p><blockquote className={css.mensagem}>{mensagem}</blockquote></>}
             <p className={css.nota}>Se puder, mande também {semTrips(caso) ? 'foto da planta doente e do fruto' : 'uma foto da ponteira e uma da flor aberta'}. O quiz não é diagnóstico: outros problemas dão sinais parecidos.</p>
             {!semTrips(caso) && (marcou(caso, 'sinais', 'duro') || marcou(caso, 'sinais', 'mosaico')) && (
               <p className={css.aviso}><b>Pode ter virose junto.</b> Fruto duro e folha amarela e verde com bolhas são sinais dela, e controlar o trips não resolve essa parte. A gente conversa sobre as duas coisas.</p>
