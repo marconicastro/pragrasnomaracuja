@@ -6,11 +6,16 @@ const archivo = Archivo({ subsets: ['latin'], axes: ['wdth'] });
 
 export const metadata: Metadata = {
   title: 'Trips no maracujá: conte o seu caso',
-  description: 'Responda 5 perguntas e fale com um técnico agropecuário pelo WhatsApp.',
+  description: 'Responda algumas perguntas, entenda por que o trips volta e fale com um técnico agropecuário pelo WhatsApp.',
   // Página de anúncio: não disputa busca com a página principal.
   robots: { index: false },
 };
 
+// Só dígitos: 55 + DDD + número. Definido na Vercel, para o número não ficar no repositório público.
+const whatsapp = process.env.NEXT_PUBLIC_WHATSAPP ?? '';
+const producao = process.env.VERCEL_ENV === 'production';
+if (producao && !whatsapp) throw new Error('Defina NEXT_PUBLIC_WHATSAPP na Vercel antes de publicar o quiz.');
+
 export default function QuizPage() {
-  return <Quiz fontClass={archivo.className} />;
+  return <Quiz fontClass={archivo.className} whatsapp={whatsapp} previa={!producao} />;
 }

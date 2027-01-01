@@ -1,97 +1,80 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
+import Image from 'next/image';
+import { fases, fotos, passosManejo, passosTeste, perguntas, video, type Foto, type Opcao, type Pergunta } from '@/content/quiz';
 import { isTrackingDisabled } from '@/lib/trackingGuard';
 import css from './quiz.module.css';
 
-// Número completo, só dígitos: 55 + DDD + número. Preencher ANTES de publicar.
-// Vazio: o WhatsApp abre com a mensagem pronta e pergunta para quem enviar.
-const WHATSAPP = '';
+type Chave = keyof typeof perguntas;
+type Tela = 'ini' | Chave | 'inseto' | 'erros' | 'ciclo' | 'manejo' | 'video' | 'fim' | 'outro' | 'virose';
+// seguir: tinha saído do funil, mas contou que também viu o trips.
+type Caso = { r: Partial<Record<Chave, string[]>>; seguir: boolean; video: boolean };
 
-type Pergunta = 'viu' | 'onde' | 'pes' | 'aplicou' | 'quer';
-type Tela = 'ini' | Pergunta | 'ciclo' | 'fim' | 'outro' | 'virose';
-type Respostas = Partial<Record<Pergunta, string>>;
-type Opcao = { valor: string; texto: string; detalhe?: string };
-
-const FOTO = { mao: '/quiz/mao.webp', rua: '/quiz/rua.webp', frutos: '/quiz/frutos.webp' };
-const ORDEM: Tela[] = ['ini', 'viu', 'onde', 'pes', 'aplicou', 'ciclo', 'quer', 'fim'];
-const LISTA: Pergunta[] = ['viu', 'onde', 'pes', 'aplicou', 'quer'];
-
-// Fruto endurecido costuma ser virose transmitida por pulgão (Embrapa): não leva à oferta de trips.
-const FRUTO_DURO = 'Fruto duro ou deformado';
-
-const PERGUNTAS: Record<Pergunta, { foto: string; titulo: string; opcoes: Opcao[] }> = {
-  viu: {
-    foto: FOTO.rua,
-    titulo: 'Você está tendo problema com trips no seu maracujá?',
-    opcoes: [
-      { valor: 'sim', texto: 'Sim, já vi o trips' },
-      { valor: 'duvida', texto: 'Acho que é trips, mas não tenho certeza' },
-      { valor: 'outro', texto: 'Não, meu problema é outro' },
-    ],
-  },
-  onde: {
-    foto: FOTO.frutos,
-    titulo: 'Onde o problema aparece mais?',
-    opcoes: [
-      { valor: 'Aparece mais na ponteira', texto: 'Na ponteira' },
-      { valor: 'Aparece mais na flor', texto: 'Na flor' },
-      { valor: FRUTO_DURO, texto: 'No fruto, que fica duro ou deformado' },
-      { valor: 'Aparece mais no fruto, sem endurecer', texto: 'No fruto, sem endurecer' },
-      { valor: 'Aparece em mais de um lugar', texto: 'Em mais de um lugar' },
-    ],
-  },
-  pes: {
-    foto: FOTO.rua,
-    titulo: 'Quantos pés de maracujá você tem?',
-    opcoes: [
-      { valor: 'até 500 pés', texto: 'Até 500' },
-      { valor: 'de 501 a 2.000 pés', texto: 'De 501 a 2.000' },
-      { valor: 'de 2.001 a 5.000 pés', texto: 'De 2.001 a 5.000' },
-      { valor: 'mais de 5.000 pés', texto: 'Mais de 5.000' },
-    ],
-  },
-  aplicou: {
-    foto: FOTO.mao,
-    titulo: 'Você já aplicou alguma coisa para controlar?',
-    opcoes: [
-      { valor: 'Ainda não apliquei nada', texto: 'Ainda não' },
-      { valor: 'Já apliquei, melhorou e depois voltou', texto: 'Sim, melhorou e depois voltou' },
-      { valor: 'Já apliquei e não resolveu', texto: 'Sim, e não resolveu' },
-    ],
-  },
-  quer: {
-    foto: FOTO.mao,
-    titulo: 'Como você prefere resolver?',
-    opcoes: [
-      { valor: 'Quero o guia para fazer por conta própria', texto: 'Fazer por conta própria', detalhe: 'Com o guia digital em mãos' },
-      { valor: 'Quero acompanhamento', texto: 'Com alguém me acompanhando', detalhe: '4 semanas pelo WhatsApp, serviço pago' },
-      { valor: 'Quero entender qual opção serve para mim', texto: 'Ainda não sei', detalhe: 'O Augusto explica as duas opções' },
-    ],
-  },
-};
-
-const FASES = [
-  { nome: 'Ovo', texto: 'Fica dentro do tecido da planta', protegida: true },
-  { nome: 'Ninfa', texto: 'Se alimenta na planta', protegida: false },
-  { nome: 'Pupa', texto: 'Costuma ficar no solo', protegida: true },
-  { nome: 'Adulto', texto: 'Voa e recomeça o ciclo', protegida: false },
+const BLOCOS: { nome: string; telas: Tela[] }[] = [
+  { nome: 'Sua lavoura', telas: ['sinais', 'viu', 'inseto', 'fase', 'pes'] },
+  { nome: 'Por que volta', telas: ['aplicou', 'como', 'erros', 'palpite', 'ciclo'] },
+  { nome: 'O que fazer', telas: ['manejo', 'quer', 'video', 'fim'] },
 ];
+const FUNDO: Partial<Record<Tela, string>> = { ini: css.mata, erros: css.alerta, ciclo: css.lima, manejo: css.flor, virose: css.flor };
 
-const ehPergunta = (t: Tela): t is Pergunta => t in PERGUNTAS;
+const ehPergunta = (t: Tela): t is Chave => t in perguntas;
+const marcou = (c: Caso, p: Chave, id: string) => !!c.r[p]?.includes(id);
+const escolhidas = (c: Caso, p: Chave): Opcao[] => (perguntas[p] as Pergunta).opcoes.filter((o) => marcou(c, p, o.id));
+const so = (c: Caso, p: Chave, id: string) => marcou(c, p, id) && c.r[p]?.length === 1;
 
-function montarMensagem(r: Respostas) {
-  return [
-    'Oi, Augusto! Fiz o quiz do maracujá.',
-    `${r.viu === 'sim' ? 'Já vi o trips na lavoura' : 'Acho que é trips, mas não tenho certeza'}. ${r.onde}.`,
-    `Tenho ${r.pes}.`,
-    `${r.aplicou}.`,
-    `${r.quer}.`,
-  ].join('\n');
+function proxima(t: Tela, c: Caso): Tela {
+  switch (t) {
+    case 'ini': return 'sinais';
+    case 'sinais':
+      if (!c.seguir && so(c, 'sinais', 'duro')) return 'virose';
+      if (!c.seguir && so(c, 'sinais', 'nada')) return 'outro';
+      return 'viu';
+    case 'outro':
+    case 'virose': return 'inseto';
+    case 'viu': return 'inseto';
+    case 'inseto': return 'fase';
+    case 'fase': return 'pes';
+    case 'pes': return 'aplicou';
+    case 'aplicou': return marcou(c, 'aplicou', 'nao') ? 'palpite' : 'como';
+    case 'como': return so(c, 'como', 'nada') ? 'palpite' : 'erros';
+    case 'erros': return 'palpite';
+    case 'palpite': return 'ciclo';
+    case 'ciclo': return 'manejo';
+    case 'manejo': return 'quer';
+    case 'quer': return c.video ? 'video' : 'fim';
+    default: return 'fim';
+  }
 }
 
-/** Conta a etapa sem cookies (Vercel Web Analytics) e sem enviar as respostas. */
-function medir(etapa: 'comecou' | 'terminou' | 'outro-problema' | 'fruto-duro' | 'whatsapp') {
+/** Voltar e avançar pelo navegador pode cair numa tela cujas respostas se perderam ou mudaram. */
+function alcancavel(alvo: Tela, c: Caso) {
+  for (let t: Tela = 'ini'; ; t = proxima(t, c)) {
+    if (t === alvo) return true;
+    // Quem disse "também vi o trips" passou antes pela tela de saída.
+    if (t === 'sinais' && c.seguir && (alvo === 'virose' || alvo === 'outro')) return true;
+    if (t === 'fim' || (ehPergunta(t) && !c.r[t]?.length)) return false;
+  }
+}
+
+const juntar = (itens: string[]) => (itens.length > 1 ? `${itens.slice(0, -1).join(', ')} e ${itens[itens.length - 1]}` : itens[0]);
+
+function montarMensagem(c: Caso) {
+  const frase = (p: Chave) => escolhidas(c, p)[0]?.frase ?? '';
+  const como = escolhidas(c, 'como').map((o) => o.frase).filter(Boolean);
+  return [
+    'Oi, Augusto! Fiz o quiz do trips.',
+    `Na lavoura: ${juntar(escolhidas(c, 'sinais').map((o) => o.frase))}.`,
+    frase('viu'),
+    `Tenho ${frase('pes')}, ${frase('fase')}.`,
+    frase('aplicou'),
+    !marcou(c, 'aplicou', 'nao') && como.length ? `Na aplicação: ${juntar(como)}.` : '',
+    frase('quer'),
+  ].filter(Boolean).join('\n');
+}
+
+/** Conta por onde a pessoa passou, sem cookies (Vercel Web Analytics) e sem enviar as respostas. */
+function medir(etapa: Tela | 'whatsapp') {
   if (isTrackingDisabled()) return;
   const w = window as unknown as {
     va?: (tipo: string, dados: Record<string, string>) => void;
@@ -100,157 +83,279 @@ function medir(etapa: 'comecou' | 'terminou' | 'outro-problema' | 'fruto-duro' |
   const path = `/quiz/${etapa}`;
   w.va?.('pageview', { route: path, path });
   // Só chega ao GTM depois do aceite de cookies. Ainda sem acionador lá.
-  (w.dataLayer = w.dataLayer || []).push({ event: `quiz_${etapa.replaceAll('-', '_')}` });
+  if (etapa === 'fim' || etapa === 'whatsapp') (w.dataLayer = w.dataLayer || []).push({ event: `quiz_${etapa}` });
 }
 
-export default function Quiz({ fontClass }: { fontClass: string }) {
-  const [tela, setTela] = useState<Tela>('ini');
-  const [respostas, setRespostas] = useState<Respostas>({});
+export default function Quiz({ fontClass, whatsapp, previa }: { fontClass: string; whatsapp: string; previa: boolean }) {
+  const [pedida, setPedida] = useState<Tela>('ini');
+  const [caso, setCaso] = useState<Caso>({ r: {}, seguir: false, video: previa || !!video.src });
+  const [aplicacao, setAplicacao] = useState<0 | 1 | 2>(0);
+  const [voltando, setVoltando] = useState(false);
   const titulo = useRef<HTMLHeadingElement>(null);
   const medidas = useRef(new Set<string>());
+  const passo = useRef(0);
 
-  const medirUmaVez = useCallback((etapa: Parameters<typeof medir>[0]) => {
+  const medirUmaVez = useCallback((etapa: Tela | 'whatsapp') => {
     if (medidas.current.has(etapa)) return;
     medidas.current.add(etapa);
     medir(etapa);
   }, []);
 
-  const mostrar = useCallback((t: Tela) => {
-    setTela(t);
-    window.scrollTo(0, 0);
-  }, []);
-
-  // O botão voltar do celular volta uma pergunta, em vez de sair do quiz.
+  // O botão voltar do celular volta uma tela, em vez de sair do quiz.
   useEffect(() => {
-    const aoVoltar = (e: PopStateEvent) => mostrar((e.state?.quiz as Tela) || 'ini');
+    const aoVoltar = (e: PopStateEvent) => {
+      const n = (e.state?.passo as number) ?? 0;
+      setVoltando(n < passo.current);
+      passo.current = n;
+      setPedida((e.state?.quiz as Tela) || 'ini');
+      window.scrollTo(0, 0);
+    };
     // Ao recarregar no meio, as respostas se perdem: recomeça do início.
-    window.history.replaceState({ ...window.history.state, quiz: 'ini' }, '');
+    window.history.replaceState({ ...window.history.state, quiz: 'ini', passo: 0 }, '');
     window.addEventListener('popstate', aoVoltar);
     return () => window.removeEventListener('popstate', aoVoltar);
-  }, [mostrar]);
+  }, []);
+
+  const tela: Tela = alcancavel(pedida, caso) ? pedida : 'ini';
 
   useEffect(() => {
     if (tela !== 'ini') titulo.current?.focus({ preventScroll: true });
   }, [tela]);
 
-  const ir = (t: Tela) => {
-    window.history.pushState({ ...window.history.state, quiz: t }, '');
-    if (t === 'viu') medirUmaVez('comecou');
-    if (t === 'fim') medirUmaVez('terminou');
-    if (t === 'outro') medirUmaVez('outro-problema');
-    if (t === 'virose') medirUmaVez('fruto-duro');
-    mostrar(t);
-  };
-  const proxima = () => ir(ORDEM[ORDEM.indexOf(tela) + 1]);
-
-  const responder = (p: Pergunta, valor: string) => {
-    setRespostas((r) => ({ ...r, [p]: valor }));
-    if (p === 'viu' && valor === 'outro') ir('outro');
-    else if (p === 'onde' && valor === FRUTO_DURO) ir('virose');
-    else ir(ORDEM[ORDEM.indexOf(p) + 1]);
+  const avancar = (c: Caso = caso) => {
+    const t = proxima(tela, c);
+    passo.current += 1;
+    window.history.pushState({ ...window.history.state, quiz: t, passo: passo.current }, '');
+    medirUmaVez(t);
+    setVoltando(false);
+    setAplicacao(0);
+    setCaso(c);
+    setPedida(t);
+    window.scrollTo(0, 0);
   };
 
-  // Voltar ou avançar pelo navegador pode cair numa tela sem as respostas dela.
-  const incompleta = tela === 'fim' && LISTA.some((p) => !respostas[p]);
-  const atual: Tela = incompleta ? 'ini' : tela;
-  const pergunta = ehPergunta(atual) ? PERGUNTAS[atual] : null;
-  const foto = pergunta?.foto ?? (atual === 'ciclo' ? FOTO.rua : FOTO.mao);
-  const progresso = atual === 'outro' || atual === 'virose' ? 100 : (ORDEM.indexOf(atual) / (ORDEM.length - 1)) * 100;
-  const mensagem = atual === 'fim' ? montarMensagem(respostas) : '';
+  const escolher = (p: Chave, o: Opcao) => {
+    const atual = caso.r[p] ?? [];
+    const { varias, opcoes }: Pergunta = perguntas[p];
+    if (!varias) return avancar({ ...caso, r: { ...caso.r, [p]: [o.id] } });
+    const sozinhas = opcoes.filter((x) => x.sozinha).map((x) => x.id);
+    const nova = atual.includes(o.id)
+      ? atual.filter((x) => x !== o.id)
+      : o.sozinha ? [o.id] : [...atual.filter((x) => !sozinhas.includes(x)), o.id];
+    setCaso({ ...caso, seguir: p === 'sinais' ? false : caso.seguir, r: { ...caso.r, [p]: nova } });
+  };
+
+  const tambemVi = () => avancar({ ...caso, seguir: true, r: { ...caso.r, viu: ['sim'] } });
+
+  const pergunta: Pergunta | null = ehPergunta(tela) ? perguntas[tela] : null;
+  const bloco = BLOCOS.findIndex((b) => b.telas.includes(tela));
+  const mensagem = tela === 'fim' ? montarMensagem(caso) : '';
+  const h1 = { ref: titulo, tabIndex: -1 };
+  const continuar = (texto = 'Continuar') => (
+    <button type="button" className={css.botao} onClick={() => avancar()}>{texto}</button>
+  );
 
   return (
-    <div className={`${fontClass} ${css.quiz} ${atual === 'ini' ? css.inicio : ''}`}>
-      <div className={css.foto} style={{ backgroundImage: `url(${foto})` }} />
-      <main className={css.folha}>
-        {atual !== 'ini' && (
-          <div className={css.topo}>
-            <button type="button" aria-label="Voltar" onClick={() => window.history.back()}>‹</button>
-            <div className={css.barra}><div style={{ width: `${progresso}%` }} /></div>
-            {ehPergunta(atual) && <span>{LISTA.indexOf(atual) + 1} de 5</span>}
-          </div>
-        )}
+    <div className={`${fontClass} ${css.quiz} ${FUNDO[tela] ?? css.claro}`}>
+      {tela !== 'ini' && (
+        <div className={css.topo}>
+          <button type="button" aria-label="Voltar" onClick={() => window.history.back()}>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
+          </button>
+          {bloco >= 0 && (
+            <ol aria-label="Etapas do quiz">
+              {BLOCOS.map((b, i) => {
+                const feito = i < bloco ? 1 : i > bloco ? 0 : (b.telas.indexOf(tela) + 1) / b.telas.length;
+                return (
+                  <li key={b.nome} aria-current={i === bloco ? 'step' : undefined}>
+                    <i><b style={{ transform: `scaleX(${feito})` }} /></i>{b.nome}
+                  </li>
+                );
+              })}
+            </ol>
+          )}
+        </div>
+      )}
 
-        {atual === 'ini' && (
+      <main key={tela} className={`${css.tela} ${voltando ? css.volta : css.vai} ${tela === 'ini' ? css.inicio : ''}`}>
+        {tela === 'ini' && (
           <>
-            <h1 ref={titulo} tabIndex={-1}>O trips não sai do seu maracujá?</h1>
-            <p>Responda 5 perguntas e fale com o Augusto, técnico agropecuário, já com o seu caso explicado.</p>
-            <button type="button" className={css.botao} onClick={() => ir('viu')}>Começar</button>
-            <p className={css.nota}>É só tocar nas respostas. Leva menos de 1 minuto.</p>
-          </>
-        )}
-
-        {pergunta && ehPergunta(atual) && (
-          <>
-            <h1 ref={titulo} tabIndex={-1}>{pergunta.titulo}</h1>
-            <div className={css.opcoes}>
-              {pergunta.opcoes.map((o) => (
-                <button
-                  key={o.valor}
-                  type="button"
-                  aria-pressed={respostas[atual] === o.valor}
-                  onClick={() => responder(atual, o.valor)}
-                >
-                  <span>{o.texto}{o.detalhe && <small>{o.detalhe}</small>}</span>
-                </button>
-              ))}
+            <div className={css.capa}>
+              <Image src="/quiz/mao.webp" alt="" fill sizes="(min-width: 900px) 50vw, 100vw" priority />
+              <Image src="/quiz/capa-guia-folha.webp" alt="Capa do guia Controle de Trips no Maracujá" width={520} height={724} sizes="200px" priority />
+            </div>
+            <div className={css.chamada}>
+              <h1 {...h1}>O trips não sai do seu maracujá?</h1>
+              <p>Responda sobre a sua lavoura e entenda por que ele volta. No fim, seu caso vai pronto para o Augusto, técnico agropecuário.</p>
+              {continuar('Começar')}
+              <p className={css.nota}>É só tocar nas respostas. Leva uns 2 minutos.</p>
             </div>
           </>
         )}
 
-        {atual === 'ciclo' && (
+        {pergunta && ehPergunta(tela) && (
           <>
-            <h1 ref={titulo} tabIndex={-1}>
-              {respostas.aplicou?.includes('voltou') ? 'Por que o trips costuma voltar' : 'Por que o trips é difícil de controlar'}
-            </h1>
-            <p>Você bate a mão na ponteira e vê cair o adulto. Mas são quatro fases, e duas ficam mais protegidas da aplicação.</p>
-            <ol className={css.fases}>
-              {FASES.map((f) => (
-                <li key={f.nome} className={f.protegida ? css.protegida : undefined}><b>{f.nome}</b>{f.texto}</li>
+            <h1 {...h1}>{pergunta.titulo}</h1>
+            {pergunta.ajuda && <p>{pergunta.ajuda}</p>}
+            <div className={`${css.opcoes} ${pergunta.varias ? css.varias : ''} ${pergunta.opcoes.length === 2 ? css.dupla : ''}`}>
+              {pergunta.opcoes.map((o, i) => (
+                <button key={o.id} type="button" style={{ '--i': i } as React.CSSProperties} aria-pressed={marcou(caso, tela, o.id)} onClick={() => escolher(tela, o)}>
+                  {o.foto && <Retrato foto={o.foto} previa={previa} pequena />}
+                  <span>{o.texto}{o.detalhe && <small>{o.detalhe}</small>}</span>
+                </button>
               ))}
-            </ol>
-            <button type="button" className={css.botao} onClick={proxima}>Continuar</button>
+            </div>
+            {pergunta.varias && (
+              <button type="button" className={css.botao} disabled={!caso.r[tela]?.length} onClick={() => avancar()}>Continuar</button>
+            )}
           </>
         )}
 
-        {atual === 'fim' && (
+        {tela === 'inseto' && (
           <>
-            <h1 ref={titulo} tabIndex={-1}>Pronto! Agora é só enviar</h1>
-            <p>Sua mensagem para o Augusto já está escrita:</p>
+            {marcou(caso, 'viu', 'sim') ? (
+              <>
+                <h1 {...h1}>Praga pequena, estrago grande</h1>
+                <p>Na soja e no algodão, o trips costuma ser praga secundária. No maracujá é diferente: ele raspa a ponteira, o botão e a flor, a parte que ainda ia virar fruto.</p>
+                <Lupa />
+                <p>Ele tem de 1 a 2 mm. Por isso, quando o dano aparece, a praga já está ali há algum tempo.</p>
+              </>
+            ) : (
+              <>
+                <h1 {...h1}>Dá para ver o trips com uma folha branca</h1>
+                <ol className={css.passos}>{passosTeste.map((p) => <li key={p}>{p}</li>)}</ol>
+                <Lupa />
+                <p>Repita em pelo menos 10 pontos. Se não cair nenhum, o problema pode ser outro, e vale descobrir antes de gastar.</p>
+              </>
+            )}
+            {continuar()}
+          </>
+        )}
+
+        {tela === 'erros' && (
+          <>
+            <h1 {...h1}>O produto pode até ser bom. A falha costuma estar aqui</h1>
+            <ul className={css.erros}>
+              {escolhidas(caso, 'como').filter((o) => o.erro).map((o, i) => (
+                <li key={o.id} style={{ '--i': i } as React.CSSProperties}><b>{o.texto}</b>{o.erro}</li>
+              ))}
+            </ul>
+            <p>Acontece em muita lavoura. Falta alguém explicar a praga.</p>
+            {continuar()}
+          </>
+        )}
+
+        {tela === 'ciclo' && (
+          <>
+            <h1 {...h1}>{['Teste: aplique na planta', 'Parece que resolveu', 'Uns dias depois, ele voltou'][aplicacao]}</h1>
+            <ul className={css.fases} data-aplicacao={aplicacao}>
+              {fases.map((f, i) => (
+                <li key={f.nome} className={f.solo ? css.solo : undefined} data-adulto={i === 0 || undefined}>
+                  <span><b>{f.nome}</b>{f.texto}</span>
+                  <em key={aplicacao}>{[null, f.depois, f.dias][aplicacao]}</em>
+                </li>
+              ))}
+            </ul>
+            <div aria-live="polite">
+              {aplicacao === 0 && <p>O trips vive em quatro fases ao mesmo tempo, cada uma num lugar.</p>}
+              {aplicacao === 1 && <p>Você olha a planta e vê menos trips. Só que o ovo e a pupa continuam na lavoura.</p>}
+              {aplicacao === 2 && (
+                <p><strong>{marcou(caso, 'palpite', 'nao') ? 'Você acertou: uma aplicação não pega todas as fases.' : 'Na verdade, uma aplicação não pega todas as fases.'}</strong> As que sobraram viram adulto de novo.{marcou(caso, 'aplicou', 'voltou') && ' É o que você contou: melhorou e depois voltou.'}</p>
+              )}
+            </div>
+            {aplicacao === 0 && <button type="button" className={css.botao} onClick={() => setAplicacao(1)}>Aplicar a calda</button>}
+            {aplicacao === 1 && <button type="button" className={css.botao} onClick={() => setAplicacao(2)}>Passar alguns dias</button>}
+            {aplicacao === 2 && continuar()}
+            {aplicacao === 2 && <p className={css.nota}>Desenho simplificado. O resultado muda com o produto, a cobertura e o clima.</p>}
+          </>
+        )}
+
+        {tela === 'manejo' && (
+          <>
+            <h1 {...h1}>O que precisa ser feito, nesta ordem</h1>
+            <ol className={css.passos}>{passosManejo.map((p) => <li key={p.t}><span><b>{p.t}</b>{p.d}</span></li>)}</ol>
+            <p className={css.nota}>Defensivo só com receita de profissional habilitado e registro para trips no maracujá.</p>
+            {continuar()}
+          </>
+        )}
+
+        {tela === 'video' && (
+          <>
+            <h1 {...h1}>Antes de enviar, veja em 40 segundos</h1>
+            {video.src
+              ? <video className={css.video} src={video.src} poster={video.capa || undefined} controls playsInline preload="none">{video.legenda && <track kind="captions" srcLang="pt-BR" src={video.legenda} default />}</video>
+              : <span className={`${css.video} ${css.vaga}`}>Espaço do vídeo curto, em pé, de 30 a 45 segundos</span>}
+            {continuar('Ver minha mensagem pronta')}
+            <p className={css.nota}>O vídeo é opcional. Você pode seguir sem assistir.</p>
+          </>
+        )}
+
+        {tela === 'fim' && (
+          <>
+            <h1 {...h1}>Seu caso está pronto para enviar</h1>
+            <p>O Augusto já recebe assim:</p>
             <blockquote className={css.mensagem}>{mensagem}</blockquote>
-            <a
-              className={css.botao}
-              href={`https://wa.me/${WHATSAPP}?text=${encodeURIComponent(mensagem)}`}
-              onClick={() => medirUmaVez('whatsapp')}
-            >
+            <a className={css.botao} href={`https://wa.me/${whatsapp}?text=${encodeURIComponent(mensagem)}`} onClick={() => medirUmaVez('whatsapp')}>
               Enviar no WhatsApp
             </a>
-            <p className={css.nota}>
-              {respostas.viu === 'sim' ? 'Se puder, mande também' : 'Para tirar a dúvida, mande também'} uma foto da ponteira e uma da flor.
-              O quiz não é diagnóstico: outros problemas dão sinais parecidos.
-            </p>
-            {!WHATSAPP && <p className={css.nota}><b>Prévia:</b> falta o número do Augusto. O WhatsApp vai perguntar para quem enviar.</p>}
+            <p className={css.nota}>Se puder, mande também uma foto da ponteira e uma da flor aberta. O quiz não é diagnóstico: outros problemas dão sinais parecidos.</p>
+            {marcou(caso, 'sinais', 'duro') && (
+              <p className={css.aviso}><b>Sobre o fruto duro:</b> costuma ser virose, que o pulgão transmite. Controlar o trips não resolve essa parte.</p>
+            )}
+            {previa && !whatsapp && <p className={css.nota}><b>Prévia:</b> falta o número. O WhatsApp vai perguntar para quem enviar.</p>}
           </>
         )}
 
-        {atual === 'outro' && (
+        {tela === 'outro' && (
           <>
-            <h1 ref={titulo} tabIndex={-1}>Nesse caso, este guia não é para você</h1>
+            <h1 {...h1}>Pode não ser trips</h1>
             <p>O guia e o acompanhamento do Augusto são só para trips no maracujá. Não seria certo te vender algo que não resolve o seu problema.</p>
             <p>Procure a assistência técnica rural do seu município ou um agrônomo da região, e leve fotos da planta.</p>
-            <button type="button" className={css.botao} onClick={() => responder('viu', 'duvida')}>Na verdade, pode ser trips</button>
+            <button type="button" className={css.botao} onClick={tambemVi}>Mas eu vi o trips na planta</button>
           </>
         )}
-        {atual === 'virose' && (
+
+        {tela === 'virose' && (
           <>
-            <h1 ref={titulo} tabIndex={-1}>Fruto duro costuma ser virose</h1>
-            <p>Segundo a Embrapa, o endurecimento do fruto é causado por um vírus que o pulgão transmite. Controlar o trips não resolve isso.</p>
-            <p>Só olhando de perto dá para ter certeza. Procure a assistência técnica rural do seu município ou um agrônomo da região.</p>
+            <h1 {...h1}>Fruto duro costuma ser virose, não trips</h1>
+            <div className={css.par}><Retrato foto={fotos.viroseFruto} previa={previa} /><Retrato foto={fotos.viroseFolha} previa={previa} /></div>
+            <p className={css.nota}>Fruto e folha de uma lavoura com sinais de virose.</p>
+            <p>Segundo a Embrapa, o endurecimento do fruto vem de um vírus que o pulgão transmite. Aplicar contra trips não cura a planta, e você perde o dinheiro.</p>
+            <p>Procure a assistência técnica rural do seu município ou um agrônomo da região para confirmar.</p>
             <p><a className={css.link} href="https://www.infoteca.cnptia.embrapa.br/infoteca/bitstream/doc/1123980/1/FOLDER-Virus-do-endurecimento-dos-frutos-do-maracujazeiro-13-07-20.pdf">Ver o folheto da Embrapa</a></p>
-            <button type="button" className={css.botao} onClick={() => responder('onde', 'O fruto está duro ou deformado, mas também vi trips')}>Também vi trips na lavoura</button>
+            <button type="button" className={css.botao} onClick={tambemVi}>Eu também vi o trips na planta</button>
           </>
         )}
-        <p className={css.rodape}><a href="/privacidade">Política de Privacidade</a></p>
+        {(tela === 'ini' || tela === 'fim') && <p className={css.rodape}><a href="/privacidade">Política de Privacidade</a></p>}
       </main>
     </div>
   );
+}
+
+// Riscos perto do tamanho real do inseto. Posição em % da folha e giro em graus.
+const RISCOS = [[18, 30, 20], [44, 62, -35], [63, 24, 70], [80, 58, 10], [30, 78, 50]];
+
+/** A folha branca do teste de campo: a pessoa procura o trips e toca para ver a foto real. */
+function Lupa() {
+  const [aberta, setAberta] = useState(false);
+  const { src, alt, credito } = fotos.inseto;
+  return (
+    <figure className={css.lupa}>
+      <button type="button" aria-expanded={aberta} aria-label={aberta ? 'Voltar para a folha branca' : 'Aumentar o trips'} onClick={() => setAberta(!aberta)}>
+        {RISCOS.map(([x, y, g], i) => <i key={i} style={{ left: `${x}%`, top: `${y}%`, rotate: `${g}deg`, '--i': i } as React.CSSProperties} />)}
+        <span className={aberta ? css.aberta : undefined}><Image src={src} alt={alt} fill sizes="560px" /></span>
+      </button>
+      <figcaption>
+        {aberta
+          ? <>{credito.texto} Autor: <a href={credito.url}>{credito.autor}</a> (<a href="https://creativecommons.org/licenses/by/4.0/deed.pt-br">{credito.licenca}</a>).</>
+          : <strong>É deste tamanho, mais ou menos. Toque na folha para aumentar.</strong>}
+      </figcaption>
+    </figure>
+  );
+}
+
+function Retrato({ foto, previa, pequena }: { foto: Foto; previa: boolean; pequena?: boolean }) {
+  const classe = pequena ? css.miniatura : css.foto;
+  if (foto.src) return <span className={classe}><Image src={foto.src} alt={foto.alt} fill sizes={pequena ? '72px' : '560px'} /></span>;
+  return previa ? <span className={`${classe} ${css.vaga}`} aria-hidden={pequena}>{pequena ? 'Foto' : foto.pedido}</span> : null;
 }
