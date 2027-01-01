@@ -6,10 +6,16 @@ export type Foto = { src: string; alt: string; pedido: string; credito?: { texto
 // src vazio = espaço marcado na prévia; em produção o espaço some.
 // Só foto real e com autorização. Não legendar como trips sem confirmação.
 export const fotos = {
-  ponteira: { src: '', alt: '', pedido: 'Foto da ponteira' },
+  // Já estavam na página de vendas. Mostram o sinal na planta, sem confirmação de que é trips.
+  ponteira: { src: '/quiz/ponteira-mini.webp', alt: '', pedido: '' },
+  ponteiraMao: { src: '/quiz/ponteira-mao.webp', alt: 'Mão segurando uma ponteira de maracujá com as folhas novas enroladas', pedido: '' },
+  // Lavouras sadias, fotos dele.
+  rua: { src: '/quiz/rua.webp', alt: 'Rua de um pomar de maracujá', pedido: '' },
+  frutos: { src: '/quiz/frutos.webp', alt: 'Maracujás verdes no pé', pedido: '' },
+  aplicacao: { src: '', alt: '', pedido: 'Foto do trips na flor ou na mão' },
   folha: { src: '', alt: '', pedido: 'Foto da folha' },
   flor: { src: '', alt: '', pedido: 'Foto da flor' },
-  casca: { src: '', alt: '', pedido: 'Foto do fruto riscado' },
+  casca: { src: '/quiz/fruto-manchado-mini.webp', alt: '', pedido: '' },
   // Quadros do vídeo de campo dele, de uma lavoura com virose. Nunca usar como sintoma de trips.
   duro: { src: '/quiz/virose-mini.webp', alt: '', pedido: '' },
   viroseFruto: { src: '/quiz/virose-fruto.webp', alt: 'Frutos de maracujá deformados e endurecidos, ainda no pé', pedido: '' },
@@ -28,43 +34,49 @@ export const fotos = {
 // Quem aparece ou fala tem que ser real. Técnico agropecuário não pode ser chamado de agrônomo.
 export const video = { src: '', capa: '', legenda: '' };
 
-export type Opcao = { id: string; texto: string; detalhe?: string; frase: string; foto?: Foto; erro?: string; sozinha?: boolean };
-export type Pergunta = { titulo: string; ajuda?: string; varias?: boolean; opcoes: Opcao[] };
+export type Opcao = { id: string; texto: string; detalhe?: string; frase: string; foto?: Foto; resposta?: { t: string; d: string }; sozinha?: boolean };
+export type Pergunta = { titulo: string; ajuda?: string; varias?: boolean; foto?: Foto; opcoes: Opcao[] };
 
+// Na língua do produtor, como o Augusto fala nos áudios. Quem aplica é o próprio produtor: não falar em diarista.
+// "resposta" é o que ele lê de volta na tela seguinte às perguntas da aplicação.
 // "frase" é o que vai escrito na mensagem do WhatsApp.
 export const perguntas = {
   sinais: {
-    titulo: 'O que você está vendo no seu maracujá?',
+    titulo: 'O que você está vendo na sua roça?',
     ajuda: 'Pode marcar mais de um.',
     varias: true,
     opcoes: [
-      { id: 'ponteira', texto: 'Ponteira travada ou torta', frase: 'ponteira travada', foto: fotos.ponteira },
+      { id: 'ponteira', texto: 'Ponteira travada', frase: 'ponteira travada', foto: fotos.ponteira },
       { id: 'folha', texto: 'Folha nova enrolada ou prateada', frase: 'folha nova enrolada ou prateada', foto: fotos.folha },
       { id: 'flor', texto: 'Botão ou flor caindo', frase: 'botão ou flor caindo', foto: fotos.flor },
-      { id: 'casca', texto: 'Fruto novo riscado ou torto', frase: 'fruto novo riscado ou torto', foto: fotos.casca },
+      { id: 'casca', texto: 'Fruto todo manchado', frase: 'fruto manchado', foto: fotos.casca },
       { id: 'duro', texto: 'Fruto duro e com pouca polpa', frase: 'fruto duro e com pouca polpa', foto: fotos.duro },
-      { id: 'nada', texto: 'Nenhum desses', frase: 'nenhum sinal na planta', sozinha: true },
+      { id: 'nada', texto: 'Nada disso', frase: 'nenhum sinal na planta', sozinha: true },
     ],
   },
   viu: {
-    titulo: 'Você já viu o trips na flor ou na ponteira?',
+    titulo: 'Quando você bate a mão na ponteira, cai trips?',
+    foto: fotos.ponteiraMao,
     opcoes: [
-      { id: 'sim', texto: 'Sim, já vi', frase: 'Já vi o trips na planta.' },
-      { id: 'nao', texto: 'Ainda não vi', frase: 'Ainda não vi o inseto.' },
-      { id: 'como', texto: 'Não sei como procurar', frase: 'Não sei como procurar o inseto.' },
+      { id: 'muito', texto: 'Cai muito', frase: 'Bato a mão na ponteira e cai muito trips.' },
+      { id: 'pouco', texto: 'Cai um ou outro', frase: 'Bato a mão na ponteira e cai um ou outro trips.' },
+      { id: 'nada', texto: 'Não cai nenhum', frase: 'Bati a mão na ponteira e não caiu trips.' },
+      { id: 'nunca', texto: 'Nunca bati para ver', frase: 'Ainda não bati a mão na ponteira para ver se cai trips.' },
     ],
   },
   fase: {
-    titulo: 'Em que fase está a lavoura?',
+    titulo: 'Como está a roça hoje?',
+    foto: fotos.frutos,
     opcoes: [
-      { id: 'formacao', texto: 'Muda ou formação', frase: 'em formação' },
-      { id: 'flor', texto: 'Florada', frase: 'na florada' },
-      { id: 'fruto', texto: 'Com fruto', frase: 'com fruto' },
-      { id: 'tudo', texto: 'Flor e fruto ao mesmo tempo', frase: 'com flor e fruto ao mesmo tempo' },
+      { id: 'formacao', texto: 'Nova, ainda formando', frase: 'a roça ainda está formando' },
+      { id: 'flor', texto: 'Florindo', frase: 'a roça está florindo' },
+      { id: 'fruto', texto: 'Com fruto no pé', frase: 'a roça está com fruto no pé' },
+      { id: 'tudo', texto: 'Flor e fruto juntos', frase: 'a roça está com flor e fruto juntos' },
     ],
   },
   pes: {
-    titulo: 'Quantos pés você tem?',
+    titulo: 'Quantos pés você tem plantados?',
+    foto: fotos.rua,
     opcoes: [
       { id: 'p', texto: 'Até 500', frase: 'até 500 pés' },
       { id: 'm', texto: 'De 501 a 2.000', frase: 'de 501 a 2.000 pés' },
@@ -72,49 +84,62 @@ export const perguntas = {
       { id: 'gg', texto: 'Mais de 5.000', frase: 'mais de 5.000 pés' },
     ],
   },
-  aplicou: {
-    titulo: 'Você já aplicou alguma coisa contra o trips?',
+  acompanha: {
+    titulo: 'Quem acompanha a sua lavoura?',
     opcoes: [
-      { id: 'voltou', texto: 'Sim, melhorou e depois voltou', frase: 'Já apliquei, melhorou e depois voltou.' },
-      { id: 'nada', texto: 'Sim, e não resolveu', frase: 'Já apliquei e não resolveu.' },
-      { id: 'ok', texto: 'Sim, e está controlado', frase: 'Já apliquei e está controlado por enquanto.' },
-      { id: 'nao', texto: 'Ainda não apliquei', frase: 'Ainda não apliquei nada.' },
+      { id: 'agronomo', texto: 'Um engenheiro agrônomo', frase: 'Um engenheiro agrônomo acompanha a lavoura.', resposta: { t: 'Você tem agrônomo. Use isso', d: 'Pergunte a ele em que fase o trips está hoje, antes da próxima aplicação.' } },
+      { id: 'assistente', texto: 'Um assistente técnico', frase: 'Um assistente técnico acompanha a lavoura.', resposta: { t: 'Você tem assistente. Use isso', d: 'Pergunte a ele em que fase o trips está hoje, antes da próxima aplicação.' } },
+      { id: 'ajuda', texto: 'Alguém me ajuda de vez em quando', frase: 'Alguém me ajuda com a lavoura de vez em quando.', resposta: { t: 'Ajuda de vez em quando não acompanha o trips', d: 'Ele muda de fase em poucos dias. Precisa de olho na roça toda semana.' } },
+      { id: 'sozinho', texto: 'Sou eu sozinho', frase: 'Cuido da lavoura sozinho.', resposta: { t: 'Você está sozinho nessa', d: 'Não é falta de capricho. É que pouca gente explica ao produtor como essa praga vive.' } },
     ],
   },
-  como: {
-    titulo: 'O que aconteceu nessa aplicação?',
-    ajuda: 'Pode marcar mais de um.',
-    varias: true,
+  aplicou: {
+    titulo: 'Você já aplicou produto contra o trips?',
     opcoes: [
-      { id: 'diarista', texto: 'Quem aplicou foi um diarista', frase: 'foi um diarista que aplicou', erro: 'Sem conhecer a praga, fica difícil acertar a flor e a ponteira, que é onde o trips se esconde.' },
-      { id: 'compra', texto: 'Comprei sem ninguém olhar a lavoura', frase: 'comprei sem ninguém olhar a lavoura', erro: 'Sem saber o que está no pé, a compra vira palpite.' },
-      { id: 'adulto', texto: 'Miramos no inseto que dava para ver', frase: 'miramos no inseto que dava para ver', erro: 'O que mais se vê é o adulto. O ovo e a pupa continuam na lavoura.' },
-      { id: 'fase', texto: 'Ninguém olhou a fase da praga', frase: 'ninguém olhou a fase da praga', erro: 'Cada fase fica num lugar. Sem olhar, não dá para saber o que a calda alcançou.' },
-      { id: 'nada', texto: 'Nenhuma dessas', frase: '', sozinha: true },
+      { id: 'sim', texto: 'Já apliquei', frase: '' },
+      { id: 'nao', texto: 'Ainda não', frase: 'Ainda não apliquei nada contra o trips.' },
+    ],
+  },
+  compra: {
+    titulo: 'Quando você compra o produto na revenda, alguém te orienta?',
+    opcoes: [
+      { id: 'orienta', texto: 'Sim, me explicam como usar', frase: 'Na revenda me explicam como usar o produto.', resposta: { t: 'Ter orientação já ajuda', d: 'Na próxima compra, faça mais uma pergunta: esse produto pega o trips em qual fase?' } },
+      { id: 'indicam', texto: 'Conto o problema e levo o que indicarem', frase: 'Na revenda conto o problema e levo o que indicarem.', resposta: { t: 'Produto indicado sem ver a roça', d: 'Ele pode ser bom e, mesmo assim, não servir para a fase em que o seu trips está.' } },
+      { id: 'so', texto: 'Só compro, vou lá e aplico', frase: 'Compro o produto, vou lá e aplico, sem orientação.', resposta: { t: 'Comprar, ir lá e aplicar', d: 'Sem saber a fase da praga, cada aplicação é uma tentativa. E tentativa custa caro.' } },
+    ],
+  },
+  tres: {
+    titulo: 'Uns 3 dias depois de aplicar, o que você viu?',
+    foto: fotos.aplicacao,
+    opcoes: [
+      { id: 'pior', texto: 'O trips aumentou', frase: 'Uns 3 dias depois de aplicar, o trips tinha aumentado.', resposta: { t: 'Parece que você deu vitamina para o trips', d: 'Escuto muito isso. E nem sempre a culpa é do produto: pode ser uma turma nova, que já estava na roça e você não via.' } },
+      { id: 'igual', texto: 'Continuou a mesma coisa', frase: 'Uns 3 dias depois de aplicar, o trips continuou igual.', resposta: { t: 'Você gastou, e o trips continuou lá', d: 'Nem sempre a culpa é do produto. Enquanto uns morrem, pode sair uma turma nova, que já estava na roça.' } },
+      { id: 'voltou', texto: 'Diminuiu, mas depois voltou', frase: 'Apliquei, o trips diminuiu e depois voltou.', resposta: { t: 'Deu um alívio, e ele voltou', d: 'O produto fez a parte dele com o trips que você via. O resto da turma ainda estava na roça.' } },
+      { id: 'ok', texto: 'Diminuiu e está controlado', frase: 'Apliquei, o trips diminuiu e está controlado por enquanto.', resposta: { t: 'Está controlado. Agora é não deixar voltar', d: 'Muita gente para de olhar justo nessa hora.' } },
     ],
   },
   palpite: {
-    titulo: 'Uma aplicação na planta pega o trips em todas as fases?',
-    ajuda: 'Responda no palpite. Na próxima tela você mesmo testa.',
+    titulo: 'Com uma aplicação, você pega todo o trips da roça?',
+    ajuda: 'O que você acha? Na próxima tela você mesmo testa.',
     opcoes: [
-      { id: 'sim', texto: 'Pega todas', frase: '' },
-      { id: 'nao', texto: 'Não pega todas', frase: '' },
+      { id: 'sim', texto: 'Pega todo', frase: '' },
+      { id: 'nao', texto: 'Não pega todo', frase: '' },
     ],
   },
   quer: {
-    titulo: 'Como você prefere fazer isso?',
+    titulo: 'Daqui para a frente, como você prefere?',
     opcoes: [
       { id: 'guia', texto: 'Aprender e fazer sozinho', detalhe: 'Com o guia digital de 36 páginas', frase: 'Prefiro aprender e fazer sozinho, com o guia.' },
-      { id: 'junto', texto: 'Ter alguém me acompanhando', detalhe: '4 semanas pelo WhatsApp, serviço pago', frase: 'Prefiro ter acompanhamento.' },
+      { id: 'junto', texto: 'Ter você me acompanhando', detalhe: '4 semanas pelo WhatsApp, serviço pago', frase: 'Prefiro ter o seu acompanhamento.' },
     ],
   },
 } satisfies Record<string, Pergunta>;
 
 export const fases = [
-  { nome: 'Adulto', texto: 'Na flor e na ponteira. É o que você vê', depois: 'Diminuiu', dias: 'Voltou' },
-  { nome: 'Ninfa', texto: 'Escondida na flor e no botão', depois: 'Parte escapou', dias: 'Virou pupa' },
-  { nome: 'Ovo', texto: 'Dentro do tecido da planta', depois: 'Continua lá', dias: 'Virou ninfa' },
-  { nome: 'Pupa', texto: 'Quase sempre no solo', depois: 'Continua lá', dias: 'Virou adulto', solo: true },
+  { nome: 'Adulto', texto: 'Na flor e na ponteira. É o que você vê', depois: 'Diminuiu', dias: 'Tem de novo' },
+  { nome: 'Ninfa', texto: 'Escondida na flor e no botão', depois: 'Parte escapou', dias: 'Vai virando pupa' },
+  { nome: 'Ovo', texto: 'Dentro do tecido da planta', depois: 'Continua lá', dias: 'Vai virando ninfa' },
+  { nome: 'Pupa', texto: 'Quase sempre no chão', depois: 'Continua lá', dias: 'Vai virando adulto', solo: true },
 ];
 
 export const passosTeste = [
@@ -124,8 +149,8 @@ export const passosTeste = [
 ];
 
 export const passosManejo = [
-  { t: 'Confirmar', d: 'Ver o inseto antes de gastar. Ácaro, virose e calda forte imitam o dano.' },
-  { t: 'Contar', d: 'Bater a folha branca nos mesmos pontos, toda semana.' },
-  { t: 'Agir nas quatro fases', d: 'Planta, solo e mato em volta, e não só o adulto.' },
-  { t: 'Conferir de novo', d: 'Voltar aos mesmos pontos e ver se surgiu dano novo.' },
+  { t: 'Ver se é trips mesmo', d: 'Antes de gastar. Ácaro, virose e calda forte também deixam a planta feia.' },
+  { t: 'Contar', d: 'Bater a ponteira na folha branca, nos mesmos pontos, toda semana.' },
+  { t: 'Pegar as quatro fases', d: 'Cuidar da planta, do chão e do mato em volta, e não só do adulto.' },
+  { t: 'Voltar lá e conferir', d: 'Nos mesmos pontos, para saber se caiu de verdade.' },
 ];

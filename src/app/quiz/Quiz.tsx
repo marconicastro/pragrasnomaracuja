@@ -7,16 +7,24 @@ import { isTrackingDisabled } from '@/lib/trackingGuard';
 import css from './quiz.module.css';
 
 type Chave = keyof typeof perguntas;
-type Tela = 'ini' | Chave | 'inseto' | 'erros' | 'ciclo' | 'manejo' | 'video' | 'fim' | 'outro' | 'virose';
+type Tela = 'ini' | Chave | 'inseto' | 'resposta' | 'ciclo' | 'manejo' | 'video' | 'fim' | 'outro' | 'virose';
 // seguir: tinha saído do funil, mas contou que também viu o trips.
 type Caso = { r: Partial<Record<Chave, string[]>>; seguir: boolean; video: boolean };
 
 const BLOCOS: { nome: string; telas: Tela[] }[] = [
-  { nome: 'Sua lavoura', telas: ['sinais', 'viu', 'inseto', 'fase', 'pes'] },
-  { nome: 'Por que volta', telas: ['aplicou', 'como', 'erros', 'palpite', 'ciclo'] },
+  { nome: 'Sua roça', telas: ['sinais', 'viu', 'inseto', 'fase', 'pes', 'acompanha'] },
+  { nome: 'Por que volta', telas: ['aplicou', 'compra', 'tres', 'resposta', 'palpite', 'ciclo'] },
   { nome: 'O que fazer', telas: ['manejo', 'quer', 'video', 'fim'] },
 ];
-const FUNDO: Partial<Record<Tela, string>> = { ini: css.mata, erros: css.alerta, ciclo: css.lima, manejo: css.flor, virose: css.flor };
+const FUNDO: Partial<Record<Tela, string>> = { ini: css.mata, resposta: css.alerta, ciclo: css.lima, manejo: css.flor, virose: css.flor };
+
+// Liga o que a pessoa viu depois de aplicar ao ciclo que acabou de testar.
+const VOLTA: Record<string, string> = {
+  pior: ' Por isso dá a impressão de que você aplicou e piorou.',
+  igual: ' Por isso dá a impressão de que o produto não fez nada.',
+  voltou: ' Foi o que você viu: diminuiu e depois voltou.',
+  ok: ' Por isso, mesmo controlado, continue olhando toda semana.',
+};
 
 const ehPergunta = (t: Tela): t is Chave => t in perguntas;
 const marcou = (c: Caso, p: Chave, id: string) => !!c.r[p]?.includes(id);
@@ -31,14 +39,16 @@ function proxima(t: Tela, c: Caso): Tela {
       if (!c.seguir && so(c, 'sinais', 'nada')) return 'outro';
       return 'viu';
     case 'outro':
-    case 'virose': return 'inseto';
+    case 'virose': return 'viu';
     case 'viu': return 'inseto';
     case 'inseto': return 'fase';
     case 'fase': return 'pes';
-    case 'pes': return 'aplicou';
-    case 'aplicou': return marcou(c, 'aplicou', 'nao') ? 'palpite' : 'como';
-    case 'como': return so(c, 'como', 'nada') ? 'palpite' : 'erros';
-    case 'erros': return 'palpite';
+    case 'pes': return 'acompanha';
+    case 'acompanha': return 'aplicou';
+    case 'aplicou': return marcou(c, 'aplicou', 'nao') ? 'palpite' : 'compra';
+    case 'compra': return 'tres';
+    case 'tres': return 'resposta';
+    case 'resposta': return 'palpite';
     case 'palpite': return 'ciclo';
     case 'ciclo': return 'manejo';
     case 'manejo': return 'quer';
@@ -61,14 +71,16 @@ const juntar = (itens: string[]) => (itens.length > 1 ? `${itens.slice(0, -1).jo
 
 function montarMensagem(c: Caso) {
   const frase = (p: Chave) => escolhidas(c, p)[0]?.frase ?? '';
-  const como = escolhidas(c, 'como').map((o) => o.frase).filter(Boolean);
+  const aplicou = !marcou(c, 'aplicou', 'nao');
   return [
     'Oi, Augusto! Fiz o quiz do trips.',
-    `Na lavoura: ${juntar(escolhidas(c, 'sinais').map((o) => o.frase))}.`,
+    `Na roça: ${juntar(escolhidas(c, 'sinais').map((o) => o.frase))}.`,
     frase('viu'),
-    `Tenho ${frase('pes')}, ${frase('fase')}.`,
+    `Tenho ${frase('pes')}, e ${frase('fase')}.`,
+    frase('acompanha'),
     frase('aplicou'),
-    !marcou(c, 'aplicou', 'nao') && como.length ? `Na aplicação: ${juntar(como)}.` : '',
+    aplicou ? frase('compra') : '',
+    aplicou ? frase('tres') : '',
     frase('quer'),
   ].filter(Boolean).join('\n');
 }
@@ -145,9 +157,10 @@ export default function Quiz({ fontClass, whatsapp, previa }: { fontClass: strin
     setCaso({ ...caso, seguir: p === 'sinais' ? false : caso.seguir, r: { ...caso.r, [p]: nova } });
   };
 
-  const tambemVi = () => avancar({ ...caso, seguir: true, r: { ...caso.r, viu: ['sim'] } });
+  const tambemVi = () => avancar({ ...caso, seguir: true });
 
   const pergunta: Pergunta | null = ehPergunta(tela) ? perguntas[tela] : null;
+  const tres = escolhidas(caso, 'tres')[0];
   const bloco = BLOCOS.findIndex((b) => b.telas.includes(tela));
   const mensagem = tela === 'fim' ? montarMensagem(caso) : '';
   const h1 = { ref: titulo, tabIndex: -1 };
@@ -186,7 +199,7 @@ export default function Quiz({ fontClass, whatsapp, previa }: { fontClass: strin
             </div>
             <div className={css.chamada}>
               <h1 {...h1}>O trips não sai do seu maracujá?</h1>
-              <p>Responda sobre a sua lavoura e entenda por que ele volta. No fim, seu caso vai pronto para o Augusto, técnico agropecuário.</p>
+              <p>Sou o Augusto, técnico agropecuário. Me conta como está a sua roça, e eu te mostro por que ele volta. No fim, a gente conversa no WhatsApp.</p>
               {continuar('Começar')}
               <p className={css.nota}>É só tocar nas respostas. Leva uns 2 minutos.</p>
             </div>
@@ -197,6 +210,7 @@ export default function Quiz({ fontClass, whatsapp, previa }: { fontClass: strin
           <>
             <h1 {...h1}>{pergunta.titulo}</h1>
             {pergunta.ajuda && <p>{pergunta.ajuda}</p>}
+            {pergunta.foto && <div className={css.cena}><Retrato foto={pergunta.foto} previa={previa} /></div>}
             <div className={`${css.opcoes} ${pergunta.varias ? css.varias : ''} ${pergunta.opcoes.length === 2 ? css.dupla : ''}`}>
               {pergunta.opcoes.map((o, i) => (
                 <button key={o.id} type="button" style={{ '--i': i } as React.CSSProperties} aria-pressed={marcou(caso, tela, o.id)} onClick={() => escolher(tela, o)}>
@@ -213,12 +227,12 @@ export default function Quiz({ fontClass, whatsapp, previa }: { fontClass: strin
 
         {tela === 'inseto' && (
           <>
-            {marcou(caso, 'viu', 'sim') ? (
+            {marcou(caso, 'viu', 'muito') || marcou(caso, 'viu', 'pouco') ? (
               <>
                 <h1 {...h1}>Praga pequena, estrago grande</h1>
-                <p>Na soja e no algodão, o trips costuma ser praga secundária. No maracujá é diferente: ele raspa a ponteira, o botão e a flor, a parte que ainda ia virar fruto.</p>
+                <p>Na soja e no algodão, o trips costuma ser praga secundária: aparece e quase não mexe na produção. No maracujá é outra história. Ele raspa a ponteira, o botão e a flor, a parte que ainda ia virar fruto.</p>
                 <Lupa />
-                <p>Ele tem de 1 a 2 mm. Por isso, quando o dano aparece, a praga já está ali há algum tempo.</p>
+                <p>Ele tem de 1 a 2 mm. Quando a ponteira trava, ele já está ali há algum tempo.</p>
               </>
             ) : (
               <>
@@ -232,22 +246,23 @@ export default function Quiz({ fontClass, whatsapp, previa }: { fontClass: strin
           </>
         )}
 
-        {tela === 'erros' && (
+        {tela === 'resposta' && tres && (
           <>
-            <h1 {...h1}>O produto pode até ser bom. A falha costuma estar aqui</h1>
+            <h1 {...h1}>{tres.resposta?.t}</h1>
+            <p>{tres.resposta?.d}</p>
             <ul className={css.erros}>
-              {escolhidas(caso, 'como').filter((o) => o.erro).map((o, i) => (
-                <li key={o.id} style={{ '--i': i } as React.CSSProperties}><b>{o.texto}</b>{o.erro}</li>
-              ))}
+              {[{ t: 'O que você vê é só o adulto', d: 'É o último estágio da praga. Se tem adulto na roça, é bem provável que tenha ovo, ninfa e pupa também.' },
+                ...(['compra', 'acompanha'] as const).flatMap((p) => escolhidas(caso, p).map((o) => o.resposta)),
+              ].map((x, i) => x && <li key={x.t} style={{ '--i': i } as React.CSSProperties}><b>{x.t}</b>{x.d}</li>)}
             </ul>
-            <p>Acontece em muita lavoura. Falta alguém explicar a praga.</p>
-            {continuar()}
+            {tres.id !== 'ok' && <p className={css.nota}>Calda que não chegou na flor e trips resistente ao produto também causam isso. Por isso vale olhar antes de repetir a aplicação.</p>}
+            {continuar('Ver como o trips vive')}
           </>
         )}
 
         {tela === 'ciclo' && (
           <>
-            <h1 {...h1}>{['Teste: aplique na planta', 'Parece que resolveu', 'Uns dias depois, ele voltou'][aplicacao]}</h1>
+            <h1 {...h1}>{['Teste: aplique na planta', 'Parece que resolveu', '3 dias depois, tem trips de novo'][aplicacao]}</h1>
             <ul className={css.fases} data-aplicacao={aplicacao}>
               {fases.map((f, i) => (
                 <li key={f.nome} className={f.solo ? css.solo : undefined} data-adulto={i === 0 || undefined}>
@@ -257,22 +272,22 @@ export default function Quiz({ fontClass, whatsapp, previa }: { fontClass: strin
               ))}
             </ul>
             <div aria-live="polite">
-              {aplicacao === 0 && <p>O trips vive em quatro fases ao mesmo tempo, cada uma num lugar.</p>}
-              {aplicacao === 1 && <p>Você olha a planta e vê menos trips. Só que o ovo e a pupa continuam na lavoura.</p>}
+              {aplicacao === 0 && <p>Na mesma roça tem trips nas quatro fases, cada uma num lugar.</p>}
+              {aplicacao === 1 && <p>Você bate a mão na ponteira e cai menos trips. Só que o ovo e a pupa continuam na roça.</p>}
               {aplicacao === 2 && (
-                <p><strong>{marcou(caso, 'palpite', 'nao') ? 'Você acertou: uma aplicação não pega todas as fases.' : 'Na verdade, uma aplicação não pega todas as fases.'}</strong> As que sobraram viram adulto de novo.{marcou(caso, 'aplicou', 'voltou') && ' É o que você contou: melhorou e depois voltou.'}</p>
+                <p><strong>{marcou(caso, 'palpite', 'nao') ? 'Você acertou: uma aplicação não pega todas as fases.' : 'Não pega todo: uma aplicação deixa fase para trás.'}</strong> A que ficou vai virando adulto.{!marcou(caso, 'aplicou', 'nao') && tres && VOLTA[tres.id]}</p>
               )}
             </div>
             {aplicacao === 0 && <button type="button" className={css.botao} onClick={() => setAplicacao(1)}>Aplicar a calda</button>}
-            {aplicacao === 1 && <button type="button" className={css.botao} onClick={() => setAplicacao(2)}>Passar alguns dias</button>}
+            {aplicacao === 1 && <button type="button" className={css.botao} onClick={() => setAplicacao(2)}>Passar 3 dias</button>}
             {aplicacao === 2 && continuar()}
-            {aplicacao === 2 && <p className={css.nota}>Desenho simplificado. O resultado muda com o produto, a cobertura e o clima.</p>}
+            {aplicacao === 2 && <p className={css.nota}>Desenho simplificado. O tempo de cada fase muda com o calor, e o resultado, com o produto e a cobertura.</p>}
           </>
         )}
 
         {tela === 'manejo' && (
           <>
-            <h1 {...h1}>O que precisa ser feito, nesta ordem</h1>
+            <h1 {...h1}>O que tem que ser feito, nesta ordem</h1>
             <ol className={css.passos}>{passosManejo.map((p) => <li key={p.t}><span><b>{p.t}</b>{p.d}</span></li>)}</ol>
             <p className={css.nota}>Defensivo só com receita de profissional habilitado e registro para trips no maracujá.</p>
             {continuar()}
@@ -293,7 +308,7 @@ export default function Quiz({ fontClass, whatsapp, previa }: { fontClass: strin
         {tela === 'fim' && (
           <>
             <h1 {...h1}>Seu caso está pronto para enviar</h1>
-            <p>O Augusto já recebe assim:</p>
+            <p>É só enviar. Eu já recebo assim:</p>
             <blockquote className={css.mensagem}>{mensagem}</blockquote>
             <a className={css.botao} href={`https://wa.me/${whatsapp}?text=${encodeURIComponent(mensagem)}`} onClick={() => medirUmaVez('whatsapp')}>
               Enviar no WhatsApp
@@ -309,7 +324,7 @@ export default function Quiz({ fontClass, whatsapp, previa }: { fontClass: strin
         {tela === 'outro' && (
           <>
             <h1 {...h1}>Pode não ser trips</h1>
-            <p>O guia e o acompanhamento do Augusto são só para trips no maracujá. Não seria certo te vender algo que não resolve o seu problema.</p>
+            <p>Meu guia e meu acompanhamento são só para trips no maracujá. Não é certo eu te vender uma coisa que não resolve o seu problema.</p>
             <p>Procure a assistência técnica rural do seu município ou um agrônomo da região, e leve fotos da planta.</p>
             <button type="button" className={css.botao} onClick={tambemVi}>Mas eu vi o trips na planta</button>
           </>
