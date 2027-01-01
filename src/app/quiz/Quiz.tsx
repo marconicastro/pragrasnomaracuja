@@ -101,7 +101,23 @@ function montarMensagem(c: Caso) {
   ].filter(Boolean).join('\n');
 }
 
-/** Conta por onde a pessoa passou, sem cookies (Vercel Web Analytics), e avisa a Meta do toque no WhatsApp. Não envia as respostas. */
+/** Código curto do anúncio, lido do link (utm_content), para saber no WhatsApp de onde a pessoa veio. */
+function codigoDoAnuncio() {
+  const anuncio = new URLSearchParams(window.location.search).get('utm_content') ?? '';
+  if (anuncio === 'video_dinheiro_a_toa') return 'V1';
+  const imagem = anuncio.match(/^img0?(\d+)_/);
+  return imagem ? `F${imagem[1]}` : '';
+}
+
+// Nomes próprios no começo e no fim: o "Lead" do pixel já é da página de vendas.
+const EVENTOS_META: Partial<Record<Tela | 'whatsapp', [string, string]>> = {
+  sinais: ['trackCustom', 'QuizComecou'],
+  fim: ['trackCustom', 'QuizTerminou'],
+  whatsapp: ['track', 'Contact'],
+};
+const naFila: [string, string, string][] = [];
+
+/** Conta por onde a pessoa passou, sem cookies (Vercel Web Analytics), e avisa a Meta das etapas acima. Não envia as respostas. */
 function medir(etapa: Tela | 'whatsapp') {
   if (isTrackingDisabled()) return;
   const w = window as unknown as {
@@ -110,8 +126,10 @@ function medir(etapa: Tela | 'whatsapp') {
   };
   const path = `/quiz/${etapa}`;
   w.va?.('pageview', { route: path, path });
-  // O pixel só existe depois do aceite de cookies. "Contact" fica separado do "Lead" da página de vendas.
-  if (etapa === 'whatsapp') w.fbq?.('track', 'Contact', {}, { eventID: `quiz_whatsapp_${Date.now()}_${Math.random().toString(36).slice(2, 12)}` });
+  const evento = EVENTOS_META[etapa];
+  if (evento) naFila.push([...evento, `quiz_${etapa}_${Date.now()}_${Math.random().toString(36).slice(2, 12)}`]);
+  // O pixel só existe depois do aceite de cookies e demora a carregar. Até lá, o evento espera na página.
+  if (w.fbq) for (const [acao, nome, eventID] of naFila.splice(0)) w.fbq(acao, nome, {}, { eventID });
 }
 
 export default function Quiz({ fontClass, whatsapp, previa }: { fontClass: string; whatsapp: string; previa: boolean }) {
@@ -179,7 +197,8 @@ export default function Quiz({ fontClass, whatsapp, previa }: { fontClass: strin
   const pergunta: Pergunta | null = ehPergunta(tela) ? perguntas[tela] : null;
   const tres = escolhidas(caso, 'tres')[0];
   const bloco = BLOCOS.findIndex((b) => b.telas.includes(tela));
-  const mensagem = tela === 'fim' ? montarMensagem(caso) : '';
+  const codigo = tela === 'fim' ? codigoDoAnuncio() : '';
+  const mensagem = tela === 'fim' ? montarMensagem(caso) + (codigo && `\nRef: ${codigo}`) : '';
   const comVideo = !!video.src && !semTrips(caso);
   const h1 = { ref: titulo, tabIndex: -1 };
   const continuar = (texto = 'Continuar') => (
