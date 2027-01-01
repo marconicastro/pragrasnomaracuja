@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useRef, useState } from 'react';
-import Image from 'next/image';
+import Image from './Foto';
 import { Archivo } from 'next/font/google';
 import { ArrowRight, Play, Lock, ShieldCheck, Smartphone } from 'lucide-react';
 import * as c from '@/content/pagina-longa';

@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useEffect, useRef, useState } from 'react';
-import Image from 'next/image';
+import Image from './Foto';
 import { Droplets, Minus, Plus, RefreshCw, Hourglass } from 'lucide-react';
 import { estratos, insetos } from '@/content/pagina-longa';
 import s from './venda.module.css';
