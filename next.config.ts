@@ -1,4 +1,11 @@
 import type { NextConfig } from "next";
+import { vendedor } from "./src/content/pagina-longa";
+
+// Não publica sem identificar quem vende (Decreto 7.962/2013, art. 2º).
+if (process.env.VERCEL_ENV === "production") {
+  const faltando = Object.entries(vendedor).filter(([, v]) => !v).map(([k]) => k);
+  if (faltando.length) throw new Error("Preencha em src/content/pagina-longa.ts antes de publicar: " + faltando.join(", "));
+}
 
 const nextConfig: NextConfig = {
   /* config options here */
