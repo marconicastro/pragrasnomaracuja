@@ -249,10 +249,10 @@ export default function Quiz({ fontClass, whatsapp, previa }: { fontClass: strin
           <>
             {marcou(caso, 'viu', 'muito') || marcou(caso, 'viu', 'pouco') ? (
               <>
-                <h1 {...h1}>Praga pequena, estrago grande</h1>
-                <p>Na soja e no algodão, o trips costuma ser praga secundária: aparece e quase não mexe na produção. No maracujá é outra história. Ele raspa a ponteira, o botão e a flor, a parte que ainda ia virar fruto.</p>
+                <h1 {...h1}>Pequeno assim, e faz esse estrago</h1>
+                <p>Ele fica escondido na flor e na ponteira, raspando o que ia virar fruto.</p>
                 <Lupa />
-                <p>Ele tem de 1 a 2 mm. Quando a ponteira trava, ele já está ali há algum tempo.</p>
+                <p>Quando a ponteira trava, ele já está ali há um tempo.</p>
               </>
             ) : (
               <>
@@ -370,24 +370,17 @@ export default function Quiz({ fontClass, whatsapp, previa }: { fontClass: strin
   );
 }
 
-// Riscos perto do tamanho real do inseto. Posição em % da folha e giro em graus.
-const RISCOS = [[18, 30, 20], [44, 62, -35], [63, 24, 70], [80, 58, 10], [30, 78, 50]];
-
-/** A folha branca do teste de campo: a pessoa procura o trips e toca para ver a foto real. */
+/** Foto real do trips na flor. O toque aproxima de dois insetos, marcados pelo anel. */
 function Lupa() {
-  const [aberta, setAberta] = useState(false);
-  const { src, alt, credito } = fotos.inseto;
+  const [perto, setPerto] = useState(false);
+  const { src, alt } = fotos.tripsDePerto;
   return (
     <figure className={css.lupa}>
-      <button type="button" aria-expanded={aberta} aria-label={aberta ? 'Voltar para a folha branca' : 'Aumentar o trips'} onClick={() => setAberta(!aberta)}>
-        {RISCOS.map(([x, y, g], i) => <i key={i} style={{ left: `${x}%`, top: `${y}%`, rotate: `${g}deg`, '--i': i } as React.CSSProperties} />)}
-        <span className={aberta ? css.aberta : undefined}><Image src={src} alt={alt} fill sizes="560px" /></span>
+      <button type="button" aria-pressed={perto} aria-label={perto ? 'Afastar a foto' : 'Aproximar do trips'} onClick={() => setPerto(!perto)}>
+        <span className={perto ? css.perto : undefined}><Image src={src} alt={alt} fill sizes="(min-width: 600px) 1400px, 300vw" /></span>
+        {!perto && <i aria-hidden="true" />}
       </button>
-      <figcaption>
-        {aberta
-          ? <>{credito.texto} Autor: <a href={credito.url}>{credito.autor}</a> (<a href="https://creativecommons.org/licenses/by/4.0/deed.pt-br">{credito.licenca}</a>).</>
-          : <strong>É deste tamanho, mais ou menos. Toque na folha para aumentar.</strong>}
-      </figcaption>
+      <figcaption>{perto ? 'Esse é o trips. Tem de 1 a 2 milímetros. Toque para afastar.' : 'São esses risquinhos escuros. Toque na foto para ver de perto.'}</figcaption>
     </figure>
   );
 }

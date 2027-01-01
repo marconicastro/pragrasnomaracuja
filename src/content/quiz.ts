@@ -1,7 +1,7 @@
 // Textos e fotos do quiz (/quiz). Base: manual do Augusto e o guia de 36 páginas.
 // Não afirmar que trips causa fruto duro ou virose, nem citar produto, marca ou dose.
 
-export type Foto = { src: string; alt: string; pedido: string; video?: string; legenda?: string; credito?: { texto: string; autor: string; url: string; licenca: string } };
+export type Foto = { src: string; alt: string; pedido: string; video?: string; legenda?: string };
 
 // src vazio = espaço marcado na prévia; em produção o espaço some.
 // Só foto real e com autorização. Não legendar como trips sem confirmação.
@@ -27,7 +27,7 @@ export const fotos = {
   acompanhamento: { src: '/quiz/acompanhamento.webp', alt: 'Desenho de um celular com uma conversa de acompanhamento e o aviso de 4 semanas', pedido: '' },
   // Trips na flor: vídeo de um cliente do Marconi, que confirmou a autorização em 01/01/2027.
   // Botão e fruto com mancha clara: uso liberado por ele. Causa não confirmada, não dar nome.
-  tripsNaFlor: { src: '/quiz/trips-na-flor.webp', video: '/quiz/trips-na-flor.mp4', alt: 'Trips andando na flor do maracujá', pedido: '', legenda: 'Trips andando na flor do maracujá. É pequeno assim: tem que olhar de perto.' },
+  tripsNaFlor: { src: '/quiz/trips-na-flor.webp', video: '/quiz/trips-na-flor.mp4', alt: 'Trips andando na flor do maracujá', pedido: '', legenda: 'Olha ele aí de novo, andando na flor.' },
   flor: { src: '/quiz/botao-manchado-mini.webp', alt: '', pedido: '' },
   frutoManchaClara: { src: '/quiz/fruto-mancha-clara.webp', alt: 'Maracujás verdes com mancha clara em cima', pedido: '' },
   // Já estavam na página de vendas. Um cliente mandou ao Marconi em 2026, que confirmou a autorização. Causa não confirmada.
@@ -41,14 +41,7 @@ export const fotos = {
   // Foto do Marconi, 01/01/2027. Sinais de virose, sem exame.
   mosaico: { src: '/quiz/mosaico-mini.webp', alt: '', pedido: '' },
   mosaicoGrande: { src: '/quiz/mosaico.webp', alt: 'Folhas de maracujá com manchas amarelas e verdes e bolhas', pedido: '' },
-  inseto: {
-    src: '/quiz/trips-trevor-van-loon.webp', alt: 'Trips adulto visto muito de perto', pedido: '',
-    // https://www.inaturalist.org/observations/261203486 (recortada)
-    credito: {
-      texto: 'Trips de verdade, muito aumentado: Frankliniella occidentalis, uma das espécies que o guia descreve. Foto feita fora do maracujá.',
-      autor: 'Trevor Van Loon', url: 'https://www.inaturalist.org/observations/261203486', licenca: 'CC BY 4.0, recortada',
-    },
-  },
+  tripsDePerto: { src: '/quiz/trips-de-perto.webp', alt: 'Trips na pétala da flor do maracujá', pedido: '' },
 } satisfies Record<string, Foto>;
 
 // Vídeo em pé, com legenda na imagem, logo acima do botão do WhatsApp e só no caminho do trips. Sem src, não aparece.

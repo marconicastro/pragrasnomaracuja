@@ -81,14 +81,12 @@
 .fases .solo{background:var(--terra);border-color:var(--terra);color:#fff}
 .fases::after{content:"";position:absolute;inset:0;opacity:0;pointer-events:none;background:linear-gradient(100deg,#fff0 20%,#d4f0ffe6 50%,#fff0 80%)}
 
-.lupa button{position:relative;display:block;width:100%;aspect-ratio:4/3;border-radius:6px;overflow:hidden;background:#fff;box-shadow:0 1px 3px #0003,0 10px 26px #0d3b2630}
-.lupa i{position:absolute;width:6px;height:1.6px;border-radius:2px;background:#5d4014}
-.lupa span{position:absolute;inset:0;clip-path:circle(0 at 44% 62%);transition:clip-path .6s cubic-bezier(.3,.7,.2,1)}
-.lupa .aberta{clip-path:circle(100% at 44% 62%)}
+.lupa button{position:relative;display:block;width:100%;aspect-ratio:4/3;border-radius:14px;overflow:hidden}
+.lupa i{position:absolute;left:50.5%;top:46%;width:21%;aspect-ratio:1;border:3px solid var(--sol);border-radius:50%;box-shadow:0 0 0 2px #0006}
+.lupa span{position:absolute;inset:0;transform-origin:62% 60%;transition:transform .6s cubic-bezier(.3,.7,.2,1)}
+.lupa .perto{transform:scale(3.2)}
 .lupa img{object-fit:cover}
-.lupa figcaption{margin-top:12px;font-size:15px;line-height:1.4}
-.lupa strong{font-size:17px}
-.lupa a{text-decoration:underline}
+.lupa figcaption{margin-top:10px;font-size:17px;font-weight:650;line-height:1.35}
 
 .dentro h2{font-size:25px;font-weight:800;font-stretch:90%;line-height:1.1;color:var(--forte);margin-top:10px}
 .dentro ul{display:flex;align-items:flex-start;gap:14px;margin:12px -20px 0;padding:4px 20px 16px;overflow-x:auto}
@@ -130,7 +128,7 @@
 .fases[data-aplicacao="1"]::after{animation:calda 1.2s ease-in-out both}
 .fases[data-aplicacao="1"] em{animation:surgir .4s .8s both}
 .fases[data-aplicacao="2"] em{animation:surgir .4s both}
-.lupa i{animation:andar 3.2s ease-in-out infinite alternate;animation-delay:calc(var(--i)*-.7s)}
+.lupa i{animation:chamar 1.6s ease-in-out infinite alternate}
 .vai .passos li::before{animation:estalar .5s .25s cubic-bezier(.3,1.6,.6,1) both}
 }
 @media(prefers-reduced-motion:reduce){.quiz,.topo i b,.botao,.opcoes button,.fases li,.lupa span{transition:none}}
@@ -138,5 +136,5 @@
 @keyframes daEsquerda{from{opacity:0;transform:translateX(-34px)}}
 @keyframes surgir{from{opacity:0;transform:translateY(16px)}}
 @keyframes estalar{from{transform:scale(.3)}}
-@keyframes andar{to{transform:translate(16px,5px) rotate(14deg)}}
+@keyframes chamar{from{scale:.94}to{scale:1.06}}
 @keyframes calda{0%{opacity:0;transform:translateX(-90%)}20%,80%{opacity:1}100%{opacity:0;transform:translateX(90%)}}
