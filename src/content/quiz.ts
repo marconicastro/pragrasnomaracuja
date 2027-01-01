@@ -16,7 +16,10 @@ export const fotos = {
   rua: { src: '/quiz/rua.webp', alt: 'Rua de um pomar de maracujá', pedido: '' },
   frutos: { src: '/quiz/frutos.webp', alt: 'Maracujás verdes no pé', pedido: '' },
   flor: { src: '', alt: '', pedido: 'Foto da flor' },
-  // Já estava na página de vendas. Falta confirmar a autoria.
+  // Já estavam na página de vendas. Falta o Marconi confirmar a autoria antes de publicar. Causa não confirmada.
+  ponteiraMao: { src: '/quiz/ponteira-mao.webp', alt: 'Mão segurando uma ponteira de maracujá com as folhas novas encrespadas', pedido: '' },
+  viroseMao: { src: '/quiz/folha-virose-mao.webp', alt: 'Mão segurando um ramo de maracujá com folhas manchadas e com bolhas', pedido: '' },
+  cascaGrande: { src: '/quiz/fruto-manchado.webp', alt: 'Maracujás verdes com a casca manchada de cinza', pedido: '' },
   casca: { src: '/quiz/fruto-manchado-mini.webp', alt: '', pedido: '' },
   // Quadros do vídeo de campo dele, de uma lavoura com virose. Nunca usar como sintoma de trips.
   duro: { src: '/quiz/virose-mini.webp', alt: '', pedido: '' },
@@ -53,7 +56,7 @@ export const perguntas = {
       { id: 'ponteira', texto: 'Ponteira travada', frase: 'ponteira travada', foto: fotos.ponteira },
       { id: 'folha', texto: 'Folha nova enrolada ou prateada', frase: 'folha nova enrolada ou prateada', foto: fotos.folha },
       { id: 'flor', texto: 'Botão ou flor caindo', frase: 'botão ou flor caindo', foto: fotos.flor },
-      { id: 'casca', texto: 'Fruto todo manchado', frase: 'fruto manchado', foto: fotos.casca },
+      { id: 'casca', texto: 'Fruto manchado, acinzentado', frase: 'fruto manchado, acinzentado', foto: fotos.casca },
       { id: 'duro', texto: 'Fruto duro e com pouca polpa', frase: 'fruto duro e com pouca polpa', foto: fotos.duro },
       { id: 'mosaico', texto: 'Folha amarela e verde, com bolhas', frase: 'folha amarela e verde, com bolhas', foto: fotos.mosaico },
       { id: 'outro', texto: 'É outro problema', frase: 'outro problema, que não estava na lista', sozinha: true },
@@ -61,7 +64,7 @@ export const perguntas = {
   },
   viu: {
     titulo: 'Quando você bate a mão na ponteira, cai trips?',
-    foto: fotos.ponteiraGrande,
+    foto: fotos.ponteiraMao,
     opcoes: [
       { id: 'muito', texto: 'Cai muito', frase: 'Bato a mão na ponteira e cai muito trips.' },
       { id: 'pouco', texto: 'Cai um ou outro', frase: 'Bato a mão na ponteira e cai um ou outro trips.' },
@@ -100,6 +103,7 @@ export const perguntas = {
   },
   aplicou: {
     titulo: 'Você já aplicou produto contra o trips?',
+    foto: fotos.ponteiraGrande,
     opcoes: [
       { id: 'sim', texto: 'Já apliquei', frase: '' },
       { id: 'nao', texto: 'Ainda não', frase: 'Ainda não apliquei nada contra o trips.' },
@@ -126,6 +130,7 @@ export const perguntas = {
   // Só para quem chegou com virose ou outro problema, sem trips.
   tentou: {
     titulo: 'Você já gastou com produto para resolver isso?',
+    foto: fotos.viroseMao,
     opcoes: [
       { id: 'nada', texto: 'Já gastei, e não resolveu', frase: 'Já gastei com produto e não resolveu.' },
       { id: 'pouco', texto: 'Já gastei, e melhorou um pouco', frase: 'Já gastei com produto e melhorou um pouco.' },

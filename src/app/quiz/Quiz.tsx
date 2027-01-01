@@ -338,6 +338,7 @@ export default function Quiz({ fontClass, whatsapp, previa }: { fontClass: strin
         {tela === 'outro' && (
           <>
             <h1 {...h1}>Nem todo problema da roça é trips</h1>
+            <div className={css.cena}><Retrato foto={fotos.cascaGrande} previa={previa} /></div>
             <p>Praga, doença, adubação e calda forte às vezes deixam a planta com a mesma cara. Comprar produto sem saber o que é só aumenta o prejuízo.</p>
             <p>Me conta mais um pouco da sua roça. No WhatsApp você me mostra a foto, e a gente vê junto o que pode ser.</p>
             <button type="button" className={css.botao} onClick={semTer}>Continuar</button>
