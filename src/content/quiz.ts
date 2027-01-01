@@ -12,6 +12,8 @@ export const fotos = {
   ponteiraGrande: { src: '/quiz/ponteira-travada.webp', alt: 'Ponteira de maracujá travada, com as folhas novas encarquilhadas', pedido: '' },
   aplicacao: { src: '/quiz/ponteira-depois.webp', alt: 'Ramo de maracujá com folhas novas pequenas e enroladas', pedido: '' },
   folha: { src: '/quiz/op-folha.webp', alt: '', pedido: '' },
+  // Abertura, igual à da página de vendas: lavoura filmada, sem som.
+  lavoura: { src: '/quiz/lavoura.webp', video: '/quiz/lavoura.mp4', alt: '', pedido: '' },
   // Lavouras sadias, fotos dele.
   rua: { src: '/quiz/rua.webp', alt: 'Rua de um pomar de maracujá', pedido: '' },
   frutos: { src: '/quiz/frutos.webp', alt: 'Maracujás verdes no pé', pedido: '' },
@@ -22,9 +24,9 @@ export const fotos = {
   },
   // Foto do Marconi, lavoura sadia. É outra lavoura: nunca apresentar como antes e depois.
   sadia: { src: '/quiz/mao.webp', alt: 'Maracujás verdes e sadios no pé', pedido: '' },
-  guia: { src: '/quiz/capa-guia-folha.webp', alt: 'Capa do guia Controle de Trips no Maracujá', pedido: '' },
+  guia: { src: '/quiz/capa-trips.webp', alt: 'Capa do guia Controle de Trips no Maracujá', pedido: '' },
   // Desenho de um celular com conversa de exemplo. Sem nome, resultado ou depoimento.
-  acompanhamento: { src: '/quiz/acompanhamento.webp', alt: 'Desenho de um celular com uma conversa de acompanhamento e o aviso de 4 semanas', pedido: '' },
+  acompanhamento: { src: '/quiz/acompanhamento-mini.webp', alt: 'Desenho de um celular com uma conversa de acompanhamento e o aviso de 4 semanas', pedido: '' },
   // Trips na flor: vídeo de um cliente do Marconi, que confirmou a autorização em 01/01/2027.
   // Botão e fruto com mancha clara: uso liberado por ele. Causa não confirmada, não dar nome.
   tripsNaFlor: { src: '/quiz/trips-na-flor.webp', video: '/quiz/trips-na-flor.mp4', alt: 'Trips andando na flor do maracujá', pedido: '', legenda: 'Olha ele aí de novo, andando na flor.' },
@@ -33,7 +35,6 @@ export const fotos = {
   // Já estavam na página de vendas. Um cliente mandou ao Marconi em 2026, que confirmou a autorização. Causa não confirmada.
   ponteiraMao: { src: '/quiz/ponteira-mao.webp', alt: 'Mão segurando uma ponteira de maracujá com as folhas novas encrespadas', pedido: '' },
   viroseMao: { src: '/quiz/folha-virose-mao.webp', alt: 'Mão segurando um ramo de maracujá com folhas manchadas e com bolhas', pedido: '' },
-  cascaGrande: { src: '/quiz/fruto-manchado.webp', alt: 'Maracujás verdes com a casca manchada de cinza', pedido: '' },
   casca: { src: '/quiz/op-fruto.webp', alt: '', pedido: '' },
   // Quadros do vídeo de campo dele, de uma lavoura com virose. Nunca usar como sintoma de trips.
   duro: { src: '/quiz/op-duro.webp', alt: '', pedido: '' },
@@ -216,7 +217,7 @@ export const sadiaVirose = 'No próximo plantio, você quer uma lavoura sadia as
 
 // Páginas do PDF atual. Nunca mostrar a 1, a 34 e a 35 (nome, registro e telefone) nem a 10 (texto sobreposto).
 export const paginasGuia = [
-  { src: '/guia/pagina-05.webp', alt: 'Página 5 do guia: tabela com o ciclo do trips e o ponto fraco de cada fase', titulo: 'O ciclo do trips' },
-  { src: '/guia/pagina-29.webp', alt: 'Página 29 do guia: plano de ação de quatro semanas', titulo: 'O plano de 4 semanas' },
-  { src: '/guia/pagina-31.webp', alt: 'Página 31 do guia: ficha da visita e lista do que conferir antes e depois de aplicar', titulo: 'A ficha para levar na roça' },
+  { src: '/guia/pagina-05.webp', mini: '/quiz/guia-05-mini.webp', alt: 'Página 5 do guia: tabela com o ciclo do trips e o ponto fraco de cada fase', titulo: 'O ciclo do trips' },
+  { src: '/guia/pagina-29.webp', mini: '/quiz/guia-29-mini.webp', alt: 'Página 29 do guia: plano de ação de quatro semanas', titulo: 'O plano de 4 semanas' },
+  { src: '/guia/pagina-31.webp', mini: '/quiz/guia-31-mini.webp', alt: 'Página 31 do guia: ficha da visita e lista do que conferir antes e depois de aplicar', titulo: 'A ficha para levar na roça' },
 ];

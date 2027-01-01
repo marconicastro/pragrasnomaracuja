@@ -1,7 +1,6 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import Image from 'next/image';
 import { hasConsent } from '@/lib/advancedDataPersistence';
 import Vendedor from '@/components/Vendedor';
 import { fases, fotos, paginasGuia, passosConsultoria, passosManejo, passosTeste, perguntas, sadiaVirose, video, type Foto, type Opcao, type Pergunta } from '@/content/quiz';
@@ -27,10 +26,6 @@ const VOLTA: Record<string, string> = {
   voltou: ' Foi o que você viu: diminuiu e depois voltou.',
   ok: ' Por isso, mesmo controlado, continue olhando toda semana.',
 };
-
-// Largura das fotos na tela. A foto adiantada precisa usar a mesma medida para vir do cache.
-const MEIA = '(min-width: 600px) 280px, 46vw';
-const INTEIRA = '(min-width: 600px) 560px, 90vw';
 
 const ehPergunta = (t: Tela): t is Chave => t in perguntas;
 const marcou = (c: Caso, p: Chave, id: string) => !!c.r[p]?.includes(id);
@@ -238,14 +233,19 @@ export default function Quiz({ fontClass, whatsapp, previa }: { fontClass: strin
       <main key={tela} className={`${css.tela} ${voltando ? css.volta : css.vai} ${tela === 'ini' ? css.inicio : ''}`}>
         {tela === 'ini' && (
           <>
-            <div className={css.capa}>
-              <Image src={fotos.cascaGrande.src} alt={fotos.cascaGrande.alt} fill sizes="(min-width: 900px) 600px, 100vw" quality={90} priority />
-            </div>
+            <div className={css.ceu}><Movimento foto={fotos.lavoura} depois /></div>
             <div className={css.chamada}>
-              <h1 {...h1}>Pare de jogar dinheiro fora com o trips</h1>
-              <p>Sou o Augusto, técnico agropecuário. Me conta o que você está vendo na roça. No fim, a gente conversa no WhatsApp.</p>
-              <p className={css.nota}>É só tocar nas respostas. Leva uns 3 minutos.</p>
-              {continuar('Começar')}
+              <h1 {...h1} aria-label="Produtor, para de gastar dinheiro à toa com o trips">
+                {['Produtor, para', 'de gastar', 'dinheiro à toa', 'com o trips'].map((linha) => <span key={linha} aria-hidden="true">{linha}</span>)}
+              </h1>
+              <div>
+                <div className={css.comCapa}>
+                  <Figura src={fotos.guia.src} alt={fotos.guia.alt} />
+                  <p>Você compra o mais caro, aplica, e com três dias o bicho tá lá de novo. Me conta o que você vê na roça, e <b>a gente conversa no WhatsApp</b>.</p>
+                </div>
+                <p className={css.nota}>Augusto, técnico agropecuário. Leva 3 minutos.</p>
+                {continuar('Começar')}
+              </div>
             </div>
           </>
         )}
@@ -416,18 +416,17 @@ function Adiante({ tela, caso }: { tela: Tela; caso: Caso }) {
   if (!pode) return null;
   const t1 = proxima(tela, caso);
   const telas = new Set<Tela>([t1, proxima(t1, caso)]);
-  const lista = [...telas].flatMap((t): { foto: Foto; pequena?: boolean }[] => {
-    if (t === 'virose') return [{ foto: fotos.viroseFruto }, { foto: fotos.mosaicoGrande }];
-    if (t === 'outro') return [{ foto: fotos.frutoManchaClara }];
+  const lista = [...telas].flatMap((t): Foto[] => {
+    if (t === 'virose') return [fotos.viroseFruto, fotos.mosaicoGrande];
+    if (t === 'outro') return [fotos.frutoManchaClara];
+    if (t === 'inseto') return [fotos.tripsDePerto];
     if (!ehPergunta(t)) return [];
     const q: Pergunta = perguntas[t];
-    return [...(q.foto ? [{ foto: q.foto }] : []), ...q.opcoes.flatMap((o) => (o.foto ? [{ foto: o.foto, pequena: true }] : []))];
+    return [q.foto, ...q.opcoes.map((o) => o.foto)].filter((f) => f !== undefined);
   });
   return (
     <div hidden>
-      {lista.map(({ foto, pequena }) => (foto.video
-        ? <img key={foto.src} src={foto.src} alt="" fetchPriority="low" />
-        : <Image key={foto.src} src={foto.src} alt="" fill sizes={pequena ? MEIA : INTEIRA} loading="eager" fetchPriority="low" />))}
+      {lista.map((foto) => <img key={foto.src} src={foto.src} alt="" fetchPriority="low" />)}
     </div>
   );
 }
@@ -439,7 +438,7 @@ function Lupa({ baixa }: { baixa?: boolean }) {
   return (
     <figure className={`${css.lupa} ${baixa ? css.baixa : ''}`}>
       <button type="button" aria-pressed={perto} aria-label={perto ? 'Afastar a foto' : 'Aproximar do trips'} onClick={() => setPerto(!perto)}>
-        <span className={perto ? css.perto : undefined}><Image src={src} alt={alt} fill sizes="(min-width: 600px) 1400px, 300vw" /></span>
+        <span className={perto ? css.perto : undefined}><Figura src={src} alt={alt} /></span>
         {!perto && <i aria-hidden="true" />}
       </button>
       <figcaption>{perto ? 'Esse é o trips. Tem de 1 a 2 milímetros. Toque para afastar.' : 'São esses risquinhos escuros. Toque na foto para ver de perto.'}</figcaption>
@@ -447,38 +446,67 @@ function Lupa({ baixa }: { baixa?: boolean }) {
   );
 }
 
+/** Imagem direto do arquivo, sem passar pelo otimizador da Vercel, que tem limite de uso. Se falhar, tenta mais duas vezes. */
+function Figura({ src, alt }: { src: string; alt: string }) {
+  const ref = useRef<HTMLImageElement>(null);
+  const [vez, setVez] = useState(0);
+  useEffect(() => {
+    const img = ref.current;
+    if (!img || vez >= 2) return;
+    let espera = 0;
+    const falhou = () => { espera = window.setTimeout(() => setVez(vez + 1), 1200 * (vez + 1)); };
+    // Pode ter falhado antes de o React assumir a página.
+    if (img.complete && !img.naturalWidth) falhou(); else img.addEventListener('error', falhou, { once: true });
+    return () => { window.clearTimeout(espera); img.removeEventListener('error', falhou); };
+  }, [vez]);
+  return <img ref={ref} src={vez ? `${src}?t=${vez}` : src} alt={alt} decoding="async" />;
+}
+
 function Retrato({ foto, previa, pequena }: { foto: Foto; previa: boolean; pequena?: boolean }) {
   const classe = pequena ? css.miniatura : css.foto;
   if (foto.video) return <span className={classe}><Movimento foto={foto} /></span>;
-  if (foto.src) return <span className={classe}><Image src={foto.src} alt={foto.alt} fill sizes={pequena ? MEIA : INTEIRA} /></span>;
+  if (foto.src) return <span className={classe}><Figura src={foto.src} alt={foto.alt} /></span>;
   return previa ? <span className={`${classe} ${css.vaga}`} aria-hidden={pequena}>{pequena ? 'Foto' : foto.pedido}</span> : null;
 }
 
 /** Trecho curto sem som, em repetição. Quem desativa animação no celular vê só a imagem parada. */
-function Movimento({ foto }: { foto: Foto }) {
+function Movimento({ foto, depois }: { foto: Foto; depois?: boolean }) {
   const ref = useRef<HTMLVideoElement>(null);
   useEffect(() => {
-    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) ref.current?.play().catch(() => {});
-  }, []);
+    const v = ref.current;
+    if (!v || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    let espera = 0;
+    const tocar = () => { v.play().catch(() => {}); };
+    if (!depois) return tocar();
+    // Na abertura, o vídeo espera o texto e as fotos da primeira pergunta. Com economia de dados, fica a foto.
+    if ((navigator as { connection?: { saveData?: boolean } }).connection?.saveData) return;
+    const agendar = () => { espera = window.setTimeout(tocar, 900); };
+    if (document.readyState === 'complete') agendar(); else window.addEventListener('load', agendar, { once: true });
+    return () => { window.clearTimeout(espera); window.removeEventListener('load', agendar); };
+  }, [depois]);
   return <video ref={ref} src={foto.video} poster={foto.src} aria-label={foto.alt} muted loop playsInline preload="none" />;
 }
 
-/** Páginas reais do guia. Tocar aumenta a página para dar para ler. */
+/** Páginas reais do guia. Tocar abre a página grande, para dar para ler. */
 function PorDentro() {
-  const [grande, setGrande] = useState('');
+  const janela = useRef<HTMLDialogElement>(null);
+  const [aberta, setAberta] = useState<(typeof paginasGuia)[number] | null>(null);
   return (
     <section className={css.dentro} aria-label="Páginas do guia">
-      <h2>O guia por dentro: toque para aumentar</h2>
+      <h2>O guia por dentro: toque para ler</h2>
       <ul>
         {paginasGuia.map((g) => (
-          <li key={g.src} data-grande={grande === g.src || undefined}>
-            <button type="button" aria-expanded={grande === g.src} onClick={() => setGrande(grande === g.src ? '' : g.src)}>
-              <Image src={g.src} alt={g.alt} width={1075} height={1521} sizes={grande === g.src ? '640px' : '120px'} />
+          <li key={g.src}>
+            <button type="button" onClick={() => { setAberta(g); janela.current?.showModal(); }}>
+              <span><Figura src={g.mini} alt={g.alt} /></span>{g.titulo}
             </button>
-            {g.titulo}
           </li>
         ))}
       </ul>
+      <dialog ref={janela} className={css.janela} aria-label="Página do guia ampliada" onClick={() => janela.current?.close()} onClose={() => setAberta(null)}>
+        <button type="button">Fechar</button>
+        {aberta && <div><Figura key={aberta.src} src={aberta.src} alt={aberta.alt} /></div>}
+      </dialog>
     </section>
   );
 }

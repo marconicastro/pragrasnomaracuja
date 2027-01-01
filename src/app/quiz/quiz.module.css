@@ -3,7 +3,7 @@
   min-height:100dvh;background:var(--fundo);color:var(--texto);font-size:17px;line-height:1.4;overflow-x:clip;transition:background-color .35s}
 .claro{--fundo:var(--papel);--texto:var(--ink);--forte:var(--mata);--barra:#dbe5cd;--cheia:var(--folha)}
 .lima{--fundo:#dfeacb;--texto:var(--ink);--forte:var(--mata);--barra:#bfd0a5;--cheia:var(--folha)}
-.mata{--fundo:var(--mata);--texto:#fff;--forte:#fff;--barra:#ffffff40;--cheia:var(--sol)}
+.mata{--mata:#0a2e1d;--fundo:var(--mata);--texto:#fff;--forte:#fff;--barra:#ffffff40;--cheia:var(--sol)}
 .alerta{--fundo:var(--vermelho);--texto:#fff;--forte:#fff;--barra:#ffffff45;--cheia:var(--sol)}
 .flor{--fundo:var(--uva);--texto:#fff;--forte:#fff;--barra:#ffffff40;--cheia:var(--sol)}
 .quiz *{min-width:0}
@@ -62,7 +62,7 @@
 .foto,.miniatura{position:relative;display:block;overflow:hidden;flex:none}
 .foto{aspect-ratio:4/3;border-radius:14px}
 .miniatura{width:64px;height:64px;margin-left:-8px;border-radius:9px}
-.foto img,.miniatura img{object-fit:cover}
+.foto img,.miniatura img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .foto video{width:100%;height:100%;object-fit:cover}
 .cena{flex:1 1 0;min-height:104px;max-height:min(66vw,400px);display:flex;flex-direction:column}
 .cena .nota{margin-top:6px}
@@ -102,15 +102,21 @@
 .lupa i{position:absolute;left:50.5%;top:46%;width:21%;aspect-ratio:1;border:3px solid var(--sol);border-radius:50%;box-shadow:0 0 0 2px #0006}
 .lupa span{position:absolute;inset:0;transform-origin:62% 60%;transition:transform .6s cubic-bezier(.3,.7,.2,1)}
 .lupa .perto{transform:scale(3.2)}
-.lupa img{object-fit:cover}
+.lupa img{width:100%;height:100%;object-fit:cover}
 .lupa figcaption{margin-top:6px;font-size:15px;font-weight:650;line-height:1.35}
 
 .dentro h2{font-size:17px;font-weight:700;line-height:1.1;color:var(--forte);margin-top:4px}
 .dentro ul{display:flex;align-items:flex-start;gap:12px;margin:6px -20px 0;padding:4px 20px 2px;overflow-x:auto}
 .dentro li{flex:0 0 100px;font-size:14px;font-weight:650;line-height:1.2}
-.dentro [data-grande]{flex-basis:640px}
-.dentro button{display:block;width:100%;margin-bottom:8px;border-radius:6px;overflow:hidden;box-shadow:0 1px 3px #0003,0 8px 20px #0d3b2626}
-.dentro img{width:100%;height:auto}
+.dentro li button{display:block;width:100%;text-align:left}
+.dentro li span{display:block;aspect-ratio:1075/1521;margin-bottom:8px;border-radius:6px;overflow:hidden;background:#fff;box-shadow:0 1px 3px #0003,0 8px 20px #0d3b2626}
+.dentro li img{width:100%;height:100%;object-fit:cover;object-position:top}
+.janela{position:fixed;inset:0;width:100vw;height:100dvh;max-width:none;max-height:none;padding:0;background:var(--mata);overflow:auto}
+.janela::backdrop{background:#0009}
+.janela>button{position:sticky;top:10px;left:calc(100% - 112px);z-index:1;width:102px;min-height:48px;border-radius:99px;background:var(--sol);color:#1d2a10;font-weight:800}
+.janela div{width:max(165vw,100%);margin-top:-38px;aspect-ratio:1075/1521;background:#fff}
+@media(min-width:900px){.janela div{width:min(900px,100%);margin-inline:auto}}
+.janela img{display:block;width:100%;height:auto}
 
 .par{flex:1 1 0;min-height:110px;max-height:min(56vw,340px);display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .par .foto{aspect-ratio:auto}
@@ -118,22 +124,38 @@
 
 .mensagem{padding:16px 18px;border-radius:16px 16px 4px 16px;background:#d6f5c3;color:#12281c;font-size:17px;white-space:pre-line}
 
+/* Abertura igual à da página de vendas: o título mora no céu. A altura não depende do aviso, para nada pular. */
 .inicio{max-width:none;padding:0;gap:0}
-.capa{position:relative;height:calc(100vh - 456px);min-height:130px;max-height:64vh;overflow:clip;isolation:isolate}
-.capa img{object-fit:cover;object-position:46% 50%;z-index:-1}
-.capa::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(#0d3b2600 65%,var(--mata))}
-.chamada{padding:10px 20px 16px;display:grid;gap:10px;max-width:600px;margin-inline:auto}
-.inicio h1{font-size:clamp(34px,10.4vw,56px);font-weight:900}
+.comCapa{display:grid;grid-template-columns:112px 1fr;gap:16px;align-items:center}
+.comCapa img{width:122px;max-width:none;margin-left:-8px;height:auto;aspect-ratio:900/1254;object-fit:contain}
+.comCapa p{font-size:17px;line-height:1.36}
+.inicio .nota{font-size:14.5px;letter-spacing:-.01em}
+.ceu{position:absolute;inset:0 0 auto;height:calc(100vh - 104px);overflow:hidden}
+.ceu video{width:100%;height:100%;object-fit:cover}
+.ceu::after{content:"";position:absolute;inset:0;background:linear-gradient(#1d4f9e66,#1d4f9e00 40%,#0a2e1d00 42%,#0a2e1dcc 64%,#0a2e1d 92%)}
+.chamada{position:relative;min-height:calc(100vh - 104px);padding:24px 20px 0;display:flex;flex-direction:column;justify-content:space-between;gap:18px}
+@media(max-width:345px){.comCapa{grid-template-columns:88px 1fr;gap:10px}.comCapa img{width:96px}.comCapa p{font-size:16px}}
+@supports(height:100svh){.ceu{height:calc(100svh - 104px)}.chamada{min-height:calc(100svh - 104px)}}
+.chamada>div{display:grid;gap:10px;text-shadow:0 1px 10px #0a2e1d}
+.chamada .pe{margin:0;padding:4px 0 10px;background:none}
+.chamada .pe::before{content:none}
+.chamada .botao{min-height:62px;border-radius:99px;text-shadow:none}
+.chamada .botao::after{content:"";width:22px;height:22px;margin-left:12px;background:currentColor;clip-path:polygon(0 42%,70% 42%,42% 12%,56% 0,100% 50%,56% 100%,42% 88%,70% 58%,0 58%)}
+.inicio h1{font-size:clamp(44px,15vw,84px);line-height:.9;font-weight:900;font-stretch:76%;letter-spacing:-.02em}
+.inicio h1 span{display:block;white-space:nowrap}
+.inicio h1 span:nth-child(3){color:var(--sol)}
 .inicio .rodape{padding:10px 20px 24px;max-width:600px;width:100%;margin-inline:auto}
 
 @media(min-width:900px){
 .tela{padding-top:36px}
-.inicio{min-height:100dvh;padding:0;grid-template-columns:1fr 1fr;align-content:stretch}
-.inicio{display:grid}
-.capa{height:auto;max-height:none;grid-row:1/3;align-self:center;justify-self:center;width:min(100% - 80px,600px);aspect-ratio:16/9;border-radius:14px}
-.capa::before{display:none}
-.chamada{align-self:end;padding:40px 60px 20px;margin:0}
-.inicio .rodape{padding-inline:60px;margin:0}
+/* No computador, a lavoura fica à direita e o texto à esquerda. */
+.ceu{left:46%;height:100vh}
+.ceu::after{background:linear-gradient(90deg,var(--mata),#0a2e1d80 20%,#0a2e1d00 46%)}
+.chamada{min-height:calc(100vh - 104px);justify-content:center;gap:22px;padding-top:16px;padding-inline:max(40px,calc((100vw - 1200px)/2))}
+.chamada>div{max-width:46ch}
+.comCapa{grid-template-columns:120px 1fr}.comCapa img{width:130px}
+.inicio h1{font-size:clamp(56px,min(7vw,10.5vh),120px)}
+.inicio .rodape{position:relative;padding-inline:max(40px,calc((100vw - 1200px)/2));margin:0;max-width:none}
 }
 
 @media(prefers-reduced-motion:no-preference){
