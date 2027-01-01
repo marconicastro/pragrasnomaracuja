@@ -6,15 +6,17 @@ export type Foto = { src: string; alt: string; pedido: string; credito?: { texto
 // src vazio = espaço marcado na prévia; em produção o espaço some.
 // Só foto real e com autorização. Não legendar como trips sem confirmação.
 export const fotos = {
-  // Já estavam na página de vendas. Mostram o sinal na planta, sem confirmação de que é trips.
-  ponteira: { src: '/quiz/ponteira-mini.webp', alt: '', pedido: '' },
-  ponteiraMao: { src: '/quiz/ponteira-mao.webp', alt: 'Mão segurando uma ponteira de maracujá com as folhas novas enroladas', pedido: '' },
+  // Fotos do Marconi, 01/01/2027, cópias sem localização. Nenhuma mostra o trips, e há mosaico nas plantas:
+  // usar só como "o que você está vendo", sem dizer que o dano é de trips, até ele confirmar.
+  ponteira: { src: '/quiz/ponteira-travada-mini.webp', alt: '', pedido: '' },
+  ponteiraGrande: { src: '/quiz/ponteira-travada.webp', alt: 'Ponteira de maracujá travada, com as folhas novas encarquilhadas', pedido: '' },
+  aplicacao: { src: '/quiz/ponteira-depois.webp', alt: 'Ramo de maracujá com folhas novas pequenas e enroladas', pedido: '' },
+  folha: { src: '/quiz/folha-enrolada-mini.webp', alt: '', pedido: '' },
   // Lavouras sadias, fotos dele.
   rua: { src: '/quiz/rua.webp', alt: 'Rua de um pomar de maracujá', pedido: '' },
   frutos: { src: '/quiz/frutos.webp', alt: 'Maracujás verdes no pé', pedido: '' },
-  aplicacao: { src: '', alt: '', pedido: 'Foto do trips na flor ou na mão' },
-  folha: { src: '', alt: '', pedido: 'Foto da folha' },
   flor: { src: '', alt: '', pedido: 'Foto da flor' },
+  // Já estava na página de vendas. Falta confirmar a autoria.
   casca: { src: '/quiz/fruto-manchado-mini.webp', alt: '', pedido: '' },
   // Quadros do vídeo de campo dele, de uma lavoura com virose. Nunca usar como sintoma de trips.
   duro: { src: '/quiz/virose-mini.webp', alt: '', pedido: '' },
@@ -56,7 +58,7 @@ export const perguntas = {
   },
   viu: {
     titulo: 'Quando você bate a mão na ponteira, cai trips?',
-    foto: fotos.ponteiraMao,
+    foto: fotos.ponteiraGrande,
     opcoes: [
       { id: 'muito', texto: 'Cai muito', frase: 'Bato a mão na ponteira e cai muito trips.' },
       { id: 'pouco', texto: 'Cai um ou outro', frase: 'Bato a mão na ponteira e cai um ou outro trips.' },
