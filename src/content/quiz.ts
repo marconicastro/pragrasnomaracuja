@@ -53,7 +53,7 @@ export const fotos = {
 
 // Vídeo em pé, com legenda na imagem, logo acima do botão do WhatsApp e só no caminho do trips. Sem src, não aparece.
 // Técnico agropecuário não pode ser chamado de agrônomo.
-export const video = { src: '', capa: '' };
+export const video = { src: '/quiz/video-final.mp4', capa: '/quiz/video-final-capa.webp' };
 
 export type Opcao = { id: string; texto: string; detalhe?: string; frase: string; foto?: Foto; resposta?: { t: string; d: string }; sozinha?: boolean };
 export type Pergunta = { titulo: string; ajuda?: string; varias?: boolean; foto?: Foto; nota?: string; opcoes: Opcao[] };
