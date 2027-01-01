@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useRef } from 'react';
+import React, { useRef, useState } from 'react';
 import Image from 'next/image';
 import { Archivo } from 'next/font/google';
 import { ArrowRight, BookOpen, CalendarCheck, ClipboardList, Layers, Lock, NotebookPen, RefreshCw, ScanSearch, ShieldCheck, Smartphone, Sprout } from 'lucide-react';
@@ -10,7 +10,7 @@ import { useMovimento } from './useMovimento';
 
 const archivo = Archivo({ subsets: ['latin'], axes: ['wdth'], variable: '--archivo' });
 
-const iconesCapitulos = [ScanSearch, ClipboardList, RefreshCw, Layers, ShieldCheck, CalendarCheck];
+const iconesCapitulos = [ScanSearch, ClipboardList, Sprout, RefreshCw, ShieldCheck, CalendarCheck];
 const iconesUso = [Smartphone, Sprout, Layers, NotebookPen];
 // Ordem de entrada dentro de um grupo.
 const ordem = (i: number) => ({ '--i': i }) as React.CSSProperties;
@@ -25,6 +25,8 @@ export default function PaginaVenda({ previa, onVerOferta, onComprar }: Props) {
   const cta = `Quero o guia por ${c.preco}`;
   const raiz = useRef<HTMLDivElement>(null);
   useMovimento(raiz);
+  const janela = useRef<HTMLDialogElement>(null);
+  const [ampliada, setAmpliada] = useState<c.Foto | null>(null);
   const botao = (texto = cta) => (
     <button type="button" className={s.botao} onClick={onVerOferta}>{texto}<ArrowRight aria-hidden="true" /></button>
   );
@@ -148,7 +150,7 @@ export default function PaginaVenda({ previa, onVerOferta, onComprar }: Props) {
             <h2 data-r="">Faça este teste hoje, de graça</h2>
             <p className={s.lead}>Você não precisa comprar nada para começar. Precisa de uma folha de papel branco.</p>
             <ol>{c.passosTeste.map((p, n) => <li key={p} data-r="" style={ordem(n)}>{p}</li>)}</ol>
-            <p>Achou? Então o guia ensina o que fazer com essa informação. Não achou? Repita em outros pontos da lavoura antes de gastar.</p>
+            <p>Achou? O guia ensina a transformar essa contagem em decisão: agir agora ou esperar. Não achou? Olhe de novo na semana que vem antes de gastar.</p>
           </div>
           {foto(c.fotos.teste)}
         </section>
@@ -169,14 +171,24 @@ export default function PaginaVenda({ previa, onVerOferta, onComprar }: Props) {
             <h2 data-r="">O que vem nas 36 páginas</h2>
             <ul className={s.capitulos}>{c.capitulos.map((i, n) => {
               const Icone = iconesCapitulos[n];
-              return <li key={i.t} data-r="" style={ordem(n % 3)}><Icone aria-hidden="true" /><h3>{i.t}</h3><p>{i.d}</p></li>;
+              return <li key={i.t} data-r="" style={ordem(n % 3)}><Icone aria-hidden="true" /><h3>{i.t}</h3><p>{i.d}</p><small>Páginas {i.p}</small></li>;
             })}</ul>
-            {temFotos(c.fotos.paginas) && (
-              <>
-                <h3 className={s.sub}>Veja por dentro</h3>
-                <div className={s.paginas}>{c.fotos.paginas.map((f) => foto(f, '', '33vw'))}</div>
-              </>
-            )}
+            <h3 className={s.sub}>Veja por dentro</h3>
+            <p>Páginas de verdade do guia. Toque em uma para ler.</p>
+            <ul className={s.paginas}>
+              {c.fotos.paginas.map((f, n) => (
+                <li key={f.src} data-r="" style={ordem(n)}>
+                  <button type="button" onClick={() => { setAmpliada(f); janela.current?.showModal(); }}>
+                    <Image src={f.src} alt={f.alt} width={1075} height={1521} sizes="(min-width: 900px) 280px, 66vw" />
+                    <span>{f.pedido}</span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+            <dialog ref={janela} className={s.janela} aria-label="Página do guia ampliada" onClick={() => janela.current?.close()} onClose={() => setAmpliada(null)}>
+              <button type="button">Fechar</button>
+              {ampliada && <Image src={ampliada.src} alt={ampliada.alt} width={1075} height={1521} sizes="(min-width: 900px) 760px, 160vw" />}
+            </dialog>
             <h3 className={s.sub}>Como usar na roça</h3>
             <ol className={s.uso}>{c.uso.map((i, n) => {
               const Icone = iconesUso[n];

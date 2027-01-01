@@ -25,10 +25,12 @@ export type Foto = { src: string; alt: string; pedido: string };
 // Não colocar legenda de trips sem confirmação do diagnóstico.
 export const fotos = {
   teste: { src: '', alt: '', pedido: 'Folha branca com o trips em cima, bem de perto' },
+  // Páginas do PDF atual (36 páginas, edição dez/2026). Não mostrar a 1 e a 34: trazem nome e registro.
   paginas: [
-    { src: '', alt: '', pedido: 'Página do guia: sinais na planta' },
-    { src: '', alt: '', pedido: 'Página do guia: manejo por fase' },
-    { src: '', alt: '', pedido: 'Ficha de monitoramento' },
+    { src: '/guia/pagina-05.webp', alt: 'Página 5 do guia: tabela com o ciclo do trips, onde cada fase fica e o ponto fraco dela', pedido: 'O ciclo e o ponto fraco de cada fase' },
+    { src: '/guia/pagina-12.webp', alt: 'Página 12 do guia: como posicionar, ler e trocar as armadilhas azuis', pedido: 'Como usar a armadilha azul' },
+    { src: '/guia/pagina-29.webp', alt: 'Página 29 do guia: plano de ação de quatro semanas', pedido: 'O plano de quatro semanas' },
+    { src: '/guia/pagina-31.webp', alt: 'Página 31 do guia: ficha da visita e listas do que conferir antes e depois de aplicar', pedido: 'Ficha para imprimir e levar' },
   ],
   galeria: [
     { src: '', alt: '', pedido: 'Lavoura aberta, com o celular deitado' },
@@ -56,32 +58,33 @@ export const erros = [
 
 export const fases = [
   { t: 'Ovo', d: 'Fica dentro do tecido da planta, protegido.' },
-  { t: 'Ninfa', d: 'Raspa e suga as partes novas: brotos, botões e flores.' },
+  { t: 'Ninfa', d: 'Também chamada de larva. Raspa e suga brotos, botões e flores.' },
   { t: 'Pupa', d: 'Em boa parte vai para o solo. Não se alimenta e quase ninguém procura.' },
   { t: 'Adulto', d: 'Voa, reinfesta a área e põe novos ovos.' },
 ];
 
 export const passosTeste = [
-  'Pegue uma folha de papel branco.',
-  'Segure embaixo da ponteira ou da flor.',
-  'Bata de leve algumas vezes.',
-  'Procure risquinhos claros ou escuros, de 1 a 2 mm, andando no papel.',
+  'Segure uma folha branca embaixo da ponteira ou da flor, sem encostar.',
+  'Dê três batidas firmes no ramo.',
+  'Conte na hora os risquinhos de 1 a 2 mm andando no papel. O adulto voa rápido.',
+  'Repita em pelo menos 10 pontos, sem escolher só a planta mais feia.',
 ];
 
 export const comparacao = [
   { o: 'Quem causa', trips: 'Um inseto pequeno, que raspa e suga as partes novas.', virose: 'Um vírus. No Brasil, principalmente o CABMV.' },
   { o: 'Como chega', trips: 'Voando, de plantas hospedeiras e de áreas vizinhas.', virose: 'Por pulgões, mãos e ferramentas contaminadas.' },
   { o: 'Sinal que chama atenção', trips: 'Ponteira travada, folha nova enrolada, botão caindo.', virose: 'Fruto duro e deformado, folha com mosaico.' },
-  { o: 'O guia resolve?', trips: 'É para isso que ele foi escrito.', virose: 'Não. Procure um agrônomo para confirmar.' },
+  { o: 'O guia resolve?', trips: 'É para isso que ele foi escrito.', virose: 'Ajuda a diferenciar, mas não cura. Planta com virose pede outro manejo.' },
 ];
 
+// Sumário da página 2 do PDF.
 export const capitulos = [
-  { t: 'Reconhecer', d: 'Os sinais na ponteira, na flor e no fruto, para você não confundir trips com outro problema.' },
-  { t: 'Monitorar', d: 'O teste da folha branca e as armadilhas azuis, para saber quando a praga está subindo.' },
-  { t: 'Entender o ciclo', d: 'O que acontece no ovo, na ninfa, na pupa e no adulto, e por que isso muda a sua decisão.' },
-  { t: 'Manejar por fase', d: 'Manejo cultural, controle biológico e as regras para alternar grupos de defensivos, sem calendário fixo de pulverização.' },
-  { t: 'Aplicar com critério', d: 'O horário que protege a mamangava, a segurança de quem aplica, a carência e a conferência do registro no Agrofit.' },
-  { t: 'Seguir o plano', d: 'Um plano de 4 semanas e fichas para imprimir, com espaço para anotar o que viu e o que aplicou.' },
+  { t: 'Conhecer', p: '4 a 9', d: 'As espécies, o ciclo, o dano na folha, na flor e no fruto, e como separar trips de ácaro, falta de adubo e virose.' },
+  { t: 'Monitorar', p: '10 a 14', d: 'Onde olhar, o teste da folha branca, a armadilha azul e o ponto em que vale agir ou esperar.' },
+  { t: 'Prevenir', p: '15 a 18', d: 'Mato que abriga a praga, adubação, poda, água e os inimigos naturais que trabalham a seu favor.' },
+  { t: 'Intervir', p: '19 a 24', d: 'Os grupos de defensivos, como alternar sem repetir o mesmo modo de ação e como conferir o registro no Agrofit.' },
+  { t: 'Aplicar', p: '25 a 28', d: 'Calda que chega na flor e na ponteira, horário que protege a mamangava, carência, segurança e como medir se funcionou.' },
+  { t: 'Executar', p: '29 a 33', d: 'O plano de 4 semanas, o ajuste por fase da cultura e três fichas para imprimir e levar para a roça.' },
 ];
 
 export const uso = [
@@ -123,8 +126,8 @@ export const perguntas = [
   { p: 'Consigo ler no celular?', r: 'Sim. O guia é um PDF de 36 páginas. Você pode ler na tela ou baixar o arquivo.' },
   { p: 'Quanto vou pagar no total?', r: `${preco} pelo guia, mais ${taxa} de taxa de serviço da Cakto. Os guias extras são opcionais e só entram se você marcar.` },
   { p: 'O guia acaba com o trips?', r: 'Nenhum guia pode prometer isso. Ele ensina a reconhecer a praga, acompanhar e decidir melhor. O resultado depende da lavoura, do clima e do manejo.' },
-  { p: 'Ele diz qual defensivo usar?', r: 'Ele explica como alternar os grupos e como conferir o registro no Agrofit. Para comprar e aplicar defensivo, é preciso receita de profissional habilitado.' },
-  { p: 'Meu fruto está duro e deformado. Serve?', r: 'Fruto duro e deformado costuma ser virose, e o guia não trata disso. Confirme com um agrônomo antes de comprar.' },
+  { p: 'Ele diz qual defensivo usar?', r: 'Não traz receita, dose nem calendário de produto. Ele explica os grupos, como alternar e como conferir no Agrofit o que tem registro para trips no maracujá. Para comprar e aplicar defensivo, é preciso receita de profissional habilitado.' },
+  { p: 'Meu fruto está duro e deformado. Serve?', r: 'Fruto duro e deformado costuma ser virose, transmitida por pulgão e ferramenta suja, não por trips. O guia tem uma página para ajudar a separar os dois, mas não resolve a virose. Se for só isso, não compre.' },
   { p: 'Tenho poucos pés. Vale para mim?', r: 'O método é olhar, identificar a fase e decidir. Ele serve para poucas linhas ou para uma área maior.' },
   { p: 'E se eu não gostar?', r: 'Você tem 30 dias para pedir o dinheiro de volta, pela Cakto ou pelo nosso contato no rodapé.' },
 ];
