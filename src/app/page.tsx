@@ -9,6 +9,7 @@ import PreCheckoutModal from '@/components/PreCheckoutModal';
 import { isTrackingDisabled } from '@/lib/trackingGuard';
 import OptimizedImage from '@/components/OptimizedImage';
 import { saveUserData, getPersistedUserData } from '@/lib/userDataPersistence';
+import Vendedor from '@/components/Vendedor';
 import {
   trackViewContentElite as trackViewContentEliteRaw,
   trackScrollDepthElite as trackScrollDepthEliteRaw,
@@ -754,6 +755,7 @@ export default function App() {
         <p className="mb-2">Contato: {c.contato}</p>
         <a href="/privacidade" className="inline-block py-3 underline">Política de Privacidade</a>
         <a href="/termos" className="inline-block py-3 px-3 underline">Termos de Uso</a>
+        <Vendedor />
       </footer>
 
       {mostrarBarra && (

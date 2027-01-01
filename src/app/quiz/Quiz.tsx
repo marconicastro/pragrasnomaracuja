@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
+import Vendedor from '@/components/Vendedor';
 import { fases, fotos, paginasGuia, passosConsultoria, passosManejo, passosTeste, perguntas, sadiaVirose, video, type Foto, type Opcao, type Pergunta } from '@/content/quiz';
 import { isTrackingDisabled } from '@/lib/trackingGuard';
 import css from './quiz.module.css';
@@ -363,7 +364,7 @@ export default function Quiz({ fontClass, whatsapp, previa }: { fontClass: strin
             {continuar()}
           </>
         )}
-        {(tela === 'ini' || tela === 'fim') && <p className={css.rodape}><a href="/privacidade">Política de Privacidade</a></p>}
+        {(tela === 'ini' || tela === 'fim') && <p className={css.rodape}><a href="/privacidade">Política de Privacidade</a><Vendedor email="maracujalucrativo@gmail.com" /></p>}
       </main>
     </div>
   );
