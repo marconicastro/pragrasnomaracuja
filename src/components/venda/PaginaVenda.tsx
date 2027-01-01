@@ -34,18 +34,25 @@ export default function PaginaVenda({ previa, onVerOferta, onComprar }: Props) {
     ) : previa ? (
       <div key={f.pedido} data-r="" className={`${s.vaga} ${classe}`}><strong>Espaço para foto</strong>{f.pedido}</div>
     ) : null;
-  const capa = (classe = '', prioridade = false) => (
-    <div className={`${s.livro} ${classe}`}>
-      <div className={s.livroCorpo}>
-        <span className={s.folhas} aria-hidden="true" />
-        <div className={s.frente}>{c.capa ? (
-          <Image src={c.capa} alt="Capa do guia de trips no maracujá" fill priority={prioridade} sizes="(min-width: 900px) 320px, 190px" />
+  const capa = (classe = '', prioridade = false) => {
+    const alt = 'Capa do guia digital Controle de Trips no Maracujá';
+    const sizes = '(min-width: 900px) 400px, 230px';
+    return (
+      <figure className={`${s.capa} ${classe}`}>
+        {c.capa.pronta ? (
+          <Image className={s.pronta} src={c.capa.src} alt={alt} width={c.capa.largura} height={c.capa.altura} priority={prioridade} sizes={sizes} />
         ) : (
-          <div className={s.capaTexto} role="img" aria-label="Capa do guia de trips no maracujá"><b>Trips</b><span>no maracujá</span><small>Guia prático<br />36 páginas</small></div>
-        )}</div>
-      </div>
-    </div>
-  );
+          <div className={s.livro}>
+            <div className={s.livroCorpo}>
+              <span className={s.folhas} aria-hidden="true" />
+              <div className={s.frente}><Image src={c.capa.src} alt={alt} fill priority={prioridade} sizes={sizes} /></div>
+            </div>
+          </div>
+        )}
+        <figcaption><Smartphone aria-hidden="true" />Guia digital em PDF</figcaption>
+      </figure>
+    );
+  };
   const temFotos = (lista: c.Foto[]) => previa || lista.some((f) => f.src);
   const campo = (valor: string, nome: string) => valor || <mark className={s.falta}>{nome}: a preencher</mark>;
 
@@ -217,7 +224,7 @@ export default function PaginaVenda({ previa, onVerOferta, onComprar }: Props) {
             <div className={s.caixa} data-r="">
               {capa(s.capaOferta)}
               <p className={s.preco}>{c.preco}</p>
-              <p>Pagamento único. A Cakto soma {c.taxa} de taxa de serviço.</p>
+              <p>Você recebe o arquivo em PDF, não um livro impresso. Pagamento único. A Cakto soma {c.taxa} de taxa de serviço.</p>
               <button type="button" id="botao-compra-allpes" className={s.botao} onClick={onComprar}>Comprar o guia<ArrowRight aria-hidden="true" /></button>
               <p className={`${s.miudo} ${s.seguro}`}><Lock aria-hidden="true" />Pagamento processado pela Cakto. O acesso chega pelo e-mail da compra, depois da confirmação.</p>
             </div>

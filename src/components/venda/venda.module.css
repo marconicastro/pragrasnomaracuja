@@ -123,21 +123,24 @@
 .provas{display:flex;flex-wrap:wrap;gap:8px 20px;font-size:15px;font-weight:600}
 .provas li{display:flex;align-items:center;gap:7px}
 .provas svg{width:19px;color:var(--sol)}
-.topoFoto{position:relative;height:420px;overflow:clip}
+.topoFoto{position:relative;height:440px;overflow:clip}
 .topoFoto img{object-fit:cover;object-position:50% 60%}
 .topoFoto::after{content:"";position:absolute;inset:0;background:linear-gradient(var(--mata),#0d3b2666 45%,#0d3b2600 75%)}
 .livro{aspect-ratio:2/3;container-type:inline-size;perspective:1300px;position:relative}
 .livroCorpo{position:absolute;inset:0;transform-style:preserve-3d;transform:rotateY(-26deg) rotateX(5deg)}
 .frente{position:absolute;inset:0;transform:translateZ(13px);border-radius:3px 9px 9px 3px;overflow:hidden}
 .frente::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#0005 0,#fff4 2.5%,#0003 5%,#0000 9%,#0000 62%,#fff3 82%,#0000)}
-.capaTexto{position:absolute;inset:0;padding:13cqw 8cqw 10cqw 12cqw;display:flex;flex-direction:column;background:linear-gradient(160deg,#2c8a4c,#0f5a33 55%,#0a4527);color:#fff;line-height:1}
-.capaTexto b{font-size:36cqw;font-weight:900;font-stretch:72%;line-height:.85;color:var(--sol);letter-spacing:-.01em}
-.capaTexto span{font-size:13.6cqw;font-weight:800;font-stretch:85%;margin-top:3cqw}
-.capaTexto small{margin-top:auto;font-size:8cqw;font-weight:600;line-height:1.25;border-top:1cqw solid var(--sol);padding-top:5cqw}
 .folhas{position:absolute;top:5px;bottom:5px;left:calc(100% - 15px);width:26px;transform:rotateY(90deg);background:linear-gradient(90deg,#cfcaba,#f4f1e6)}
 .livro::before{content:"";position:absolute;left:4%;right:-8%;bottom:-7%;height:16%;background:radial-gradient(closest-side,#000a,#0000)}
-.capaTopo{position:absolute;z-index:3;width:190px;right:50%;translate:50% 0;bottom:52px}
-.capaOferta{width:164px;margin:4px 0 22px 10px}
+
+.capa{display:grid;justify-items:center;gap:0}
+.capa>.livro,.pronta{width:100%;height:auto}
+.capa figcaption{position:relative;z-index:1;display:flex;align-items:center;gap:8px;margin-top:-14px;padding:9px 16px;border-radius:99px;background:var(--claro);color:var(--mata);font-size:15px;font-weight:700;line-height:1.2;white-space:nowrap;box-shadow:0 6px 18px #03170d59}
+.capa svg{width:18px;height:18px;color:var(--folha)}
+.capaTopo{position:absolute;z-index:3;width:222px;left:50%;translate:-50% 0;bottom:28px}
+.capaOferta{width:190px;margin:0 0 14px}
+.capaOferta figcaption{background:var(--folha);color:#fff}
+.capaOferta svg{color:var(--sol)}
 
 /* o painel colorido sobe por cima do anterior, com canto arredondado */
 .erros,.alcance,.virose,.guia,.oferta,.final{position:relative}
@@ -237,8 +240,9 @@
 .provas{font-size:17px;gap:10px 28px}
 .topoFoto{position:absolute;inset:0 0 0 38%;height:auto}
 .topoFoto::after{background:linear-gradient(90deg,var(--mata),#0d3b26d9 18%,#0d3b2640 55%,#0d3b2600)}
-.capaTopo{width:clamp(240px,23vw,350px);right:calc(var(--g) + 2vw);translate:none;bottom:auto;top:50%;margin-top:calc(clamp(240px,23vw,350px)*-.72)}
-.capaOferta{width:200px;margin:4px 0 30px 12px}
+.capaTopo{width:clamp(270px,26.5vw,410px);left:auto;right:calc(var(--g) + 1vw);translate:0 -50%;bottom:auto;top:50%}
+.capaTopo figcaption{font-size:17px;padding:11px 20px}
+.capaOferta{width:240px}
 .progresso{position:absolute;left:0;right:0;bottom:-1px;height:3px;background:var(--folha);transform:scaleX(0);transform-origin:0 50%}
 .nav a[aria-current]{color:var(--folha);font-weight:700}
 .nav button{transition:background-color .2s}.nav button:hover{background:#ffd95e}
@@ -279,11 +283,15 @@
 
 /* movimento: só transform, opacity e clip-path, e só para quem não desativou animação */
 @media(prefers-reduced-motion:no-preference){
+.capaTopo{animation:aparecer .5s .25s both}
+.capaTopo .livroCorpo{animation:abrir 1.3s .25s cubic-bezier(.2,.8,.2,1) both}
+.capaTopo .pronta{animation:pousar 1.1s .25s cubic-bezier(.2,.8,.2,1) both}
+.capaTopo figcaption{animation:surgir .5s 1s both}
+.caixa .pronta{transition:transform .9s .25s cubic-bezier(.2,.8,.2,1)}
+.caixa[data-r=espera] .pronta{transform:translateY(40px) scale(.88)}
 .palavra>span{animation:subir .75s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i)*55ms)}
 .topoTexto>:not(h1){animation:surgir .7s .35s cubic-bezier(.2,.8,.2,1) both}
 .topoFoto img{animation:assentar 2.4s cubic-bezier(.2,.7,.2,1) both}
-.capaTopo{animation:aparecer .5s .25s both}
-.capaTopo .livroCorpo{animation:abrir 1.3s .25s cubic-bezier(.2,.8,.2,1) both}
 .pagina [data-r]{--c:cubic-bezier(.2,.8,.2,1)}
 .pagina [data-r=visto]{transition:opacity .6s var(--c),transform .7s var(--c),clip-path .9s var(--c);transition-delay:calc(var(--i,0)*80ms)}
 .pagina [data-r=espera]{opacity:0;transform:translateY(30px)}
@@ -326,6 +334,7 @@
 @keyframes subir{from{transform:translateY(105%)}}
 @keyframes surgir{from{opacity:0;transform:translateY(22px)}}
 @keyframes assentar{from{transform:scale(1.12)}}
+@keyframes pousar{from{transform:translateY(-60px) rotate(5deg) scale(1.08)}}
 @keyframes aparecer{from{opacity:0}}
 @keyframes abrir{from{transform:translateX(90px) rotateY(-95deg) rotateX(5deg)}}
 @keyframes crescer{from{transform:scaleY(0)}}
