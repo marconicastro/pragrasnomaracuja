@@ -23,7 +23,11 @@ export const fotos = {
   // Foto do Marconi, lavoura sadia. É outra lavoura: nunca apresentar como antes e depois.
   sadia: { src: '/quiz/mao.webp', alt: 'Maracujás verdes e sadios no pé', pedido: '' },
   guia: { src: '/quiz/capa-guia-folha.webp', alt: 'Capa do guia Controle de Trips no Maracujá', pedido: '' },
-  flor: { src: '', alt: '', pedido: 'Foto da flor' },
+  // Recebidas do Marconi em 01/01/2027. Falta saber de quem são antes de publicar.
+  // Trips na flor: recorte do print original, acima da legenda, sem retoque. As outras duas: causa não confirmada, não dar nome.
+  tripsNaFlor: { src: '/quiz/trips-na-flor.webp', alt: 'Trips andando na flor do maracujá', pedido: '', legenda: 'Trips na flor do maracujá. É pequeno assim: tem que olhar de perto.' },
+  flor: { src: '/quiz/botao-manchado-mini.webp', alt: '', pedido: '' },
+  frutoManchaClara: { src: '/quiz/fruto-mancha-clara.webp', alt: 'Maracujás verdes com mancha clara em cima', pedido: '' },
   // Já estavam na página de vendas. Um cliente mandou ao Marconi em 2026: falta o ok escrito dele antes de publicar. Causa não confirmada.
   ponteiraMao: { src: '/quiz/ponteira-mao.webp', alt: 'Mão segurando uma ponteira de maracujá com as folhas novas encrespadas', pedido: '' },
   viroseMao: { src: '/quiz/folha-virose-mao.webp', alt: 'Mão segurando um ramo de maracujá com folhas manchadas e com bolhas', pedido: '' },
@@ -63,7 +67,7 @@ export const perguntas = {
     opcoes: [
       { id: 'ponteira', texto: 'Ponteira travada', frase: 'ponteira travada', foto: fotos.ponteira },
       { id: 'folha', texto: 'Folha nova enrolada ou prateada', frase: 'folha nova enrolada ou prateada', foto: fotos.folha },
-      { id: 'flor', texto: 'Botão ou flor caindo', frase: 'botão ou flor caindo', foto: fotos.flor },
+      { id: 'flor', texto: 'Botão ou flor manchada, ou caindo', frase: 'botão ou flor manchada, ou caindo', foto: fotos.flor },
       { id: 'casca', texto: 'Fruto manchado, acinzentado', frase: 'fruto manchado, acinzentado', foto: fotos.casca },
       { id: 'duro', texto: 'Fruto duro e com pouca polpa', frase: 'fruto duro e com pouca polpa', foto: fotos.duro },
       { id: 'mosaico', texto: 'Folha amarela e verde, com bolhas', frase: 'folha amarela e verde, com bolhas', foto: fotos.mosaico },
@@ -129,7 +133,7 @@ export const perguntas = {
   },
   tres: {
     titulo: 'Uns 3 dias depois de aplicar, o que você viu?',
-    foto: fotos.aplicacao,
+    foto: fotos.tripsNaFlor,
     opcoes: [
       { id: 'pior', texto: 'O trips aumentou', frase: 'Uns 3 dias depois de aplicar, o trips tinha aumentado.', resposta: { t: 'Parece que você deu vitamina para o trips', d: 'Escuto muito isso. E nem sempre a culpa é do produto: pode ser uma turma nova, que já estava na roça e você não via.' } },
       { id: 'igual', texto: 'Continuou a mesma coisa', frase: 'Uns 3 dias depois de aplicar, o trips continuou igual.', resposta: { t: 'Você gastou, e o trips continuou lá', d: 'Nem sempre a culpa é do produto. Enquanto uns morrem, pode sair uma turma nova, que já estava na roça.' } },
@@ -140,6 +144,7 @@ export const perguntas = {
   gasto: {
     titulo: 'Quanto você já gastou com trips nesta safra?',
     ajuda: 'Pode ser mais ou menos.',
+    foto: fotos.aplicacao,
     opcoes: [
       { id: 'p', texto: 'Até R$ 500', frase: 'Já gastei até R$ 500 com trips nesta safra.' },
       { id: 'm', texto: 'De R$ 500 a R$ 2.000', frase: 'Já gastei de R$ 500 a R$ 2.000 com trips nesta safra.' },
@@ -213,3 +218,10 @@ export const passosConsultoria = [
 
 /** Planta com virose não volta ao normal: nesse caso a pergunta é sobre o próximo plantio. */
 export const sadiaVirose = 'No próximo plantio, você quer uma lavoura sadia assim?';
+
+// Páginas do PDF atual. Nunca mostrar a 1, a 34 e a 35 (nome, registro e telefone) nem a 10 (texto sobreposto).
+export const paginasGuia = [
+  { src: '/guia/pagina-05.webp', alt: 'Página 5 do guia: tabela com o ciclo do trips e o ponto fraco de cada fase', titulo: 'O ciclo do trips' },
+  { src: '/guia/pagina-29.webp', alt: 'Página 29 do guia: plano de ação de quatro semanas', titulo: 'O plano de 4 semanas' },
+  { src: '/guia/pagina-31.webp', alt: 'Página 31 do guia: ficha da visita e lista do que conferir antes e depois de aplicar', titulo: 'A ficha para levar na roça' },
+];

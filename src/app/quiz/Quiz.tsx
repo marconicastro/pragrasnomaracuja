@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
-import { fases, fotos, passosConsultoria, passosManejo, passosTeste, perguntas, sadiaVirose, video, type Foto, type Opcao, type Pergunta } from '@/content/quiz';
+import { fases, fotos, paginasGuia, passosConsultoria, passosManejo, passosTeste, perguntas, sadiaVirose, video, type Foto, type Opcao, type Pergunta } from '@/content/quiz';
 import { isTrackingDisabled } from '@/lib/trackingGuard';
 import css from './quiz.module.css';
 
@@ -235,6 +235,7 @@ export default function Quiz({ fontClass, whatsapp, previa }: { fontClass: strin
                 </button>
               ))}
             </div>
+            {tela === 'quer' && <PorDentro />}
             {pergunta.nota && <p className={css.nota}>{pergunta.nota}</p>}
             {pergunta.varias && (
               <button type="button" className={css.botao} disabled={!caso.r[tela]?.length} onClick={() => avancar()}>Continuar</button>
@@ -341,7 +342,7 @@ export default function Quiz({ fontClass, whatsapp, previa }: { fontClass: strin
         {tela === 'outro' && (
           <>
             <h1 {...h1}>Nem todo problema da roça é trips</h1>
-            <div className={css.cena}><Retrato foto={fotos.cascaGrande} previa={previa} /></div>
+            <div className={css.cena}><Retrato foto={fotos.frutoManchaClara} previa={previa} /></div>
             <p>Praga, doença, adubação e calda forte às vezes deixam a planta com a mesma cara. Comprar produto sem saber o que é só aumenta o prejuízo.</p>
             <p>Me conta mais um pouco da sua roça. No WhatsApp você me mostra a foto, e a gente vê junto o que pode ser.</p>
             <button type="button" className={css.botao} onClick={semTer}>Continuar</button>
@@ -411,4 +412,25 @@ function Movimento({ foto }: { foto: Foto }) {
     if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) ref.current?.play().catch(() => {});
   }, []);
   return <video ref={ref} src={foto.video} poster={foto.src} aria-label={foto.alt} muted loop playsInline preload="none" />;
+}
+
+/** Páginas reais do guia. Tocar aumenta a página para dar para ler. */
+function PorDentro() {
+  const [grande, setGrande] = useState('');
+  return (
+    <section className={css.dentro} aria-label="Páginas do guia">
+      <h2>Veja o guia por dentro</h2>
+      <p className={css.nota}>Arraste para o lado. Toque na página para aumentar.</p>
+      <ul>
+        {paginasGuia.map((g) => (
+          <li key={g.src} data-grande={grande === g.src || undefined}>
+            <button type="button" aria-expanded={grande === g.src} onClick={() => setGrande(grande === g.src ? '' : g.src)}>
+              <Image src={g.src} alt={g.alt} width={1075} height={1521} sizes={grande === g.src ? '640px' : '220px'} />
+            </button>
+            {g.titulo}
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
 }

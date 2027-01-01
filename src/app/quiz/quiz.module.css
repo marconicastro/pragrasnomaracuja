@@ -88,6 +88,13 @@
 .lupa strong{font-size:17px}
 .lupa a{text-decoration:underline}
 
+.dentro h2{font-size:25px;font-weight:800;font-stretch:90%;line-height:1.1;color:var(--forte);margin-top:10px}
+.dentro ul{display:flex;align-items:flex-start;gap:14px;margin:12px -20px 0;padding:4px 20px 16px;overflow-x:auto}
+.dentro li{flex:0 0 200px;font-size:16px;font-weight:650;line-height:1.25}
+.dentro [data-grande]{flex-basis:640px}
+.dentro button{display:block;width:100%;margin-bottom:8px;border-radius:6px;overflow:hidden;box-shadow:0 1px 3px #0003,0 8px 20px #0d3b2626}
+.dentro img{width:100%;height:auto}
+
 .par{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .par .foto{aspect-ratio:4/5}
 .video{display:block;width:min(100%,calc(56dvh*9/16));aspect-ratio:9/16;margin-inline:auto;border-radius:14px;background-color:#03170d}
