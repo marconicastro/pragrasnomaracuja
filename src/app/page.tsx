@@ -547,7 +547,7 @@ export default function App() {
       <PaginaVenda previa={isPreview} onVerOferta={scrollToCheckout} onComprar={handleCheckoutRedirect} />
 
       {mostrarBarra && (
-        <div className="fixed bottom-0 inset-x-0 z-40 bg-white border-t border-[#d9ddd6] px-3 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] min-[900px]:hidden">
+        <div className="barra-compra fixed bottom-0 inset-x-0 z-40 bg-white border-t border-[#d9ddd6] px-3 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] min-[900px]:hidden">
           <button type="button" onClick={scrollToCheckout} className="w-full min-h-14 rounded-xl bg-[#ffcb2e] text-[#1d2a10] font-bold text-lg cursor-pointer">Quero o guia por {preco}</button>
         </div>
       )}

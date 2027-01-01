@@ -3,6 +3,10 @@
 export const preco = 'R$\u00a039,90';
 export const taxa = 'R$\u00a00,99';
 
+// Capa plana do guia, na proporção 2:3, em public/ (ex.: '/capa-trips.webp').
+// Vazio = capa provisória só com texto. O efeito de livro é feito na página.
+export const capa = '';
+
 // Identificação de quem vende (Decreto 7.962/2013, art. 2º).
 // Campo vazio aparece como "a preencher" na prévia e IMPEDE o build de produção.
 export const vendedor = {
