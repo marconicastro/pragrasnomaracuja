@@ -8,10 +8,10 @@ export type Foto = { src: string; alt: string; pedido: string; video?: string; l
 export const fotos = {
   // Fotos do Marconi, 01/01/2027, cópias sem localização. Nenhuma mostra o trips, e há mosaico nas plantas:
   // usar só como "o que você está vendo", sem dizer que o dano é de trips, até ele confirmar.
-  ponteira: { src: '/quiz/ponteira-travada-mini.webp', alt: '', pedido: '' },
+  ponteira: { src: '/quiz/op-ponteira.webp', alt: '', pedido: '' },
   ponteiraGrande: { src: '/quiz/ponteira-travada.webp', alt: 'Ponteira de maracujá travada, com as folhas novas encarquilhadas', pedido: '' },
   aplicacao: { src: '/quiz/ponteira-depois.webp', alt: 'Ramo de maracujá com folhas novas pequenas e enroladas', pedido: '' },
-  folha: { src: '/quiz/folha-enrolada-mini.webp', alt: '', pedido: '' },
+  folha: { src: '/quiz/op-folha.webp', alt: '', pedido: '' },
   // Lavouras sadias, fotos dele.
   rua: { src: '/quiz/rua.webp', alt: 'Rua de um pomar de maracujá', pedido: '' },
   frutos: { src: '/quiz/frutos.webp', alt: 'Maracujás verdes no pé', pedido: '' },
@@ -28,18 +28,18 @@ export const fotos = {
   // Trips na flor: vídeo de um cliente do Marconi, que confirmou a autorização em 01/01/2027.
   // Botão e fruto com mancha clara: uso liberado por ele. Causa não confirmada, não dar nome.
   tripsNaFlor: { src: '/quiz/trips-na-flor.webp', video: '/quiz/trips-na-flor.mp4', alt: 'Trips andando na flor do maracujá', pedido: '', legenda: 'Olha ele aí de novo, andando na flor.' },
-  flor: { src: '/quiz/botao-manchado-mini.webp', alt: '', pedido: '' },
+  flor: { src: '/quiz/op-botao.webp', alt: '', pedido: '' },
   frutoManchaClara: { src: '/quiz/fruto-mancha-clara.webp', alt: 'Maracujás verdes com mancha clara em cima', pedido: '' },
   // Já estavam na página de vendas. Um cliente mandou ao Marconi em 2026, que confirmou a autorização. Causa não confirmada.
   ponteiraMao: { src: '/quiz/ponteira-mao.webp', alt: 'Mão segurando uma ponteira de maracujá com as folhas novas encrespadas', pedido: '' },
   viroseMao: { src: '/quiz/folha-virose-mao.webp', alt: 'Mão segurando um ramo de maracujá com folhas manchadas e com bolhas', pedido: '' },
   cascaGrande: { src: '/quiz/fruto-manchado.webp', alt: 'Maracujás verdes com a casca manchada de cinza', pedido: '' },
-  casca: { src: '/quiz/fruto-manchado-mini.webp', alt: '', pedido: '' },
+  casca: { src: '/quiz/op-fruto.webp', alt: '', pedido: '' },
   // Quadros do vídeo de campo dele, de uma lavoura com virose. Nunca usar como sintoma de trips.
-  duro: { src: '/quiz/virose-mini.webp', alt: '', pedido: '' },
+  duro: { src: '/quiz/op-duro.webp', alt: '', pedido: '' },
   viroseFruto: { src: '/quiz/virose-fruto.webp', alt: 'Frutos de maracujá deformados e endurecidos, ainda no pé', pedido: '' },
   // Foto do Marconi, 01/01/2027. Sinais de virose, sem exame.
-  mosaico: { src: '/quiz/mosaico-mini.webp', alt: '', pedido: '' },
+  mosaico: { src: '/quiz/op-mosaico.webp', alt: '', pedido: '' },
   mosaicoGrande: { src: '/quiz/mosaico.webp', alt: 'Folhas de maracujá com manchas amarelas e verdes e bolhas', pedido: '' },
   tripsDePerto: { src: '/quiz/trips-de-perto.webp', alt: 'Trips na pétala da flor do maracujá', pedido: '' },
 } satisfies Record<string, Foto>;
@@ -56,16 +56,16 @@ export type Pergunta = { titulo: string; ajuda?: string; varias?: boolean; foto?
 // "frase" é o que vai escrito na mensagem do WhatsApp.
 export const perguntas = {
   sinais: {
-    titulo: 'O que você está vendo na sua roça?',
+    titulo: 'O que você vê na roça?',
     ajuda: 'Pode marcar mais de um.',
     varias: true,
     opcoes: [
       { id: 'ponteira', texto: 'Ponteira travada', frase: 'ponteira travada', foto: fotos.ponteira },
-      { id: 'folha', texto: 'Folha nova enrolada ou prateada', frase: 'folha nova enrolada ou prateada', foto: fotos.folha },
-      { id: 'flor', texto: 'Botão ou flor manchada, ou caindo', frase: 'botão ou flor manchada, ou caindo', foto: fotos.flor },
-      { id: 'casca', texto: 'Fruto manchado, acinzentado', frase: 'fruto manchado, acinzentado', foto: fotos.casca },
-      { id: 'duro', texto: 'Fruto duro e com pouca polpa', frase: 'fruto duro e com pouca polpa', foto: fotos.duro },
-      { id: 'mosaico', texto: 'Folha amarela e verde, com bolhas', frase: 'folha amarela e verde, com bolhas', foto: fotos.mosaico },
+      { id: 'folha', texto: 'Folha enrolada ou prateada', frase: 'folha nova enrolada ou prateada', foto: fotos.folha },
+      { id: 'flor', texto: 'Flor manchada ou caindo', frase: 'botão ou flor manchada, ou caindo', foto: fotos.flor },
+      { id: 'casca', texto: 'Fruto manchado, cinza', frase: 'fruto manchado, acinzentado', foto: fotos.casca },
+      { id: 'duro', texto: 'Fruto duro, pouca polpa', frase: 'fruto duro e com pouca polpa', foto: fotos.duro },
+      { id: 'mosaico', texto: 'Folha amarela, com bolhas', frase: 'folha amarela e verde, com bolhas', foto: fotos.mosaico },
       { id: 'outro', texto: 'É outro problema', frase: 'outro problema, que não estava na lista', sozinha: true },
     ],
   },
@@ -184,30 +184,30 @@ export const perguntas = {
 } satisfies Record<string, Pergunta>;
 
 export const fases = [
-  { nome: 'Adulto', texto: 'Na flor e na ponteira. É o que você vê', depois: 'Diminuiu', dias: 'Tem de novo' },
-  { nome: 'Ninfa', texto: 'Escondida na flor e no botão', depois: 'Parte escapou', dias: 'Vai virando pupa' },
-  { nome: 'Ovo', texto: 'Dentro do tecido da planta', depois: 'Continua lá', dias: 'Vai virando ninfa' },
+  { nome: 'Adulto', texto: 'Na flor e na ponteira', depois: 'Diminuiu', dias: 'Tem de novo' },
+  { nome: 'Ninfa', texto: 'Na flor e no botão', depois: 'Parte escapou', dias: 'Vai virando pupa' },
+  { nome: 'Ovo', texto: 'Dentro da planta', depois: 'Continua lá', dias: 'Vai virando ninfa' },
   { nome: 'Pupa', texto: 'Quase sempre no chão', depois: 'Continua lá', dias: 'Vai virando adulto', solo: true },
 ];
 
 export const passosTeste = [
-  'Segure uma folha branca embaixo da ponteira ou da flor.',
+  'Ponha uma folha branca embaixo da ponteira ou da flor.',
   'Dê três batidas firmes no ramo.',
   'Olhe na hora: o trips é um risquinho de 1 a 2 mm andando no papel.',
 ];
 
 export const passosManejo = [
   { t: 'Ver se é trips mesmo', d: 'Antes de gastar. Ácaro, virose e calda forte também deixam a planta feia.' },
-  { t: 'Contar', d: 'Bater a ponteira na folha branca, nos mesmos pontos, toda semana.' },
+  { t: 'Contar', d: 'Bater a ponteira na folha branca, toda semana.' },
   { t: 'Pegar as quatro fases', d: 'Cuidar da planta, do chão e do mato em volta, e não só do adulto.' },
   { t: 'Voltar lá e conferir', d: 'Nos mesmos pontos, para saber se caiu de verdade.' },
 ];
 
 // Consultoria para quem não chegou pelo trips. Não prometer cura nem resultado: planta com virose não volta ao normal.
 export const passosConsultoria = [
-  { t: 'Descobrir o que é', d: 'Você me manda foto e vídeo da roça. Se precisar de exame, eu te explico como fazer.' },
-  { t: 'Ver o tamanho do problema', d: 'Quantos pés estão assim e em que parte da roça começou.' },
-  { t: 'Segurar o que dá para segurar', d: 'O que fazer com a planta doente, com a ferramenta de poda e com a praga que espalha o problema.' },
+  { t: 'Descobrir o que é', d: 'Você me manda foto e vídeo. Se precisar de exame, eu explico.' },
+  { t: 'Ver o tamanho do problema', d: 'Quantos pés estão assim e onde começou.' },
+  { t: 'Segurar o que dá para segurar', d: 'Cuidar da planta doente, da poda e da praga que espalha.' },
   { t: 'Planejar o próximo plantio', d: 'Muda sadia e cuidado desde o começo, para não repetir o prejuízo.' },
 ];
 

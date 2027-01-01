@@ -28,6 +28,10 @@ const VOLTA: Record<string, string> = {
   ok: ' Por isso, mesmo controlado, continue olhando toda semana.',
 };
 
+// Largura das fotos na tela. A foto adiantada precisa usar a mesma medida para vir do cache.
+const MEIA = '(min-width: 600px) 280px, 46vw';
+const INTEIRA = '(min-width: 600px) 560px, 90vw';
+
 const ehPergunta = (t: Tela): t is Chave => t in perguntas;
 const marcou = (c: Caso, p: Chave, id: string) => !!c.r[p]?.includes(id);
 const escolhidas = (c: Caso, p: Chave): Opcao[] => (perguntas[p] as Pergunta).opcoes.filter((o) => marcou(c, p, o.id));
@@ -134,6 +138,7 @@ export default function Quiz({ fontClass, whatsapp, previa }: { fontClass: strin
   const titulo = useRef<HTMLHeadingElement>(null);
   const medidas = useRef(new Set<string>());
   const passo = useRef(0);
+  const pausa = useRef(0);
 
   const medirUmaVez = useCallback((etapa: Tela | 'whatsapp') => {
     if (medidas.current.has(etapa)) return;
@@ -144,6 +149,8 @@ export default function Quiz({ fontClass, whatsapp, previa }: { fontClass: strin
   // O botão voltar do celular volta uma tela, em vez de sair do quiz.
   useEffect(() => {
     const aoVoltar = (e: PopStateEvent) => {
+      window.clearTimeout(pausa.current);
+      pausa.current = 0;
       const n = (e.state?.passo as number) ?? 0;
       setVoltando(n < passo.current);
       passo.current = n;
@@ -177,7 +184,14 @@ export default function Quiz({ fontClass, whatsapp, previa }: { fontClass: strin
   const escolher = (p: Chave, o: Opcao) => {
     const atual = caso.r[p] ?? [];
     const { varias, opcoes }: Pergunta = perguntas[p];
-    if (!varias) return avancar({ ...caso, r: { ...caso.r, [p]: [o.id] } });
+    if (!varias) {
+      // Mostra a opção marcada por um instante e passa sozinho. Toque repetido não pula tela.
+      if (pausa.current) return;
+      const novo = { ...caso, r: { ...caso.r, [p]: [o.id] } };
+      setCaso(novo);
+      pausa.current = window.setTimeout(() => { pausa.current = 0; avancar(novo); }, 260);
+      return;
+    }
     const sozinhas = opcoes.filter((x) => x.sozinha).map((x) => x.id);
     const nova = atual.includes(o.id)
       ? atual.filter((x) => x !== o.id)
@@ -196,7 +210,7 @@ export default function Quiz({ fontClass, whatsapp, previa }: { fontClass: strin
   const comVideo = !!video.src && !semTrips(caso);
   const h1 = { ref: titulo, tabIndex: -1 };
   const continuar = (texto = 'Continuar') => (
-    <button type="button" className={css.botao} onClick={() => avancar()}>{texto}</button>
+    <div className={css.pe}><button type="button" className={css.botao} onClick={() => avancar()}>{texto}</button></div>
   );
 
   return (
@@ -229,9 +243,9 @@ export default function Quiz({ fontClass, whatsapp, previa }: { fontClass: strin
             </div>
             <div className={css.chamada}>
               <h1 {...h1}>Pare de jogar dinheiro fora com o trips</h1>
-              <p>Sou o Augusto, técnico agropecuário. Fruto manchado, ponteira travada, folha enrolada? Me conta o que você está vendo na roça. No fim, a gente conversa no WhatsApp.</p>
-              {continuar('Começar')}
+              <p>Sou o Augusto, técnico agropecuário. Me conta o que você está vendo na roça. No fim, a gente conversa no WhatsApp.</p>
               <p className={css.nota}>É só tocar nas respostas. Leva uns 3 minutos.</p>
+              {continuar('Começar')}
             </div>
           </>
         )}
@@ -252,7 +266,7 @@ export default function Quiz({ fontClass, whatsapp, previa }: { fontClass: strin
             {tela === 'quer' && <PorDentro />}
             {pergunta.nota && <p className={css.nota}>{pergunta.nota}</p>}
             {pergunta.varias && (
-              <button type="button" className={css.botao} disabled={!caso.r[tela]?.length} onClick={() => avancar()}>Continuar</button>
+              <div className={css.pe}><button type="button" className={css.botao} disabled={!caso.r[tela]?.length} onClick={() => avancar()}>Continuar</button></div>
             )}
           </>
         )}
@@ -270,8 +284,8 @@ export default function Quiz({ fontClass, whatsapp, previa }: { fontClass: strin
               <>
                 <h1 {...h1}>Dá para ver o trips com uma folha branca</h1>
                 <ol className={css.passos}>{passosTeste.map((p) => <li key={p}>{p}</li>)}</ol>
-                <Lupa />
-                <p>Repita em pelo menos 10 pontos. Se não cair nenhum, o problema pode ser outro, e vale descobrir antes de gastar.</p>
+                <Lupa baixa />
+                <p>Repita em pelo menos 10 pontos. Se não cair nenhum, o problema pode ser outro.</p>
               </>
             )}
             {continuar()}
@@ -283,11 +297,11 @@ export default function Quiz({ fontClass, whatsapp, previa }: { fontClass: strin
             <h1 {...h1}>{tres.resposta?.t}</h1>
             <p>{tres.resposta?.d}</p>
             <ul className={css.erros}>
-              {[{ t: 'O que você vê é só o adulto', d: 'É o último estágio da praga. Se tem adulto na roça, é bem provável que tenha ovo, ninfa e pupa também.' },
-                ...(['compra', 'acompanha', 'gasto'] as const).flatMap((p) => escolhidas(caso, p).map((o) => o.resposta)),
+              {[{ t: 'O que você vê é só o adulto', d: 'Se tem adulto na roça, é bem provável que tenha ovo, ninfa e pupa também.' },
+                ...(['compra', 'acompanha', 'gasto'] as const).flatMap((p) => escolhidas(caso, p).map((o) => o.resposta)).filter(Boolean).slice(0, 2),
               ].map((x, i) => x && <li key={x.t} style={{ '--i': i } as React.CSSProperties}><b>{x.t}</b>{x.d}</li>)}
             </ul>
-            {tres.id !== 'ok' && <p className={css.nota}>Calda que não chegou na flor e trips resistente ao produto também causam isso. Por isso vale olhar antes de repetir a aplicação.</p>}
+            {tres.id !== 'ok' && <p className={css.nota}>Calda que não chegou na flor e trips resistente ao produto também causam isso.</p>}
             {continuar('Ver como o trips vive')}
           </>
         )}
@@ -310,10 +324,10 @@ export default function Quiz({ fontClass, whatsapp, previa }: { fontClass: strin
                 <p><strong>{marcou(caso, 'palpite', 'nao') ? 'Você acertou: uma aplicação não pega todas as fases.' : 'Não pega todo: uma aplicação deixa fase para trás.'}</strong> A que ficou vai virando adulto.{!marcou(caso, 'aplicou', 'nao') && tres && VOLTA[tres.id]}</p>
               )}
             </div>
-            {aplicacao === 0 && <button type="button" className={css.botao} onClick={() => setAplicacao(1)}>Aplicar a calda</button>}
-            {aplicacao === 1 && <button type="button" className={css.botao} onClick={() => setAplicacao(2)}>Passar 3 dias</button>}
-            {aplicacao === 2 && continuar()}
-            {aplicacao === 2 && <p className={css.nota}>Desenho simplificado. O tempo de cada fase muda com o calor, e o resultado, com o produto e a cobertura.</p>}
+            {aplicacao === 2 && <p className={css.nota}>Desenho simplificado. O tempo de cada fase muda com o calor.</p>}
+            {aplicacao === 2 ? continuar() : (
+              <div className={css.pe}><button type="button" className={css.botao} onClick={() => setAplicacao(aplicacao === 0 ? 1 : 2)}>{aplicacao === 0 ? 'Aplicar a calda' : 'Passar 3 dias'}</button></div>
+            )}
           </>
         )}
 
@@ -333,15 +347,17 @@ export default function Quiz({ fontClass, whatsapp, previa }: { fontClass: strin
               ? <video className={css.video} src={video.src} poster={video.capa} controls playsInline preload="none" />
               : <p>Seu caso já está escrito. É só enviar:</p>}
             {!comVideo && <blockquote className={css.mensagem}>{mensagem}</blockquote>}
-            <a className={css.botao} href={`https://wa.me/${whatsapp}?text=${encodeURIComponent(mensagem)}`} onClick={() => medirUmaVez('whatsapp')}>
-              Enviar no WhatsApp
-            </a>
             {comVideo && <><p>Seu caso já vai escrito assim:</p><blockquote className={css.mensagem}>{mensagem}</blockquote></>}
             <p className={css.nota}>Se puder, mande também {semTrips(caso) ? 'foto da planta doente e do fruto' : 'uma foto da ponteira e uma da flor aberta'}. O quiz não é diagnóstico: outros problemas dão sinais parecidos.</p>
             {!semTrips(caso) && (marcou(caso, 'sinais', 'duro') || marcou(caso, 'sinais', 'mosaico')) && (
               <p className={css.aviso}><b>Pode ter virose junto.</b> Fruto duro e folha amarela e verde com bolhas são sinais dela, e controlar o trips não resolve essa parte. A gente conversa sobre as duas coisas.</p>
             )}
             {previa && !whatsapp && <p className={css.nota}><b>Prévia:</b> falta o número. O WhatsApp vai perguntar para quem enviar.</p>}
+            <div className={css.pe}>
+              <a className={css.botao} href={`https://wa.me/${whatsapp}?text=${encodeURIComponent(mensagem)}`} onClick={() => medirUmaVez('whatsapp')}>
+                Enviar no WhatsApp
+              </a>
+            </div>
           </>
         )}
 
@@ -350,9 +366,11 @@ export default function Quiz({ fontClass, whatsapp, previa }: { fontClass: strin
             <h1 {...h1}>Nem todo problema da roça é trips</h1>
             <div className={css.cena}><Retrato foto={fotos.frutoManchaClara} previa={previa} /></div>
             <p>Praga, doença, adubação e calda forte às vezes deixam a planta com a mesma cara. Comprar produto sem saber o que é só aumenta o prejuízo.</p>
-            <p>Me conta mais um pouco da sua roça. No WhatsApp você me mostra a foto, e a gente vê junto o que pode ser.</p>
-            <button type="button" className={css.botao} onClick={semTer}>Continuar</button>
-            <button type="button" className={css.segundo} onClick={tambemVi}>Eu vi trips na planta</button>
+            <p>No WhatsApp você me mostra a foto, e a gente vê junto o que pode ser.</p>
+            <div className={css.pe}>
+              <button type="button" className={css.botao} onClick={semTer}>Continuar</button>
+              <button type="button" className={css.segundo} onClick={tambemVi}>Eu vi trips na planta</button>
+            </div>
           </>
         )}
 
@@ -360,11 +378,13 @@ export default function Quiz({ fontClass, whatsapp, previa }: { fontClass: strin
           <>
             <h1 {...h1}>Isso pode ser virose</h1>
             <div className={css.par}><Retrato foto={fotos.viroseFruto} previa={previa} /><Retrato foto={fotos.mosaicoGrande} previa={previa} /></div>
-            <p className={css.nota}>Fruto deformado e folha com manchas e bolhas: sinais comuns de virose. Só o exame confirma.</p>
-            <p>Segundo a <a className={css.link} href="https://www.infoteca.cnptia.embrapa.br/infoteca/bitstream/doc/1123980/1/FOLDER-Virus-do-endurecimento-dos-frutos-do-maracujazeiro-13-07-20.pdf">Embrapa</a>, quem passa esse vírus é o pulgão, não o trips. A planta doente não volta ao normal, e produto nenhum cura.</p>
-            <p>Mas dá para trabalhar: saber se é virose mesmo, cuidar do que ainda está sadio e acertar o próximo plantio.</p>
-            <button type="button" className={css.botao} onClick={semTer}>É o meu caso, continuar</button>
-            <button type="button" className={css.segundo} onClick={tambemVi}>Eu também vi trips na planta</button>
+            <p>Fruto deformado e folha com bolhas são sinais comuns. Só o exame confirma.</p>
+            <p>Segundo a <a className={css.link} href="https://www.infoteca.cnptia.embrapa.br/infoteca/bitstream/doc/1123980/1/FOLDER-Virus-do-endurecimento-dos-frutos-do-maracujazeiro-13-07-20.pdf">Embrapa</a>, quem passa esse vírus é o pulgão, não o trips. Planta doente não volta ao normal, e produto nenhum cura.</p>
+            <p>Mas dá para cuidar do que ainda está sadio e acertar o próximo plantio.</p>
+            <div className={css.pe}>
+              <button type="button" className={css.botao} onClick={semTer}>É o meu caso, continuar</button>
+              <button type="button" className={css.segundo} onClick={tambemVi}>Eu também vi trips na planta</button>
+            </div>
           </>
         )}
 
@@ -372,22 +392,52 @@ export default function Quiz({ fontClass, whatsapp, previa }: { fontClass: strin
           <>
             <h1 {...h1}>Como a gente trabalha esse problema</h1>
             <ol className={css.passos}>{passosConsultoria.map((p) => <li key={p.t}><span><b>{p.t}</b>{p.d}</span></li>)}</ol>
-            <p className={css.nota}>A consultoria é pelo WhatsApp e é um serviço pago. Primeiro eu entendo o seu caso e te digo se consigo ajudar. Defensivo, só com receita de profissional habilitado.</p>
+            <p className={css.nota}>Serviço pago, pelo WhatsApp. Defensivo, só com receita de profissional habilitado.</p>
             {continuar()}
           </>
         )}
         {(tela === 'ini' || tela === 'fim') && <p className={css.rodape}><a href="/privacidade">Política de Privacidade</a><Vendedor email="maracujalucrativo@gmail.com" /></p>}
       </main>
+      {tela !== 'fim' && <Adiante tela={tela} caso={caso} />}
+    </div>
+  );
+}
+
+/** Baixa antes as fotos das duas próximas telas, para a passagem não mostrar espaço vazio. */
+function Adiante({ tela, caso }: { tela: Tela; caso: Caso }) {
+  // Espera a página terminar de abrir, para não disputar a internet com a primeira foto.
+  const [pode, setPode] = useState(false);
+  useEffect(() => {
+    const liberar = () => setPode(true);
+    if (document.readyState === 'complete') return liberar();
+    window.addEventListener('load', liberar);
+    return () => window.removeEventListener('load', liberar);
+  }, []);
+  if (!pode) return null;
+  const t1 = proxima(tela, caso);
+  const telas = new Set<Tela>([t1, proxima(t1, caso)]);
+  const lista = [...telas].flatMap((t): { foto: Foto; pequena?: boolean }[] => {
+    if (t === 'virose') return [{ foto: fotos.viroseFruto }, { foto: fotos.mosaicoGrande }];
+    if (t === 'outro') return [{ foto: fotos.frutoManchaClara }];
+    if (!ehPergunta(t)) return [];
+    const q: Pergunta = perguntas[t];
+    return [...(q.foto ? [{ foto: q.foto }] : []), ...q.opcoes.flatMap((o) => (o.foto ? [{ foto: o.foto, pequena: true }] : []))];
+  });
+  return (
+    <div hidden>
+      {lista.map(({ foto, pequena }) => (foto.video
+        ? <img key={foto.src} src={foto.src} alt="" fetchPriority="low" />
+        : <Image key={foto.src} src={foto.src} alt="" fill sizes={pequena ? MEIA : INTEIRA} loading="eager" fetchPriority="low" />))}
     </div>
   );
 }
 
 /** Foto real do trips na flor. O toque aproxima de dois insetos, marcados pelo anel. */
-function Lupa() {
+function Lupa({ baixa }: { baixa?: boolean }) {
   const [perto, setPerto] = useState(false);
   const { src, alt } = fotos.tripsDePerto;
   return (
-    <figure className={css.lupa}>
+    <figure className={`${css.lupa} ${baixa ? css.baixa : ''}`}>
       <button type="button" aria-pressed={perto} aria-label={perto ? 'Afastar a foto' : 'Aproximar do trips'} onClick={() => setPerto(!perto)}>
         <span className={perto ? css.perto : undefined}><Image src={src} alt={alt} fill sizes="(min-width: 600px) 1400px, 300vw" /></span>
         {!perto && <i aria-hidden="true" />}
@@ -400,7 +450,7 @@ function Lupa() {
 function Retrato({ foto, previa, pequena }: { foto: Foto; previa: boolean; pequena?: boolean }) {
   const classe = pequena ? css.miniatura : css.foto;
   if (foto.video) return <span className={classe}><Movimento foto={foto} /></span>;
-  if (foto.src) return <span className={classe}><Image src={foto.src} alt={foto.alt} fill sizes={pequena ? '72px' : '560px'} /></span>;
+  if (foto.src) return <span className={classe}><Image src={foto.src} alt={foto.alt} fill sizes={pequena ? MEIA : INTEIRA} /></span>;
   return previa ? <span className={`${classe} ${css.vaga}`} aria-hidden={pequena}>{pequena ? 'Foto' : foto.pedido}</span> : null;
 }
 
@@ -418,13 +468,12 @@ function PorDentro() {
   const [grande, setGrande] = useState('');
   return (
     <section className={css.dentro} aria-label="Páginas do guia">
-      <h2>Veja o guia por dentro</h2>
-      <p className={css.nota}>Arraste para o lado. Toque na página para aumentar.</p>
+      <h2>O guia por dentro: toque para aumentar</h2>
       <ul>
         {paginasGuia.map((g) => (
           <li key={g.src} data-grande={grande === g.src || undefined}>
             <button type="button" aria-expanded={grande === g.src} onClick={() => setGrande(grande === g.src ? '' : g.src)}>
-              <Image src={g.src} alt={g.alt} width={1075} height={1521} sizes={grande === g.src ? '640px' : '220px'} />
+              <Image src={g.src} alt={g.alt} width={1075} height={1521} sizes={grande === g.src ? '640px' : '120px'} />
             </button>
             {g.titulo}
           </li>
