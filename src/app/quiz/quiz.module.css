@@ -31,6 +31,8 @@
 .botao:active{transform:scale(.975)}
 .quiz .botao:disabled{opacity:.45;cursor:default}
 
+.segundo{width:100%;min-height:54px;padding:10px 20px;border:2px solid currentColor;border-radius:12px;color:var(--forte);font-weight:700}
+
 .opcoes{display:grid;gap:10px}
 .opcoes button{position:relative;display:flex;align-items:center;gap:14px;min-height:64px;padding:10px 54px 10px 18px;border:2px solid #b9c9a8;border-radius:14px;background:#fff;color:var(--ink);font-size:19px;font-weight:650;line-height:1.2;text-align:left;transition:border-color .15s,background-color .15s,transform .15s}
 .opcoes button:active{transform:scale(.985)}

@@ -2,21 +2,21 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
-import { fases, fotos, passosManejo, passosTeste, perguntas, video, type Foto, type Opcao, type Pergunta } from '@/content/quiz';
+import { fases, fotos, passosConsultoria, passosManejo, passosTeste, perguntas, video, type Foto, type Opcao, type Pergunta } from '@/content/quiz';
 import { isTrackingDisabled } from '@/lib/trackingGuard';
 import css from './quiz.module.css';
 
 type Chave = keyof typeof perguntas;
-type Tela = 'ini' | Chave | 'inseto' | 'resposta' | 'ciclo' | 'manejo' | 'video' | 'fim' | 'outro' | 'virose';
-// seguir: tinha saído do funil, mas contou que também viu o trips.
+type Tela = 'ini' | Chave | 'inseto' | 'resposta' | 'ciclo' | 'manejo' | 'plano' | 'video' | 'fim' | 'outro' | 'virose';
+// seguir: chegou com virose ou outro problema, mas contou que também viu o trips.
 type Caso = { r: Partial<Record<Chave, string[]>>; seguir: boolean; video: boolean };
 
 const BLOCOS: { nome: string; telas: Tela[] }[] = [
-  { nome: 'Sua roça', telas: ['sinais', 'viu', 'inseto', 'fase', 'pes', 'acompanha'] },
-  { nome: 'Por que volta', telas: ['aplicou', 'compra', 'tres', 'resposta', 'palpite', 'ciclo'] },
-  { nome: 'O que fazer', telas: ['manejo', 'quer', 'video', 'fim'] },
+  { nome: 'Sua roça', telas: ['sinais', 'outro', 'virose', 'viu', 'inseto', 'fase', 'pes', 'acompanha'] },
+  { nome: 'O motivo', telas: ['aplicou', 'compra', 'tres', 'resposta', 'palpite', 'ciclo', 'tentou'] },
+  { nome: 'O que fazer', telas: ['manejo', 'plano', 'quer', 'video', 'fim'] },
 ];
-const FUNDO: Partial<Record<Tela, string>> = { ini: css.mata, resposta: css.alerta, ciclo: css.lima, manejo: css.flor, virose: css.flor };
+const FUNDO: Partial<Record<Tela, string>> = { ini: css.mata, resposta: css.alerta, ciclo: css.lima, manejo: css.flor, plano: css.flor, virose: css.flor };
 
 // Liga o que a pessoa viu depois de aplicar ao ciclo que acabou de testar.
 const VOLTA: Record<string, string> = {
@@ -29,22 +29,25 @@ const VOLTA: Record<string, string> = {
 const ehPergunta = (t: Tela): t is Chave => t in perguntas;
 const marcou = (c: Caso, p: Chave, id: string) => !!c.r[p]?.includes(id);
 const escolhidas = (c: Caso, p: Chave): Opcao[] => (perguntas[p] as Pergunta).opcoes.filter((o) => marcou(c, p, o.id));
-const so = (c: Caso, p: Chave, id: string) => marcou(c, p, id) && c.r[p]?.length === 1;
+const viroseSo = (c: Caso) => !!c.r.sinais?.length && c.r.sinais.every((s) => s === 'duro' || s === 'mosaico');
+/** Chegou com virose ou outro problema: segue para a consultoria, sem as telas do trips nem a oferta do guia. */
+const semTrips = (c: Caso) => !c.seguir && (viroseSo(c) || marcou(c, 'sinais', 'outro'));
 
 function proxima(t: Tela, c: Caso): Tela {
   switch (t) {
     case 'ini': return 'sinais';
     case 'sinais':
-      if (!c.seguir && so(c, 'sinais', 'duro')) return 'virose';
-      if (!c.seguir && so(c, 'sinais', 'nada')) return 'outro';
-      return 'viu';
+      if (!semTrips(c)) return 'viu';
+      return viroseSo(c) ? 'virose' : 'outro';
     case 'outro':
-    case 'virose': return 'viu';
+    case 'virose': return semTrips(c) ? 'fase' : 'viu';
     case 'viu': return 'inseto';
     case 'inseto': return 'fase';
     case 'fase': return 'pes';
     case 'pes': return 'acompanha';
-    case 'acompanha': return 'aplicou';
+    case 'acompanha': return semTrips(c) ? 'tentou' : 'aplicou';
+    case 'tentou': return 'plano';
+    case 'plano': return c.video ? 'video' : 'fim';
     case 'aplicou': return marcou(c, 'aplicou', 'nao') ? 'palpite' : 'compra';
     case 'compra': return 'tres';
     case 'tres': return 'resposta';
@@ -61,7 +64,7 @@ function proxima(t: Tela, c: Caso): Tela {
 function alcancavel(alvo: Tela, c: Caso) {
   for (let t: Tela = 'ini'; ; t = proxima(t, c)) {
     if (t === alvo) return true;
-    // Quem disse "também vi o trips" passou antes pela tela de saída.
+    // Quem disse "também vi o trips" passou antes por uma destas telas.
     if (t === 'sinais' && c.seguir && (alvo === 'virose' || alvo === 'outro')) return true;
     if (t === 'fim' || (ehPergunta(t) && !c.r[t]?.length)) return false;
   }
@@ -71,6 +74,16 @@ const juntar = (itens: string[]) => (itens.length > 1 ? `${itens.slice(0, -1).jo
 
 function montarMensagem(c: Caso) {
   const frase = (p: Chave) => escolhidas(c, p)[0]?.frase ?? '';
+  if (semTrips(c)) {
+    return [
+      'Oi, Augusto! Fiz o quiz do maracujá.',
+      `Na roça: ${juntar(escolhidas(c, 'sinais').map((o) => o.frase))}.`,
+      `Tenho ${frase('pes')}, e ${frase('fase')}.`,
+      frase('acompanha'),
+      frase('tentou'),
+      'Quero saber da consultoria para entender esse problema.',
+    ].join('\n');
+  }
   const aplicou = !marcou(c, 'aplicou', 'nao');
   return [
     'Oi, Augusto! Fiz o quiz do trips.',
@@ -157,6 +170,7 @@ export default function Quiz({ fontClass, whatsapp, previa }: { fontClass: strin
     setCaso({ ...caso, seguir: p === 'sinais' ? false : caso.seguir, r: { ...caso.r, [p]: nova } });
   };
 
+  const semTer = () => avancar({ ...caso, seguir: false });
   const tambemVi = () => avancar({ ...caso, seguir: true });
 
   const pergunta: Pergunta | null = ehPergunta(tela) ? perguntas[tela] : null;
@@ -313,9 +327,9 @@ export default function Quiz({ fontClass, whatsapp, previa }: { fontClass: strin
             <a className={css.botao} href={`https://wa.me/${whatsapp}?text=${encodeURIComponent(mensagem)}`} onClick={() => medirUmaVez('whatsapp')}>
               Enviar no WhatsApp
             </a>
-            <p className={css.nota}>Se puder, mande também uma foto da ponteira e uma da flor aberta. O quiz não é diagnóstico: outros problemas dão sinais parecidos.</p>
-            {marcou(caso, 'sinais', 'duro') && (
-              <p className={css.aviso}><b>Sobre o fruto duro:</b> costuma ser virose, que o pulgão transmite. Controlar o trips não resolve essa parte.</p>
+            <p className={css.nota}>Se puder, mande também {semTrips(caso) ? 'foto da planta doente e do fruto' : 'uma foto da ponteira e uma da flor aberta'}. O quiz não é diagnóstico: outros problemas dão sinais parecidos.</p>
+            {!semTrips(caso) && (marcou(caso, 'sinais', 'duro') || marcou(caso, 'sinais', 'mosaico')) && (
+              <p className={css.aviso}><b>Pode ter virose junto.</b> Fruto duro e folha amarela e verde com bolhas são sinais dela, e controlar o trips não resolve essa parte. A gente conversa sobre as duas coisas.</p>
             )}
             {previa && !whatsapp && <p className={css.nota}><b>Prévia:</b> falta o número. O WhatsApp vai perguntar para quem enviar.</p>}
           </>
@@ -323,22 +337,32 @@ export default function Quiz({ fontClass, whatsapp, previa }: { fontClass: strin
 
         {tela === 'outro' && (
           <>
-            <h1 {...h1}>Pode não ser trips</h1>
-            <p>Meu guia e meu acompanhamento são só para trips no maracujá. Não é certo eu te vender uma coisa que não resolve o seu problema.</p>
-            <p>Procure a assistência técnica rural do seu município ou um agrônomo da região, e leve fotos da planta.</p>
-            <button type="button" className={css.botao} onClick={tambemVi}>Mas eu vi o trips na planta</button>
+            <h1 {...h1}>Nem todo problema da roça é trips</h1>
+            <p>Praga, doença, adubação e calda forte às vezes deixam a planta com a mesma cara. Comprar produto sem saber o que é só aumenta o prejuízo.</p>
+            <p>Me conta mais um pouco da sua roça. No WhatsApp você me mostra a foto, e a gente vê junto o que pode ser.</p>
+            <button type="button" className={css.botao} onClick={semTer}>Continuar</button>
+            <button type="button" className={css.segundo} onClick={tambemVi}>Eu vi trips na planta</button>
           </>
         )}
 
         {tela === 'virose' && (
           <>
-            <h1 {...h1}>Fruto duro costuma ser virose, não trips</h1>
-            <div className={css.par}><Retrato foto={fotos.viroseFruto} previa={previa} /><Retrato foto={fotos.viroseFolha} previa={previa} /></div>
-            <p className={css.nota}>Fruto e folha de uma lavoura com sinais de virose.</p>
-            <p>Segundo a Embrapa, o endurecimento do fruto vem de um vírus que o pulgão transmite. Aplicar contra trips não cura a planta, e você perde o dinheiro.</p>
-            <p>Procure a assistência técnica rural do seu município ou um agrônomo da região para confirmar.</p>
-            <p><a className={css.link} href="https://www.infoteca.cnptia.embrapa.br/infoteca/bitstream/doc/1123980/1/FOLDER-Virus-do-endurecimento-dos-frutos-do-maracujazeiro-13-07-20.pdf">Ver o folheto da Embrapa</a></p>
-            <button type="button" className={css.botao} onClick={tambemVi}>Eu também vi o trips na planta</button>
+            <h1 {...h1}>Isso pode ser virose</h1>
+            <div className={css.par}><Retrato foto={fotos.viroseFruto} previa={previa} /><Retrato foto={fotos.mosaicoGrande} previa={previa} /></div>
+            <p className={css.nota}>Fruto deformado e folha com manchas e bolhas: sinais comuns de virose. Só o exame confirma.</p>
+            <p>Segundo a <a className={css.link} href="https://www.infoteca.cnptia.embrapa.br/infoteca/bitstream/doc/1123980/1/FOLDER-Virus-do-endurecimento-dos-frutos-do-maracujazeiro-13-07-20.pdf">Embrapa</a>, quem passa esse vírus é o pulgão, não o trips. A planta doente não volta ao normal, e produto nenhum cura.</p>
+            <p>Mas dá para trabalhar: saber se é virose mesmo, cuidar do que ainda está sadio e acertar o próximo plantio.</p>
+            <button type="button" className={css.botao} onClick={semTer}>É o meu caso, continuar</button>
+            <button type="button" className={css.segundo} onClick={tambemVi}>Eu também vi trips na planta</button>
+          </>
+        )}
+
+        {tela === 'plano' && (
+          <>
+            <h1 {...h1}>Como a gente trabalha esse problema</h1>
+            <ol className={css.passos}>{passosConsultoria.map((p) => <li key={p.t}><span><b>{p.t}</b>{p.d}</span></li>)}</ol>
+            <p className={css.nota}>A consultoria é pelo WhatsApp e é um serviço pago. Primeiro eu entendo o seu caso e te digo se consigo ajudar. Defensivo, só com receita de profissional habilitado.</p>
+            {continuar()}
           </>
         )}
         {(tela === 'ini' || tela === 'fim') && <p className={css.rodape}><a href="/privacidade">Política de Privacidade</a></p>}

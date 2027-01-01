@@ -21,7 +21,9 @@ export const fotos = {
   // Quadros do vídeo de campo dele, de uma lavoura com virose. Nunca usar como sintoma de trips.
   duro: { src: '/quiz/virose-mini.webp', alt: '', pedido: '' },
   viroseFruto: { src: '/quiz/virose-fruto.webp', alt: 'Frutos de maracujá deformados e endurecidos, ainda no pé', pedido: '' },
-  viroseFolha: { src: '/quiz/virose-folha.webp', alt: 'Folhas novas de maracujá encarquilhadas, com bolhas', pedido: '' },
+  // Foto do Marconi, 01/01/2027. Sinais de virose, sem exame.
+  mosaico: { src: '/quiz/mosaico-mini.webp', alt: '', pedido: '' },
+  mosaicoGrande: { src: '/quiz/mosaico.webp', alt: 'Folhas de maracujá com manchas amarelas e verdes e bolhas', pedido: '' },
   inseto: {
     src: '/quiz/trips-trevor-van-loon.webp', alt: 'Trips adulto visto muito de perto', pedido: '',
     // https://www.inaturalist.org/observations/261203486 (recortada)
@@ -53,7 +55,8 @@ export const perguntas = {
       { id: 'flor', texto: 'Botão ou flor caindo', frase: 'botão ou flor caindo', foto: fotos.flor },
       { id: 'casca', texto: 'Fruto todo manchado', frase: 'fruto manchado', foto: fotos.casca },
       { id: 'duro', texto: 'Fruto duro e com pouca polpa', frase: 'fruto duro e com pouca polpa', foto: fotos.duro },
-      { id: 'nada', texto: 'Nada disso', frase: 'nenhum sinal na planta', sozinha: true },
+      { id: 'mosaico', texto: 'Folha amarela e verde, com bolhas', frase: 'folha amarela e verde, com bolhas', foto: fotos.mosaico },
+      { id: 'outro', texto: 'É outro problema', frase: 'outro problema, que não estava na lista', sozinha: true },
     ],
   },
   viu: {
@@ -120,6 +123,15 @@ export const perguntas = {
       { id: 'ok', texto: 'Diminuiu e está controlado', frase: 'Apliquei, o trips diminuiu e está controlado por enquanto.', resposta: { t: 'Está controlado. Agora é não deixar voltar', d: 'Muita gente para de olhar justo nessa hora.' } },
     ],
   },
+  // Só para quem chegou com virose ou outro problema, sem trips.
+  tentou: {
+    titulo: 'Você já gastou com produto para resolver isso?',
+    opcoes: [
+      { id: 'nada', texto: 'Já gastei, e não resolveu', frase: 'Já gastei com produto e não resolveu.' },
+      { id: 'pouco', texto: 'Já gastei, e melhorou um pouco', frase: 'Já gastei com produto e melhorou um pouco.' },
+      { id: 'nao', texto: 'Ainda não', frase: 'Ainda não gastei com produto.' },
+    ],
+  },
   palpite: {
     titulo: 'Com uma aplicação, você pega todo o trips da roça?',
     ajuda: 'O que você acha? Na próxima tela você mesmo testa.',
@@ -155,4 +167,12 @@ export const passosManejo = [
   { t: 'Contar', d: 'Bater a ponteira na folha branca, nos mesmos pontos, toda semana.' },
   { t: 'Pegar as quatro fases', d: 'Cuidar da planta, do chão e do mato em volta, e não só do adulto.' },
   { t: 'Voltar lá e conferir', d: 'Nos mesmos pontos, para saber se caiu de verdade.' },
+];
+
+// Consultoria para quem não chegou pelo trips. Não prometer cura nem resultado: planta com virose não volta ao normal.
+export const passosConsultoria = [
+  { t: 'Descobrir o que é', d: 'Você me manda foto e vídeo da roça. Se precisar de exame, eu te explico como fazer.' },
+  { t: 'Ver o tamanho do problema', d: 'Quantos pés estão assim e em que parte da roça começou.' },
+  { t: 'Segurar o que dá para segurar', d: 'O que fazer com a planta doente, com a ferramenta de poda e com a praga que espalha o problema.' },
+  { t: 'Planejar o próximo plantio', d: 'Muda sadia e cuidado desde o começo, para não repetir o prejuízo.' },
 ];
