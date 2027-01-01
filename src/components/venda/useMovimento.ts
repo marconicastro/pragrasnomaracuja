@@ -31,7 +31,7 @@ export function useMovimento(raiz: RefObject<HTMLElement | null>) {
           (i.target as HTMLElement).dataset.r = 'visto';
           visto.unobserve(i.target);
         }
-      }, { rootMargin: '0px 0px -12% 0px' });
+      }, { rootMargin: '0px 0px -3% 0px' });
       itens.forEach((i) => visto.observe(i));
       limpar.push(() => { visto.disconnect(); itens.forEach((i) => { i.dataset.r = ''; }); });
     }

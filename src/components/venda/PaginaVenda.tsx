@@ -3,16 +3,16 @@
 import React, { useRef, useState } from 'react';
 import Image from 'next/image';
 import { Archivo } from 'next/font/google';
-import { ArrowRight, BookOpen, Play, CalendarCheck, ClipboardList, Lock, RefreshCw, ScanSearch, ShieldCheck, Smartphone, Sprout } from 'lucide-react';
+import { ArrowRight, Play, Lock, ShieldCheck, Smartphone } from 'lucide-react';
 import * as c from '@/content/pagina-longa';
 import s from './venda.module.css';
 import { useMovimento } from './useMovimento';
 import Vendedor from '@/components/Vendedor';
-import { Conta, Lupa, Video } from './Interativos';
+import { Bomba, Casos, Conta, Lupa, Video } from './Interativos';
+import Historia from './Historia';
 
 const archivo = Archivo({ subsets: ['latin'], axes: ['wdth'], variable: '--archivo' });
 
-const iconesCapitulos = [ScanSearch, ClipboardList, Sprout, RefreshCw, ShieldCheck, CalendarCheck];
 const whatsapp = process.env.NEXT_PUBLIC_WHATSAPP;
 // Ordem de entrada dentro de um grupo.
 const ordem = (i: number) => ({ '--i': i }) as React.CSSProperties;
@@ -66,56 +66,38 @@ export default function PaginaVenda({ onVerOferta, onComprar }: Props) {
         <i className={s.progresso} aria-hidden="true" />
       </nav>
 
-      <header id="topo" className={s.topo}>
-        <div className={s.topoTexto}>
+      <Historia>
+        <header id="topo" className={s.topo}>
           <h1 aria-label="Produtor, para de gastar dinheiro à toa com o trips">
             {/* linhas fixas: a troca de fonte não empurra o resto da página */}
-            {[['Produtor,', 'para'], ['de', 'gastar'], ['dinheiro', 'à toa'], ['com', 'o', 'trips']].map((linha, l) => (
-              <span key={l} className={s.linha} aria-hidden="true">
-                {linha.map((p, i) => <React.Fragment key={p}><span className={s.palavra}><span className={l === 2 ? s.sol : ''} style={ordem(l * 2 + i)}>{p}</span></span>{' '}</React.Fragment>)}
-              </span>
+            {['Produtor, para', 'de gastar', 'dinheiro à toa', 'com o trips'].map((linha, l) => (
+              <span key={linha} className={l === 2 ? s.sol : ''} style={ordem(l)} aria-hidden="true">{linha}</span>
             ))}
           </h1>
-          <p className={s.lead}>Você compra o mais caro, aplica, e com três dias o bicho tá lá de novo. Neste guia eu mostro por que ele volta e o que olhar na roça antes de botar a bomba nas costas outra vez.</p>
-          {botao()}
-          <button type="button" className={s.ouvir} onClick={ouvir}>
-            <span><Image src="/venda/augusto.webp" alt="" fill sizes="64px" /><Play aria-hidden="true" /></span>
-            <b>Prefere ouvir?</b>O Augusto conta em 42 segundos
-          </button>
-          <ul className={s.provas}>
-            <li><BookOpen aria-hidden="true" />PDF de 36 páginas</li>
-            <li><Smartphone aria-hidden="true" />Lê no celular</li>
-            <li><ShieldCheck aria-hidden="true" />30 dias de garantia</li>
-          </ul>
-        </div>
-        <div className={s.topoFoto}>
-          <Image src="/venda-rua.webp" alt="Rua entre duas linhas de um pomar de maracujá" fill priority sizes="(min-width: 900px) 62vw, 100vw" />
-        </div>
-        {capa(s.capaTopo, true)}
-      </header>
+          <div className={s.topoPe}>
+            {capa(s.capaTopo, true)}
+            <p>Você compra o mais caro, aplica, e com três dias o bicho tá lá de novo. Neste guia eu mostro <b>por que ele volta</b> e o que olhar antes de botar a bomba nas costas outra vez.</p>
+            {botao()}
+            <button type="button" className={s.ouvir} onClick={ouvir}>
+              <span><Image src="/venda/augusto.webp" alt="" fill sizes="64px" /><Play aria-hidden="true" /></span>
+              <b>Prefere ouvir?</b>O Augusto conta em 42 segundos
+            </button>
+            <ul className={s.provas}>
+              <li>PDF, 36 páginas</li>
+              <li>Lê no celular</li>
+              <li>Garantia de 30 dias</li>
+            </ul>
+          </div>
+        </header>
+      </Historia>
 
       <main>
-        <section className={s.historia} aria-label="O que acontece na roça">
-          {c.historia.map((f, i) => (
-            <article key={f.t} className={f.escuro ? s.escuro : ''}>
-              <div className={s.cena}>
-                {f.video ? <Video src={f.video} poster={f.img} alt={f.alt} pos={f.pos} /> : <Image src={f.img} alt={f.alt} fill sizes="(min-width: 900px) 50vw, 130vw" style={{ objectPosition: f.pos }} />}
-                {f.incerto && <small>Pode ser trips. Pode ser outra coisa.</small>}
-              </div>
-              <div className={s.fala}>
-                {i === 0 ? <h2>{f.t}</h2> : <h3>{f.t}</h3>}
-                <p>{f.d}</p>
-              </div>
-            </article>
-          ))}
-        </section>
-
         <section className={s.risquinhos}>
           <div>
-            <h2 data-r="">Tá vendo esses risquinhos?</h2>
-            <p className={s.lead}>Os três marcados são trips de verdade. Toque num círculo e chegue perto.</p>
-            <Lupa />
+            <h2>Agora procura você</h2>
+            <p className={s.lead}>Tem cinco trips bem visíveis nessa flor. Arraste a lente e veja quantos você acha.</p>
           </div>
+          <Lupa />
           <div className={s.noFruto}>
             <div className={s.foto}><Video src="/quiz/trips-no-fruto.mp4" poster="/quiz/trips-no-fruto.webp" alt="Trips andando na casca de um maracujá maduro" /></div>
             <p><b>No fruto maduro também.</b> Eu mesmo filmei, em 2024, na roça de um colega. De longe parece sujeira na casca.</p>
@@ -126,15 +108,7 @@ export default function PaginaVenda({ onVerOferta, onComprar }: Props) {
           <div className={s.larg}>
             <h2 data-r="">Mas nem tudo é trips não, moço</h2>
             <p className={s.lead}>Tem virose, tem outras coisas. E remédio pra um não resolve o outro. Antes de comprar este guia, confere qual é o seu caso.</p>
-            <div className={s.casos}>
-              {([['Trips', 'trips', '/venda/trips-na-flor.webp', 'Trips na flor do maracujá'], ['Virose', 'virose', '/venda/mosaico.webp', 'Folhas de maracujá com manchas de mosaico']] as const).map(([nome, k, src, alt]) => (
-                <article key={k} data-r="">
-                  <div className={s.foto}><Image src={src} alt={alt} fill sizes="(min-width: 900px) 45vw, 100vw" /></div>
-                  <h3>{nome === 'Virose' ? 'Cara de virose' : 'Isto é trips'}</h3>
-                  <dl>{c.comparacao.map((l) => <div key={l.o}><dt>{l.o}</dt><dd>{l[k]}</dd></div>)}</dl>
-                </article>
-              ))}
-            </div>
+            <Casos linhas={c.comparacao} />
           </div>
         </section>
 
@@ -153,26 +127,9 @@ export default function PaginaVenda({ onVerOferta, onComprar }: Props) {
         <section id="porque" className={s.ciclo}>
           <div className={s.cicloTopo}>
             <h2 data-r="">Por que ele volta</h2>
-            <p className={s.lead}>O trips passa por quatro fases, e cada uma fica num lugar. Você só enxerga a última.</p>
+            <p className={s.lead}>O trips passa por quatro fases, e cada uma vive num lugar da roça. Aperte o botão e veja o que acontece quando você mira só no adulto.</p>
           </div>
-          <div className={s.trilha} data-r="">
-            <svg className={s.ida} viewBox="0 -60 100 580" preserveAspectRatio="none" aria-hidden="true"><path d="M0 9H48Q50 9 50 29V250" /><path d="M50 250V299H70Q72 299 72 279V250" /><path d="M72 250V29Q72 9 74 9H75" /></svg>
-            <svg className={s.volta} viewBox="0 -60 100 580" preserveAspectRatio="none" aria-hidden="true"><path d="M75 9V-30Q75 -50 73 -50H2Q0 -50 0 -30V9" /></svg>
-            <ol className={s.fases}>
-              {c.fases.map((f, i) => <li key={f.t} style={ordem(i)} className={f.t === 'Pupa' ? s.solo : ''}><h3>{f.t}</h3><p>{f.d}</p></li>)}
-            </ol>
-            <p className={s.recomeca}><RefreshCw aria-hidden="true" />e começa tudo de novo</p>
-          </div>
-          <p className={s.linhaSolo} aria-hidden="true">Solo</p>
-        </section>
-
-        <section className={s.alcance}>
-          <div className={s.larg}>
-            <h2 data-r="">Mirou só no adulto? Três fases ficaram na roça</h2>
-            <ul data-r="">{c.fases.map((f) => <li key={f.t} className={f.t === 'Adulto' ? s.pega : ''}><b>{f.t}</b><span>{f.t === 'Adulto' ? 'é o alvo' : 'fica na roça'}</span></li>)}</ul>
-            <p className={s.lead}>Elas crescem, voam e começa tudo de novo. E você volta na revenda.</p>
-            {botao('Quero entender as quatro fases')}
-          </div>
+          <Bomba />
         </section>
 
         <section id="quem" className={s.quem}>
@@ -209,10 +166,9 @@ export default function PaginaVenda({ onVerOferta, onComprar }: Props) {
               {ampliada && <Image src={ampliada.src} alt={ampliada.alt} width={1075} height={1521} sizes="(min-width: 900px) 760px, 160vw" />}
             </dialog>
             <h3 className={s.sub}>O que você aprende, na ordem</h3>
-            <ul className={s.capitulos}>{c.capitulos.map((i, n) => {
-              const Icone = iconesCapitulos[n];
-              return <li key={i.t} data-r="" style={ordem(n % 3)}><Icone aria-hidden="true" /><h3>{i.t}</h3><p>{i.d}</p><small>Páginas {i.p}</small></li>;
-            })}</ul>
+            <ol className={s.capitulos}>{c.capitulos.map((i) => (
+              <li key={i.t} data-r=""><h4>{i.t}<span>p. {i.p}</span></h4><p>{i.d}</p></li>
+            ))}</ol>
             {botao()}
           </div>
         </section>
@@ -259,6 +215,7 @@ export default function PaginaVenda({ onVerOferta, onComprar }: Props) {
         </section>
 
         <section className={s.final}>
+          <Image src="/venda/lavoura-720.webp" alt="" fill sizes="100vw" />
           <h2 data-r="">Antes de botar a bomba nas costas de novo, descobre o que tá no pé</h2>
           <p className={s.lead}>{c.preco}, com 30 dias para pedir o dinheiro de volta.</p>
           {botao()}

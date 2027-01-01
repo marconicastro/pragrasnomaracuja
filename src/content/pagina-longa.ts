@@ -14,11 +14,12 @@ export const email = 'maracujalucrativo@gmail.com';
 
 export type Foto = { src: string; alt: string; pedido: string };
 
-export const fases = [
-  { t: 'Ovo', d: 'Fica dentro da folha e do botão. A calda passa por cima.' },
-  { t: 'Ninfa', d: 'Também chamada de larva. Fica no broto, no botão e na flor, raspando e sugando.' },
-  { t: 'Pupa', d: 'Boa parte desce pro chão. Quase ninguém olha ali.' },
-  { t: 'Adulto', d: 'É o que você vê. Voa, espalha e põe ovo de novo.' },
+// De cima para baixo, onde cada fase vive.
+export const estratos = [
+  { t: 'Adulto', d: 'Voando. É o que você vê.' },
+  { t: 'Ovo', d: 'Dentro da folha e do botão. A calda passa por cima.' },
+  { t: 'Ninfa', d: 'No broto e na flor, raspando e sugando. Também chamada de larva.' },
+  { t: 'Pupa', d: 'Boa parte no chão. Quase ninguém olha ali.' },
 ];
 
 // Páginas do PDF atual (36 páginas, edição dez/2026). Nunca mostrar a 1, a 34 e a 35: trazem nome, registro e telefone.
@@ -33,19 +34,21 @@ export const paginas: Foto[] = [
 // Só a flor e o fruto maduro são trips confirmado. Nas outras imagens a causa não é conhecida: manter "incerto".
 export type Cena = { t: string; d: string; img: string; alt: string; video?: string; incerto?: boolean; escuro?: boolean; pos?: string };
 export const historia: Cena[] = [
-  { t: 'Você passa na rua, olha de longe, e tá tudo verde.', d: 'Bonito. Parece que esse ano vai.', img: '/venda/lavoura.webp', video: '/venda/lavoura.mp4', alt: 'Linha de maracujá vista de longe, com céu azul' },
+  { t: 'Você passa na rua, olha de longe, e tá tudo verde.', d: 'Bonito. Parece que esse ano vai.', img: '/venda/lavoura-720.webp', video: '/venda/lavoura-720.mp4', alt: 'Linha de maracujá vista de longe, com céu azul', pos: '60% 100%' },
   { t: 'Aí você bate a mão na ponteira: travada.', d: 'A folha nova vem miúda, enrolada, e o ramo não vai pra frente.', img: '/venda/ponteira.webp', alt: 'Ponteiras de maracujazeiro com folhas novas amareladas e enroladas', incerto: true, pos: '35% 40%' },
   { t: 'Procura o botão, e ele apodreceu.', d: 'Era pra virar flor. Era pra virar fruto.', img: '/venda/botao.webp', video: '/venda/botao.mp4', alt: 'Botão de maracujá apodrecido na ponta', incerto: true, pos: '50% 75%' },
   { t: 'E o fruto que vingou, manchou.', d: 'O comprador bate o olho, torce o nariz e joga o seu preço lá embaixo.', img: '/venda/fruto.webp', alt: 'Frutos verdes de maracujá com manchas claras na casca', incerto: true, pos: '42% 50%' },
   { t: 'Você corre na revenda e compra o mais caro.', d: 'Bota a bomba nas costas e aplica. Com três dias o bicho tá lá de novo.', img: '/venda-rua.webp', alt: 'Rua entre duas linhas de maracujá', escuro: true },
-  { t: 'Ó ele aí, dentro da flor.', d: 'Esses risquinhos escuros são o trips. Ele é tão miúdo que você olha para a flor e não vê.', img: '/venda/flor.webp', video: '/venda/flor.mp4', alt: 'Trips, risquinhos escuros, andando na flor do maracujá' },
+  { t: 'Ó ele aí, dentro da flor.', d: 'Esses risquinhos escuros são o trips. Ele é tão miúdo que você olha para a flor e não vê.', img: '/venda/flor.webp', video: '/venda/flor.mp4', alt: 'Trips, risquinhos escuros, andando na flor do maracujá', pos: '52% 62%' },
 ];
 
-// Posição, em % da foto trips-na-flor.webp, de cada inseto marcado.
+// Posição, em % da foto trips-na-flor.webp, dos insetos bem visíveis. O bicho do canto de cima é formiga.
 export const insetos = [
   { x: 30.3, y: 49 },
-  { x: 57, y: 60.2 },
+  { x: 57.1, y: 60.2 },
+  { x: 64.6, y: 52.8 },
   { x: 27, y: 86.6 },
+  { x: 37.8, y: 96 },
 ];
 
 export const comparacao = [
