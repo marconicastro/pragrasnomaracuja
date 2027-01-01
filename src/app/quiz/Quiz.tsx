@@ -396,7 +396,14 @@ export default function Quiz({ fontClass, whatsapp, previa }: { fontClass: strin
             {continuar()}
           </>
         )}
-        {(tela === 'ini' || tela === 'fim') && <p className={css.rodape}><a href="/privacidade">Política de Privacidade</a><Vendedor email="maracujalucrativo@gmail.com" /></p>}
+        {/* Na abertura, os dados do vendedor ficam a um toque; no fim, onde a pessoa entra em contato, aparecem abertos. */}
+        {tela === 'ini' && (
+          <div className={css.rodape}>
+            <a href="/privacidade">Política de Privacidade</a>
+            <details><summary>Dados da empresa</summary><Vendedor email="maracujalucrativo@gmail.com" /></details>
+          </div>
+        )}
+        {tela === 'fim' && <div className={css.rodape}><a href="/privacidade">Política de Privacidade</a><Vendedor email="maracujalucrativo@gmail.com" /></div>}
       </main>
       {tela !== 'fim' && <Adiante tela={tela} caso={caso} />}
     </div>
