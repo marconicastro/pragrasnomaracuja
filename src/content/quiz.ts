@@ -177,8 +177,8 @@ export const perguntas = {
   quer: {
     titulo: 'Daqui para a frente, como você prefere?',
     opcoes: [
-      { id: 'guia', texto: 'Aprender e fazer sozinho', detalhe: 'Com o guia digital de 36 páginas', foto: fotos.guia, frase: 'Prefiro aprender e fazer sozinho, com o guia.' },
-      { id: 'junto', texto: 'Ter você me acompanhando', detalhe: '4 semanas pelo WhatsApp, serviço pago', foto: fotos.acompanhamento, frase: 'Prefiro ter o seu acompanhamento.' },
+      { id: 'guia', texto: 'Aprender e fazer sozinho', detalhe: 'Com o guia digital de 36 páginas', foto: fotos.guia, frase: 'Estou interessado no seu e-book digital.' },
+      { id: 'junto', texto: 'Ter você me acompanhando', detalhe: '4 semanas pelo WhatsApp, serviço pago', foto: fotos.acompanhamento, frase: 'Estou interessado no seu acompanhamento de 4 semanas.' },
     ],
   },
 } satisfies Record<string, Pergunta>;

@@ -75,22 +75,22 @@ function alcancavel(alvo: Tela, c: Caso) {
 
 const juntar = (itens: string[]) => (itens.length > 1 ? `${itens.slice(0, -1).join(', ')} e ${itens[itens.length - 1]}` : itens[0]);
 
+/** A primeira linha diz o que a pessoa quer: é a que aparece na lista de conversas do WhatsApp. */
 function montarMensagem(c: Caso) {
   const frase = (p: Chave) => escolhidas(c, p)[0]?.frase ?? '';
   if (semTrips(c)) {
     return [
-      'Oi, Augusto! Fiz o quiz do maracujá.',
-      `Na roça: ${juntar(escolhidas(c, 'sinais').map((o) => o.frase))}.`,
+      'Oi, Augusto! Estou interessado na sua consultoria. Meu problema pode não ser trips.',
+      `Fiz o quiz. Na roça: ${juntar(escolhidas(c, 'sinais').map((o) => o.frase))}.`,
       `Tenho ${frase('pes')}, e ${frase('fase')}.`,
       frase('acompanha'),
       frase('tentou'),
-      'Quero saber da consultoria para entender esse problema.',
     ].join('\n');
   }
   const aplicou = !marcou(c, 'aplicou', 'nao');
   return [
-    'Oi, Augusto! Fiz o quiz do trips.',
-    `Na roça: ${juntar(escolhidas(c, 'sinais').map((o) => o.frase))}.`,
+    `Oi, Augusto! ${frase('quer')}`,
+    `Fiz o quiz. Na roça: ${juntar(escolhidas(c, 'sinais').map((o) => o.frase))}.`,
     frase('viu'),
     `Tenho ${frase('pes')}, e ${frase('fase')}.`,
     frase('acompanha'),
@@ -98,7 +98,6 @@ function montarMensagem(c: Caso) {
     aplicou ? frase('compra') : '',
     aplicou ? frase('tres') : '',
     aplicou ? frase('gasto') : '',
-    frase('quer'),
   ].filter(Boolean).join('\n');
 }
 
