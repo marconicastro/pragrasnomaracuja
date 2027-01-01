@@ -79,27 +79,17 @@ const juntar = (itens: string[]) => (itens.length > 1 ? `${itens.slice(0, -1).jo
 /** A primeira linha diz o que a pessoa quer: é a que aparece na lista de conversas do WhatsApp. */
 function montarMensagem(c: Caso) {
   const frase = (p: Chave) => escolhidas(c, p)[0]?.frase ?? '';
+  const naRoca = `Na roça: ${juntar(escolhidas(c, 'sinais').map((o) => o.frase))}.`;
+  const tamanho = `Tenho ${frase('pes')}, ${frase('fase')}.`;
   if (semTrips(c)) {
-    return [
-      'Oi, Augusto! Estou interessado na sua consultoria. Meu problema pode não ser trips.',
-      `Fiz o quiz. Na roça: ${juntar(escolhidas(c, 'sinais').map((o) => o.frase))}.`,
-      `Tenho ${frase('pes')}, e ${frase('fase')}.`,
-      frase('acompanha'),
-      frase('tentou'),
-    ].join('\n');
+    return ['Oi, Augusto! Estou interessado na sua consultoria. Meu problema pode não ser trips.', naRoca, tamanho, frase('tentou')].join('\n');
   }
-  const aplicou = !marcou(c, 'aplicou', 'nao');
   return [
     `Oi, Augusto! ${frase('quer')}`,
-    `Fiz o quiz. Na roça: ${juntar(escolhidas(c, 'sinais').map((o) => o.frase))}.`,
-    frase('viu'),
-    `Tenho ${frase('pes')}, e ${frase('fase')}.`,
-    frase('acompanha'),
-    frase('aplicou'),
-    aplicou ? frase('compra') : '',
-    aplicou ? frase('tres') : '',
-    aplicou ? frase('gasto') : '',
-  ].filter(Boolean).join('\n');
+    `${naRoca} ${frase('viu')}`,
+    tamanho,
+    marcou(c, 'aplicou', 'nao') ? frase('aplicou') : frase('tres'),
+  ].join('\n');
 }
 
 /** Código curto do anúncio, lido do link (utm_content), para saber no WhatsApp de onde a pessoa veio. */

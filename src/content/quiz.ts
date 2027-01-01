@@ -73,20 +73,20 @@ export const perguntas = {
     titulo: 'Quando você bate a mão na ponteira, cai trips?',
     foto: fotos.tripsNoFruto,
     opcoes: [
-      { id: 'muito', texto: 'Cai muito', frase: 'Bato a mão na ponteira e cai muito trips.' },
-      { id: 'pouco', texto: 'Cai um ou outro', frase: 'Bato a mão na ponteira e cai um ou outro trips.' },
-      { id: 'nada', texto: 'Não cai nenhum', frase: 'Bati a mão na ponteira e não caiu trips.' },
-      { id: 'nunca', texto: 'Nunca bati para ver', frase: 'Ainda não bati a mão na ponteira para ver se cai trips.' },
+      { id: 'muito', texto: 'Cai muito', frase: 'Bato a mão e cai muito trips.' },
+      { id: 'pouco', texto: 'Cai um ou outro', frase: 'Bato a mão e cai um ou outro trips.' },
+      { id: 'nada', texto: 'Não cai nenhum', frase: 'Bati a mão e não caiu trips.' },
+      { id: 'nunca', texto: 'Nunca bati para ver', frase: 'Ainda não bati a mão para ver se cai trips.' },
     ],
   },
   fase: {
     titulo: 'Como está a roça hoje?',
     foto: fotos.frutos,
     opcoes: [
-      { id: 'formacao', texto: 'Nova, ainda formando', frase: 'a roça ainda está formando' },
-      { id: 'flor', texto: 'Florindo', frase: 'a roça está florindo' },
-      { id: 'fruto', texto: 'Com fruto no pé', frase: 'a roça está com fruto no pé' },
-      { id: 'tudo', texto: 'Flor e fruto juntos', frase: 'a roça está com flor e fruto juntos' },
+      { id: 'formacao', texto: 'Nova, ainda formando', frase: 'ainda em formação' },
+      { id: 'flor', texto: 'Na floração', frase: 'na floração' },
+      { id: 'fruto', texto: 'Com fruto no pé', frase: 'com fruto no pé' },
+      { id: 'tudo', texto: 'Fase reprodutiva, com flor e fruto', frase: 'na fase reprodutiva, com flor e fruto' },
     ],
   },
   pes: {
@@ -103,10 +103,10 @@ export const perguntas = {
     titulo: 'Quem acompanha a sua lavoura?',
     foto: fotos.ponteiraMao,
     opcoes: [
-      { id: 'agronomo', texto: 'Um engenheiro agrônomo', frase: 'Um engenheiro agrônomo acompanha a lavoura.', resposta: { t: 'Você tem agrônomo. Use isso', d: 'Pergunte a ele em que fase o trips está hoje, antes da próxima aplicação.' } },
-      { id: 'assistente', texto: 'Um assistente técnico', frase: 'Um assistente técnico acompanha a lavoura.', resposta: { t: 'Você tem assistente. Use isso', d: 'Pergunte a ele em que fase o trips está hoje, antes da próxima aplicação.' } },
-      { id: 'ajuda', texto: 'Alguém me ajuda de vez em quando', frase: 'Alguém me ajuda com a lavoura de vez em quando.', resposta: { t: 'Ajuda de vez em quando não acompanha o trips', d: 'Ele muda de fase em poucos dias. Precisa de olho na roça toda semana.' } },
-      { id: 'sozinho', texto: 'Sou eu sozinho', frase: 'Cuido da lavoura sozinho.', resposta: { t: 'Você está sozinho nessa', d: 'Não é falta de capricho. É que pouca gente explica ao produtor como essa praga vive.' } },
+      { id: 'agronomo', texto: 'Um engenheiro agrônomo', frase: '', resposta: { t: 'Você tem agrônomo. Use isso', d: 'Pergunte a ele em que fase o trips está hoje, antes da próxima aplicação.' } },
+      { id: 'assistente', texto: 'Um assistente técnico', frase: '', resposta: { t: 'Você tem assistente. Use isso', d: 'Pergunte a ele em que fase o trips está hoje, antes da próxima aplicação.' } },
+      { id: 'ajuda', texto: 'Alguém me ajuda de vez em quando', frase: '', resposta: { t: 'Ajuda de vez em quando não acompanha o trips', d: 'Ele muda de fase em poucos dias. Precisa de olho na roça toda semana.' } },
+      { id: 'sozinho', texto: 'Sou eu sozinho', frase: '', resposta: { t: 'Você está sozinho nessa', d: 'Não é falta de capricho. É que pouca gente explica ao produtor como essa praga vive.' } },
     ],
   },
   aplicou: {
@@ -120,20 +120,20 @@ export const perguntas = {
   compra: {
     titulo: 'Quando você compra o produto na revenda, alguém te orienta?',
     opcoes: [
-      { id: 'orienta', texto: 'Sim, me explicam como usar', frase: 'Na revenda me explicam como usar o produto.', resposta: { t: 'Ter orientação já ajuda', d: 'Na próxima compra, faça mais uma pergunta: esse produto pega o trips em qual fase?' } },
-      { id: 'indicam', texto: 'Conto o problema e levo o que indicarem', frase: 'Na revenda conto o problema e levo o que indicarem.', resposta: { t: 'Produto indicado sem ver a roça', d: 'Ele pode ser bom e, mesmo assim, não servir para a fase em que o seu trips está.' } },
-      { id: 'so', texto: 'Só compro, vou lá e aplico', frase: 'Compro o produto, vou lá e aplico, sem orientação.', resposta: { t: 'Comprar, ir lá e aplicar', d: 'Sem saber a fase da praga, cada aplicação é uma tentativa. E tentativa custa caro.' } },
-      { id: 'vizinho', texto: 'Faço igual ao vizinho', frase: 'Copio a receita do vizinho.', resposta: { t: 'Receita do vizinho', d: 'O que deu certo na roça dele pode não dar na sua. O trips pode estar em outra fase.' } },
+      { id: 'orienta', texto: 'Sim, me explicam como usar', frase: '', resposta: { t: 'Ter orientação já ajuda', d: 'Na próxima compra, faça mais uma pergunta: esse produto pega o trips em qual fase?' } },
+      { id: 'indicam', texto: 'Conto o problema e levo o que indicarem', frase: '', resposta: { t: 'Produto indicado sem ver a roça', d: 'Ele pode ser bom e, mesmo assim, não servir para a fase em que o seu trips está.' } },
+      { id: 'so', texto: 'Só compro, vou lá e aplico', frase: '', resposta: { t: 'Comprar, ir lá e aplicar', d: 'Sem saber a fase da praga, cada aplicação é uma tentativa. E tentativa custa caro.' } },
+      { id: 'vizinho', texto: 'Faço igual ao vizinho', frase: '', resposta: { t: 'Receita do vizinho', d: 'O que deu certo na roça dele pode não dar na sua. O trips pode estar em outra fase.' } },
     ],
   },
   tres: {
     titulo: 'Uns 3 dias depois de aplicar, o que você viu?',
     foto: fotos.tripsNaFlor,
     opcoes: [
-      { id: 'pior', texto: 'O trips aumentou', frase: 'Uns 3 dias depois de aplicar, o trips tinha aumentado.', resposta: { t: 'Parece que você deu vitamina para o trips', d: 'Escuto muito isso. E nem sempre a culpa é do produto: pode ser uma turma nova, que já estava na roça e você não via.' } },
-      { id: 'igual', texto: 'Continuou a mesma coisa', frase: 'Uns 3 dias depois de aplicar, o trips continuou igual.', resposta: { t: 'Você gastou, e o trips continuou lá', d: 'Nem sempre a culpa é do produto. Enquanto uns morrem, pode sair uma turma nova, que já estava na roça.' } },
+      { id: 'pior', texto: 'O trips aumentou', frase: 'Apliquei e o trips aumentou.', resposta: { t: 'Parece que você deu vitamina para o trips', d: 'Escuto muito isso. E nem sempre a culpa é do produto: pode ser uma turma nova, que já estava na roça e você não via.' } },
+      { id: 'igual', texto: 'Continuou a mesma coisa', frase: 'Apliquei e o trips continuou igual.', resposta: { t: 'Você gastou, e o trips continuou lá', d: 'Nem sempre a culpa é do produto. Enquanto uns morrem, pode sair uma turma nova, que já estava na roça.' } },
       { id: 'voltou', texto: 'Diminuiu, mas depois voltou', frase: 'Apliquei, o trips diminuiu e depois voltou.', resposta: { t: 'Deu um alívio, e ele voltou', d: 'O produto fez a parte dele com o trips que você via. O resto da turma ainda estava na roça.' } },
-      { id: 'ok', texto: 'Diminuiu e está controlado', frase: 'Apliquei, o trips diminuiu e está controlado por enquanto.', resposta: { t: 'Está controlado. Agora é não deixar voltar', d: 'Muita gente para de olhar justo nessa hora.' } },
+      { id: 'ok', texto: 'Diminuiu e está controlado', frase: 'Apliquei, e o trips está controlado por enquanto.', resposta: { t: 'Está controlado. Agora é não deixar voltar', d: 'Muita gente para de olhar justo nessa hora.' } },
     ],
   },
   gasto: {
@@ -141,10 +141,10 @@ export const perguntas = {
     ajuda: 'Pode ser mais ou menos.',
     foto: fotos.aplicacao,
     opcoes: [
-      { id: 'p', texto: 'Até R$ 500', frase: 'Já gastei até R$ 500 com trips nesta safra.' },
-      { id: 'm', texto: 'De R$ 500 a R$ 2.000', frase: 'Já gastei de R$ 500 a R$ 2.000 com trips nesta safra.' },
-      { id: 'g', texto: 'Mais de R$ 2.000', frase: 'Já gastei mais de R$ 2.000 com trips nesta safra.' },
-      { id: 'nao', texto: 'Nem sei quanto', frase: 'Não sei quanto já gastei com trips nesta safra.', resposta: { t: 'Você não sabe quanto já gastou', d: 'Anote a data, o produto e o valor de cada aplicação. Sem isso, não dá para saber o que valeu a pena.' } },
+      { id: 'p', texto: 'Até R$ 500', frase: '' },
+      { id: 'm', texto: 'De R$ 500 a R$ 2.000', frase: '' },
+      { id: 'g', texto: 'Mais de R$ 2.000', frase: '' },
+      { id: 'nao', texto: 'Nem sei quanto', frase: '', resposta: { t: 'Você não sabe quanto já gastou', d: 'Anote a data, o produto e o valor de cada aplicação. Sem isso, não dá para saber o que valeu a pena.' } },
     ],
   },
   // Só para quem chegou com virose ou outro problema, sem trips.
