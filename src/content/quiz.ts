@@ -1,7 +1,7 @@
 // Textos e fotos do quiz (/quiz). Base: manual do Augusto e o guia de 36 páginas.
 // Não afirmar que trips causa fruto duro ou virose, nem citar produto, marca ou dose.
 
-export type Foto = { src: string; alt: string; pedido: string; credito?: { texto: string; autor: string; url: string; licenca: string } };
+export type Foto = { src: string; alt: string; pedido: string; video?: string; legenda?: string; credito?: { texto: string; autor: string; url: string; licenca: string } };
 
 // src vazio = espaço marcado na prévia; em produção o espaço some.
 // Só foto real e com autorização. Não legendar como trips sem confirmação.
@@ -15,6 +15,11 @@ export const fotos = {
   // Lavouras sadias, fotos dele.
   rua: { src: '/quiz/rua.webp', alt: 'Rua de um pomar de maracujá', pedido: '' },
   frutos: { src: '/quiz/frutos.webp', alt: 'Maracujás verdes no pé', pedido: '' },
+  // Filmado pelo Marconi em 2024, na roça de um colega. Recorte sem o texto, sem som e sem localização.
+  tripsNoFruto: {
+    src: '/quiz/trips-no-fruto.webp', video: '/quiz/trips-no-fruto.mp4', alt: 'Maracujá maduro coberto de trips', pedido: '',
+    legenda: 'Filmei este maracujá na roça, em 2024. Cada risquinho escuro é um trips.',
+  },
   // Foto do Marconi, lavoura sadia. É outra lavoura: nunca apresentar como antes e depois.
   sadia: { src: '/quiz/mao.webp', alt: 'Maracujás verdes e sadios no pé', pedido: '' },
   guia: { src: '/quiz/capa-guia-folha.webp', alt: 'Capa do guia Controle de Trips no Maracujá', pedido: '' },
@@ -67,7 +72,7 @@ export const perguntas = {
   },
   viu: {
     titulo: 'Quando você bate a mão na ponteira, cai trips?',
-    foto: fotos.ponteiraMao,
+    foto: fotos.tripsNoFruto,
     opcoes: [
       { id: 'muito', texto: 'Cai muito', frase: 'Bato a mão na ponteira e cai muito trips.' },
       { id: 'pouco', texto: 'Cai um ou outro', frase: 'Bato a mão na ponteira e cai um ou outro trips.' },
@@ -97,6 +102,7 @@ export const perguntas = {
   },
   acompanha: {
     titulo: 'Quem acompanha a sua lavoura?',
+    foto: fotos.ponteiraMao,
     opcoes: [
       { id: 'agronomo', texto: 'Um engenheiro agrônomo', frase: 'Um engenheiro agrônomo acompanha a lavoura.', resposta: { t: 'Você tem agrônomo. Use isso', d: 'Pergunte a ele em que fase o trips está hoje, antes da próxima aplicação.' } },
       { id: 'assistente', texto: 'Um assistente técnico', frase: 'Um assistente técnico acompanha a lavoura.', resposta: { t: 'Você tem assistente. Use isso', d: 'Pergunte a ele em que fase o trips está hoje, antes da próxima aplicação.' } },

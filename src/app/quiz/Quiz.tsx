@@ -226,7 +226,7 @@ export default function Quiz({ fontClass, whatsapp, previa }: { fontClass: strin
           <>
             <h1 {...h1}>{tela === 'sadia' && semTrips(caso) && viroseSo(caso) ? sadiaVirose : pergunta.titulo}</h1>
             {pergunta.ajuda && <p>{pergunta.ajuda}</p>}
-            {pergunta.foto && <div className={`${css.cena} ${tela === 'sadia' ? css.alta : ''}`}><Retrato foto={pergunta.foto} previa={previa} /></div>}
+            {pergunta.foto && <div className={`${css.cena} ${tela === 'sadia' ? css.alta : ''}`}><Retrato foto={pergunta.foto} previa={previa} />{pergunta.foto.legenda && <p className={css.nota}>{pergunta.foto.legenda}</p>}</div>}
             <div className={`${css.opcoes} ${pergunta.varias ? css.varias : ''} ${pergunta.opcoes.length === 2 ? css.dupla : ''}`}>
               {pergunta.opcoes.map((o, i) => (
                 <button key={o.id} type="button" style={{ '--i': i } as React.CSSProperties} aria-pressed={marcou(caso, tela, o.id)} onClick={() => escolher(tela, o)}>
@@ -399,6 +399,16 @@ function Lupa() {
 
 function Retrato({ foto, previa, pequena }: { foto: Foto; previa: boolean; pequena?: boolean }) {
   const classe = pequena ? css.miniatura : css.foto;
+  if (foto.video) return <span className={classe}><Movimento foto={foto} /></span>;
   if (foto.src) return <span className={classe}><Image src={foto.src} alt={foto.alt} fill sizes={pequena ? '72px' : '560px'} /></span>;
   return previa ? <span className={`${classe} ${css.vaga}`} aria-hidden={pequena}>{pequena ? 'Foto' : foto.pedido}</span> : null;
+}
+
+/** Trecho curto sem som, em repetição. Quem desativa animação no celular vê só a imagem parada. */
+function Movimento({ foto }: { foto: Foto }) {
+  const ref = useRef<HTMLVideoElement>(null);
+  useEffect(() => {
+    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) ref.current?.play().catch(() => {});
+  }, []);
+  return <video ref={ref} src={foto.video} poster={foto.src} aria-label={foto.alt} muted loop playsInline preload="none" />;
 }
