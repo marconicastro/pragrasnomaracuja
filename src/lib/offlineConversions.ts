@@ -1018,7 +1018,17 @@ export async function sendPurchaseToGTM(
     
     // Log completo do payload para debug
     // IMPORTANTE: GTM Server-Side espera array de eventos
-    const payload = [eventData];  // Array de eventos
+    // A tag de Purchase lê quase tudo em "0.*", mas event_id, URL, IP e navegador são lidos
+    // no nível raiz. Com uma lista pura esses campos se perdiam (e o IP virava o do servidor).
+    // O objeto abaixo mantém "0.*" e repete os quatro na raiz. Sem "event" na raiz, de propósito:
+    // o gatilho "dc - purchase" depende do nome padrão "Data".
+    const payload = {
+      0: eventData,
+      event_id: eventData.event_id,
+      page_location: eventData.event_source_url,
+      ...(userData.client_ip_address && { ip_override: userData.client_ip_address }),
+      ...(userData.client_user_agent && { user_agent: userData.client_user_agent }),
+    };
     
     
     // Enviar para GTM Server-Side
@@ -1029,7 +1039,7 @@ export async function sendPurchaseToGTM(
         'Content-Type': 'application/json',
         'User-Agent': userData.client_user_agent || 'GTM-Server-Side-Webhook'
       },
-      body: JSON.stringify(payload)  // Array de eventos (formato esperado pelo GTM)
+      body: JSON.stringify(payload)
     });
     
     // Log da resposta completa
