@@ -15,8 +15,11 @@ export const fotos = {
   // Lavouras sadias, fotos dele.
   rua: { src: '/quiz/rua.webp', alt: 'Rua de um pomar de maracujá', pedido: '' },
   frutos: { src: '/quiz/frutos.webp', alt: 'Maracujás verdes no pé', pedido: '' },
+  // Foto do Marconi, lavoura sadia. É outra lavoura: nunca apresentar como antes e depois.
+  sadia: { src: '/quiz/mao.webp', alt: 'Maracujás verdes e sadios no pé', pedido: '' },
+  guia: { src: '/quiz/capa-guia-folha.webp', alt: 'Capa do guia Controle de Trips no Maracujá', pedido: '' },
   flor: { src: '', alt: '', pedido: 'Foto da flor' },
-  // Já estavam na página de vendas. Falta o Marconi confirmar a autoria antes de publicar. Causa não confirmada.
+  // Já estavam na página de vendas. Um cliente mandou ao Marconi em 2026: falta o ok escrito dele antes de publicar. Causa não confirmada.
   ponteiraMao: { src: '/quiz/ponteira-mao.webp', alt: 'Mão segurando uma ponteira de maracujá com as folhas novas encrespadas', pedido: '' },
   viroseMao: { src: '/quiz/folha-virose-mao.webp', alt: 'Mão segurando um ramo de maracujá com folhas manchadas e com bolhas', pedido: '' },
   cascaGrande: { src: '/quiz/fruto-manchado.webp', alt: 'Maracujás verdes com a casca manchada de cinza', pedido: '' },
@@ -42,7 +45,7 @@ export const fotos = {
 export const video = { src: '', capa: '', legenda: '' };
 
 export type Opcao = { id: string; texto: string; detalhe?: string; frase: string; foto?: Foto; resposta?: { t: string; d: string }; sozinha?: boolean };
-export type Pergunta = { titulo: string; ajuda?: string; varias?: boolean; foto?: Foto; opcoes: Opcao[] };
+export type Pergunta = { titulo: string; ajuda?: string; varias?: boolean; foto?: Foto; nota?: string; opcoes: Opcao[] };
 
 // Na língua do produtor, como o Augusto fala nos áudios. Quem aplica é o próprio produtor: não falar em diarista.
 // "resposta" é o que ele lê de volta na tela seguinte às perguntas da aplicação.
@@ -145,10 +148,19 @@ export const perguntas = {
       { id: 'nao', texto: 'Não pega todo', frase: '' },
     ],
   },
+  sadia: {
+    titulo: 'Você quer ter uma lavoura sadia assim?',
+    foto: fotos.sadia,
+    nota: 'Foto de outra lavoura, para mostrar uma planta sadia. O resultado muda de roça para roça.',
+    opcoes: [
+      { id: 'sim', texto: 'Quero, sim', frase: '' },
+      { id: 'entender', texto: 'Primeiro quero entender meu problema', frase: '' },
+    ],
+  },
   quer: {
     titulo: 'Daqui para a frente, como você prefere?',
     opcoes: [
-      { id: 'guia', texto: 'Aprender e fazer sozinho', detalhe: 'Com o guia digital de 36 páginas', frase: 'Prefiro aprender e fazer sozinho, com o guia.' },
+      { id: 'guia', texto: 'Aprender e fazer sozinho', detalhe: 'Com o guia digital de 36 páginas', foto: fotos.guia, frase: 'Prefiro aprender e fazer sozinho, com o guia.' },
       { id: 'junto', texto: 'Ter você me acompanhando', detalhe: '4 semanas pelo WhatsApp, serviço pago', frase: 'Prefiro ter o seu acompanhamento.' },
     ],
   },
@@ -181,3 +193,6 @@ export const passosConsultoria = [
   { t: 'Segurar o que dá para segurar', d: 'O que fazer com a planta doente, com a ferramenta de poda e com a praga que espalha o problema.' },
   { t: 'Planejar o próximo plantio', d: 'Muda sadia e cuidado desde o começo, para não repetir o prejuízo.' },
 ];
+
+/** Planta com virose não volta ao normal: nesse caso a pergunta é sobre o próximo plantio. */
+export const sadiaVirose = 'No próximo plantio, você quer uma lavoura sadia assim?';

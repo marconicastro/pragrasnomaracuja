@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
-import { fases, fotos, passosConsultoria, passosManejo, passosTeste, perguntas, video, type Foto, type Opcao, type Pergunta } from '@/content/quiz';
+import { fases, fotos, passosConsultoria, passosManejo, passosTeste, perguntas, sadiaVirose, video, type Foto, type Opcao, type Pergunta } from '@/content/quiz';
 import { isTrackingDisabled } from '@/lib/trackingGuard';
 import css from './quiz.module.css';
 
@@ -14,7 +14,7 @@ type Caso = { r: Partial<Record<Chave, string[]>>; seguir: boolean; video: boole
 const BLOCOS: { nome: string; telas: Tela[] }[] = [
   { nome: 'Sua roça', telas: ['sinais', 'outro', 'virose', 'viu', 'inseto', 'fase', 'pes', 'acompanha'] },
   { nome: 'O motivo', telas: ['aplicou', 'compra', 'tres', 'resposta', 'palpite', 'ciclo', 'tentou'] },
-  { nome: 'O que fazer', telas: ['manejo', 'plano', 'quer', 'video', 'fim'] },
+  { nome: 'O que fazer', telas: ['manejo', 'plano', 'sadia', 'quer', 'video', 'fim'] },
 ];
 const FUNDO: Partial<Record<Tela, string>> = { ini: css.mata, resposta: css.alerta, ciclo: css.lima, manejo: css.flor, plano: css.flor, virose: css.flor };
 
@@ -47,14 +47,15 @@ function proxima(t: Tela, c: Caso): Tela {
     case 'pes': return 'acompanha';
     case 'acompanha': return semTrips(c) ? 'tentou' : 'aplicou';
     case 'tentou': return 'plano';
-    case 'plano': return c.video ? 'video' : 'fim';
+    case 'plano': return 'sadia';
     case 'aplicou': return marcou(c, 'aplicou', 'nao') ? 'palpite' : 'compra';
     case 'compra': return 'tres';
     case 'tres': return 'resposta';
     case 'resposta': return 'palpite';
     case 'palpite': return 'ciclo';
     case 'ciclo': return 'manejo';
-    case 'manejo': return 'quer';
+    case 'manejo': return 'sadia';
+    case 'sadia': return semTrips(c) ? (c.video ? 'video' : 'fim') : 'quer';
     case 'quer': return c.video ? 'video' : 'fim';
     default: return 'fim';
   }
@@ -208,12 +209,11 @@ export default function Quiz({ fontClass, whatsapp, previa }: { fontClass: strin
         {tela === 'ini' && (
           <>
             <div className={css.capa}>
-              <Image src="/quiz/mao.webp" alt="" fill sizes="(min-width: 900px) 50vw, 100vw" priority />
-              <Image src="/quiz/capa-guia-folha.webp" alt="Capa do guia Controle de Trips no Maracujá" width={520} height={724} sizes="200px" priority />
+              <Image src={fotos.cascaGrande.src} alt={fotos.cascaGrande.alt} fill sizes="(min-width: 900px) 600px, 100vw" quality={90} priority />
             </div>
             <div className={css.chamada}>
               <h1 {...h1}>O trips não sai do seu maracujá?</h1>
-              <p>Sou o Augusto, técnico agropecuário. Me conta como está a sua roça, e eu te mostro por que ele volta. No fim, a gente conversa no WhatsApp.</p>
+              <p>Sou o Augusto, técnico agropecuário. Fruto manchado, ponteira travada, folha enrolada? Me conta o que você está vendo na roça. No fim, a gente conversa no WhatsApp.</p>
               {continuar('Começar')}
               <p className={css.nota}>É só tocar nas respostas. Leva uns 2 minutos.</p>
             </div>
@@ -222,9 +222,9 @@ export default function Quiz({ fontClass, whatsapp, previa }: { fontClass: strin
 
         {pergunta && ehPergunta(tela) && (
           <>
-            <h1 {...h1}>{pergunta.titulo}</h1>
+            <h1 {...h1}>{tela === 'sadia' && semTrips(caso) && viroseSo(caso) ? sadiaVirose : pergunta.titulo}</h1>
             {pergunta.ajuda && <p>{pergunta.ajuda}</p>}
-            {pergunta.foto && <div className={css.cena}><Retrato foto={pergunta.foto} previa={previa} /></div>}
+            {pergunta.foto && <div className={`${css.cena} ${tela === 'sadia' ? css.alta : ''}`}><Retrato foto={pergunta.foto} previa={previa} /></div>}
             <div className={`${css.opcoes} ${pergunta.varias ? css.varias : ''} ${pergunta.opcoes.length === 2 ? css.dupla : ''}`}>
               {pergunta.opcoes.map((o, i) => (
                 <button key={o.id} type="button" style={{ '--i': i } as React.CSSProperties} aria-pressed={marcou(caso, tela, o.id)} onClick={() => escolher(tela, o)}>
@@ -233,6 +233,7 @@ export default function Quiz({ fontClass, whatsapp, previa }: { fontClass: strin
                 </button>
               ))}
             </div>
+            {pergunta.nota && <p className={css.nota}>{pergunta.nota}</p>}
             {pergunta.varias && (
               <button type="button" className={css.botao} disabled={!caso.r[tela]?.length} onClick={() => avancar()}>Continuar</button>
             )}
