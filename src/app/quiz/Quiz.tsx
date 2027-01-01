@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
+import { hasConsent } from '@/lib/advancedDataPersistence';
 import Vendedor from '@/components/Vendedor';
 import { fases, fotos, paginasGuia, passosConsultoria, passosManejo, passosTeste, perguntas, sadiaVirose, video, type Foto, type Opcao, type Pergunta } from '@/content/quiz';
 import { isTrackingDisabled } from '@/lib/trackingGuard';
@@ -127,7 +128,10 @@ function medir(etapa: Tela | 'whatsapp') {
   const path = `/quiz/${etapa}`;
   w.va?.('pageview', { route: path, path });
   const evento = EVENTOS_META[etapa];
-  if (evento) naFila.push([...evento, `quiz_${etapa}_${Date.now()}_${Math.random().toString(36).slice(2, 12)}`]);
+  const id = `quiz_${etapa}_${Date.now()}_${Math.random().toString(36).slice(2, 12)}`;
+  if (evento) naFila.push([...evento, id]);
+  // O toque também vai pelo servidor, com o mesmo id, caso o WhatsApp abra antes de o pixel terminar.
+  if (etapa === 'whatsapp' && hasConsent('marketing')) navigator.sendBeacon('/api/quiz-contato', id);
   // O pixel só existe depois do aceite de cookies e demora a carregar. Até lá, o evento espera na página.
   if (w.fbq) for (const [acao, nome, eventID] of naFila.splice(0)) w.fbq(acao, nome, {}, { eventID });
 }
