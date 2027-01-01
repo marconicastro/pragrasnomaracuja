@@ -23,9 +23,9 @@ export const fotos = {
   // Foto do Marconi, lavoura sadia. É outra lavoura: nunca apresentar como antes e depois.
   sadia: { src: '/quiz/mao.webp', alt: 'Maracujás verdes e sadios no pé', pedido: '' },
   guia: { src: '/quiz/capa-guia-folha.webp', alt: 'Capa do guia Controle de Trips no Maracujá', pedido: '' },
-  // Recebidas do Marconi em 01/01/2027. Falta saber de quem são antes de publicar.
-  // Trips na flor: recorte do print original, acima da legenda, sem retoque. As outras duas: causa não confirmada, não dar nome.
-  tripsNaFlor: { src: '/quiz/trips-na-flor.webp', alt: 'Trips andando na flor do maracujá', pedido: '', legenda: 'Trips na flor do maracujá. É pequeno assim: tem que olhar de perto.' },
+  // Trips na flor: vídeo de um cliente do Marconi. Só publicar com o ok escrito do cliente.
+  // Botão e fruto com mancha clara: falta saber de quem são. Causa não confirmada, não dar nome.
+  tripsNaFlor: { src: '/quiz/trips-na-flor.webp', video: '/quiz/trips-na-flor.mp4', alt: 'Trips andando na flor do maracujá', pedido: '', legenda: 'Trips andando na flor do maracujá. É pequeno assim: tem que olhar de perto.' },
   flor: { src: '/quiz/botao-manchado-mini.webp', alt: '', pedido: '' },
   frutoManchaClara: { src: '/quiz/fruto-mancha-clara.webp', alt: 'Maracujás verdes com mancha clara em cima', pedido: '' },
   // Já estavam na página de vendas. Um cliente mandou ao Marconi em 2026: falta o ok escrito dele antes de publicar. Causa não confirmada.
