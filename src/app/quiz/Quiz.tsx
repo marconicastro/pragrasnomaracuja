@@ -13,7 +13,7 @@ type Caso = { r: Partial<Record<Chave, string[]>>; seguir: boolean; video: boole
 
 const BLOCOS: { nome: string; telas: Tela[] }[] = [
   { nome: 'Sua roça', telas: ['sinais', 'outro', 'virose', 'viu', 'inseto', 'fase', 'pes', 'acompanha'] },
-  { nome: 'O motivo', telas: ['aplicou', 'compra', 'tres', 'resposta', 'palpite', 'ciclo', 'tentou'] },
+  { nome: 'O motivo', telas: ['aplicou', 'compra', 'tres', 'gasto', 'resposta', 'palpite', 'ciclo', 'tentou'] },
   { nome: 'O que fazer', telas: ['manejo', 'plano', 'sadia', 'quer', 'video', 'fim'] },
 ];
 const FUNDO: Partial<Record<Tela, string>> = { ini: css.mata, resposta: css.alerta, ciclo: css.lima, manejo: css.flor, plano: css.flor, virose: css.flor };
@@ -50,7 +50,8 @@ function proxima(t: Tela, c: Caso): Tela {
     case 'plano': return 'sadia';
     case 'aplicou': return marcou(c, 'aplicou', 'nao') ? 'palpite' : 'compra';
     case 'compra': return 'tres';
-    case 'tres': return 'resposta';
+    case 'tres': return 'gasto';
+    case 'gasto': return 'resposta';
     case 'resposta': return 'palpite';
     case 'palpite': return 'ciclo';
     case 'ciclo': return 'manejo';
@@ -95,6 +96,7 @@ function montarMensagem(c: Caso) {
     frase('aplicou'),
     aplicou ? frase('compra') : '',
     aplicou ? frase('tres') : '',
+    aplicou ? frase('gasto') : '',
     frase('quer'),
   ].filter(Boolean).join('\n');
 }
@@ -212,10 +214,10 @@ export default function Quiz({ fontClass, whatsapp, previa }: { fontClass: strin
               <Image src={fotos.cascaGrande.src} alt={fotos.cascaGrande.alt} fill sizes="(min-width: 900px) 600px, 100vw" quality={90} priority />
             </div>
             <div className={css.chamada}>
-              <h1 {...h1}>O trips não sai do seu maracujá?</h1>
+              <h1 {...h1}>Pare de jogar dinheiro fora com o trips</h1>
               <p>Sou o Augusto, técnico agropecuário. Fruto manchado, ponteira travada, folha enrolada? Me conta o que você está vendo na roça. No fim, a gente conversa no WhatsApp.</p>
               {continuar('Começar')}
-              <p className={css.nota}>É só tocar nas respostas. Leva uns 2 minutos.</p>
+              <p className={css.nota}>É só tocar nas respostas. Leva uns 3 minutos.</p>
             </div>
           </>
         )}
@@ -267,7 +269,7 @@ export default function Quiz({ fontClass, whatsapp, previa }: { fontClass: strin
             <p>{tres.resposta?.d}</p>
             <ul className={css.erros}>
               {[{ t: 'O que você vê é só o adulto', d: 'É o último estágio da praga. Se tem adulto na roça, é bem provável que tenha ovo, ninfa e pupa também.' },
-                ...(['compra', 'acompanha'] as const).flatMap((p) => escolhidas(caso, p).map((o) => o.resposta)),
+                ...(['compra', 'acompanha', 'gasto'] as const).flatMap((p) => escolhidas(caso, p).map((o) => o.resposta)),
               ].map((x, i) => x && <li key={x.t} style={{ '--i': i } as React.CSSProperties}><b>{x.t}</b>{x.d}</li>)}
             </ul>
             {tres.id !== 'ok' && <p className={css.nota}>Calda que não chegou na flor e trips resistente ao produto também causam isso. Por isso vale olhar antes de repetir a aplicação.</p>}
@@ -277,7 +279,7 @@ export default function Quiz({ fontClass, whatsapp, previa }: { fontClass: strin
 
         {tela === 'ciclo' && (
           <>
-            <h1 {...h1}>{['Teste: aplique na planta', 'Parece que resolveu', '3 dias depois, tem trips de novo'][aplicacao]}</h1>
+            <h1 {...h1}>{['O adulto você vê. E o ovo, a ninfa e a pupa?', 'Parece que resolveu', '3 dias depois, tem trips de novo'][aplicacao]}</h1>
             <ul className={css.fases} data-aplicacao={aplicacao}>
               {fases.map((f, i) => (
                 <li key={f.nome} className={f.solo ? css.solo : undefined} data-adulto={i === 0 || undefined}>
@@ -287,7 +289,7 @@ export default function Quiz({ fontClass, whatsapp, previa }: { fontClass: strin
               ))}
             </ul>
             <div aria-live="polite">
-              {aplicacao === 0 && <p>Na mesma roça tem trips nas quatro fases, cada uma num lugar.</p>}
+              {aplicacao === 0 && <p>Na mesma roça tem trips nas quatro fases. Faça o teste: aplique na planta e veja quem sobra.</p>}
               {aplicacao === 1 && <p>Você bate a mão na ponteira e cai menos trips. Só que o ovo e a pupa continuam na roça.</p>}
               {aplicacao === 2 && (
                 <p><strong>{marcou(caso, 'palpite', 'nao') ? 'Você acertou: uma aplicação não pega todas as fases.' : 'Não pega todo: uma aplicação deixa fase para trás.'}</strong> A que ficou vai virando adulto.{!marcou(caso, 'aplicou', 'nao') && tres && VOLTA[tres.id]}</p>
@@ -322,8 +324,8 @@ export default function Quiz({ fontClass, whatsapp, previa }: { fontClass: strin
 
         {tela === 'fim' && (
           <>
-            <h1 {...h1}>Seu caso está pronto para enviar</h1>
-            <p>É só enviar. Eu já recebo assim:</p>
+            <h1 {...h1}>{semTrips(caso) ? 'Antes de gastar de novo, me mostra a sua roça' : 'Antes da próxima aplicação, me mostra a sua roça'}</h1>
+            <p>Seu caso já está escrito. É só enviar:</p>
             <blockquote className={css.mensagem}>{mensagem}</blockquote>
             <a className={css.botao} href={`https://wa.me/${whatsapp}?text=${encodeURIComponent(mensagem)}`} onClick={() => medirUmaVez('whatsapp')}>
               Enviar no WhatsApp
