@@ -115,7 +115,6 @@ function medir(etapa: Etapa) {
   if (isTrackingDisabled()) return;
   const w = window as unknown as {
     va?: (tipo: string, dados: Record<string, string>) => void;
-    fbq?: (acao: string, evento: string, dados: object, opcoes: { eventID: string }) => void;
   };
   const path = `/quiz/${etapa}`;
   w.va?.('pageview', { route: path, path });
@@ -124,8 +123,15 @@ function medir(etapa: Etapa) {
   if (evento) naFila.push([...evento, id]);
   // O toque também vai pelo servidor, com o mesmo id, caso o WhatsApp abra antes de o pixel terminar.
   if ((etapa === 'whatsapp' || etapa === 'direto') && hasConsent('marketing')) navigator.sendBeacon('/api/quiz-contato', id);
-  // O pixel só existe depois do aceite de cookies e demora a carregar. Até lá, o evento espera na página.
-  if (w.fbq) for (const [acao, nome, eventID] of naFila.splice(0)) w.fbq(acao, nome, {}, { eventID });
+  esvaziarFila();
+}
+
+/** O pixel só existe depois do aceite de cookies e demora a carregar. Até lá, o evento espera na página. */
+function esvaziarFila() {
+  const { fbq } = window as unknown as { fbq?: (acao: string, evento: string, dados: object, opcoes: { eventID: string }) => void };
+  if (!hasConsent('marketing')) return false;
+  if (fbq) for (const [acao, nome, eventID] of naFila.splice(0)) fbq(acao, nome, {}, { eventID });
+  return !!fbq;
 }
 
 export default function Quiz({ codigo: entrada, fontClass, whatsapp, previa }: { codigo: string; fontClass: string; whatsapp: string; previa: boolean }) {
@@ -164,6 +170,19 @@ export default function Quiz({ codigo: entrada, fontClass, whatsapp, previa }: {
   // Código do anúncio para a mensagem de quem prefere chamar direto.
   const [anuncio, setAnuncio] = useState('');
   useEffect(() => setAnuncio(codigoDoAnuncio()), []);
+
+  // Aceitou os cookies: manda o que estava esperando assim que o pixel carregar, sem depender do próximo toque.
+  useEffect(() => {
+    let relogio = 0;
+    const aoDecidir = () => {
+      window.clearInterval(relogio);
+      if (!hasConsent('marketing')) return;
+      let vezes = 0;
+      relogio = window.setInterval(() => { if (esvaziarFila() || ++vezes > 60) window.clearInterval(relogio); }, 500);
+    };
+    window.addEventListener('consent-changed', aoDecidir);
+    return () => { window.clearInterval(relogio); window.removeEventListener('consent-changed', aoDecidir); };
+  }, []);
 
   // Separa quem abriu sem querer de quem olhou e não quis: 3 e 10 segundos com a página à vista, e o primeiro toque.
   useEffect(() => {
