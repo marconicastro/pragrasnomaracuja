@@ -221,3 +221,29 @@ export const paginasGuia = [
   { src: '/guia/pagina-29.webp', mini: '/quiz/guia-29-mini.webp', alt: 'Página 29 do guia: plano de ação de quatro semanas', titulo: 'O plano de 4 semanas' },
   { src: '/guia/pagina-31.webp', mini: '/quiz/guia-31-mini.webp', alt: 'Página 31 do guia: ficha da visita e lista do que conferir antes e depois de aplicar', titulo: 'A ficha para levar na roça' },
 ];
+
+// Primeira tela: repete a foto ou a frase do anúncio que trouxe a pessoa, e o primeiro toque já é uma resposta.
+// A chave é o código do anúncio (F1, F4, V1...). Sem código, usa a "padrao".
+// "marca" já deixa marcado na pergunta seguinte o que a pessoa disse aqui.
+type Resposta = { texto: string; marca?: string };
+export type Abertura = { linhas: string[]; destaque: number; pergunta: string; foto: Foto; capa?: boolean; respostas: Resposta[] };
+const outro: Resposta = { texto: 'Meu problema é outro', marca: 'outro' };
+const padrao: Abertura = {
+  linhas: ['Produtor, para', 'de gastar', 'dinheiro à toa', 'com o trips'], destaque: 2,
+  pergunta: 'Tem trips na sua roça de maracujá hoje?', foto: fotos.lavoura, capa: true,
+  respostas: [{ texto: 'Tem, sim' }, { texto: 'Não sei dizer' }, outro],
+};
+export const aberturas: Record<string, Abertura> = {
+  padrao,
+  F4: {
+    linhas: ['Esses risquinhos', 'são trips'], destaque: 1,
+    pergunta: 'Tem isso no seu maracujá?', foto: fotos.tripsNoFruto,
+    respostas: [{ texto: 'Tem, sim' }, { texto: 'Não sei dizer' }, outro],
+  },
+  // Causa não confirmada nesta foto: não chamar de trips.
+  F1: {
+    linhas: ['Ponteira travada', 'assim?'], destaque: 0,
+    pergunta: 'A sua roça de maracujá está desse jeito?', foto: fotos.ponteiraGrande,
+    respostas: [{ texto: 'Está assim', marca: 'ponteira' }, { texto: 'Está começando', marca: 'ponteira' }, outro],
+  },
+};

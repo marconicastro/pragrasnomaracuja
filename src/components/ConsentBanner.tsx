@@ -14,6 +14,7 @@ import { hasConsent, saveConsent } from '@/lib/advancedDataPersistence';
 export default function ConsentBanner() {
   const [show, setShow] = useState(false);
   const noQuiz = usePathname() === '/quiz';
+  const [comecou, setComecou] = useState(false);
   const faixa = useRef<HTMLDivElement>(null);
   
   useEffect(() => {
@@ -25,16 +26,24 @@ export default function ConsentBanner() {
     }
   }, []);
   
+  // No quiz, o aviso espera a primeira resposta, para não disputar a tela com ela. Nada é gravado antes do aceite.
+  useEffect(() => {
+    const liberar = () => setComecou(true);
+    window.addEventListener('quiz-comecou', liberar);
+    return () => window.removeEventListener('quiz-comecou', liberar);
+  }, []);
+  const visivel = show && (!noQuiz || comecou);
+
   // Informa a altura do aviso ao quiz, para o botão fixo ficar logo acima dele.
   useEffect(() => {
-    if (!show || !noQuiz || !faixa.current) return;
+    if (!visivel || !noQuiz || !faixa.current) return;
     const raiz = document.documentElement;
     const medir = () => raiz.style.setProperty('--aviso', `${faixa.current?.offsetHeight ?? 0}px`);
     const olho = new ResizeObserver(medir);
     olho.observe(faixa.current);
     medir();
     return () => { olho.disconnect(); raiz.style.removeProperty('--aviso'); };
-  }, [show, noQuiz]);
+  }, [visivel, noQuiz]);
   
   const handleAccept = () => {
     saveConsent(true, true);
@@ -46,7 +55,7 @@ export default function ConsentBanner() {
     setShow(false);
   };
   
-  if (!show) return null;
+  if (!visivel) return null;
   
   return (
     <div ref={faixa} className={`fixed bottom-0 left-0 right-0 bg-gray-900 text-white z-50 shadow-2xl ${noQuiz ? 'px-4 py-2' : 'p-4 sm:p-6'}`}>

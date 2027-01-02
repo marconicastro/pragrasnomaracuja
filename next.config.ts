@@ -22,6 +22,14 @@ const nextConfig: NextConfig = {
   compress: true,
   poweredByHeader: false,
   
+  // Abertura do quiz conforme o anúncio (utm_content). As páginas já vêm prontas: ver src/app/quiz/abertura.
+  async rewrites() {
+    const abertura = (codigo: string, utm: string) => ({
+      source: '/quiz', has: [{ type: 'query' as const, key: 'utm_content', value: utm }], destination: `/quiz/abertura/${codigo}`,
+    });
+    return { beforeFiles: [abertura('F4', 'img0?4_.*'), abertura('F1', 'img0?1_.*')], afterFiles: [], fallback: [] };
+  },
+
   // 🚀 Caching Headers
   async headers() {
     return [

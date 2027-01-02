@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { hasConsent } from '@/lib/advancedDataPersistence';
 import Vendedor from '@/components/Vendedor';
-import { fases, fotos, paginasGuia, passosConsultoria, passosManejo, passosTeste, perguntas, sadiaVirose, video, type Foto, type Opcao, type Pergunta } from '@/content/quiz';
+import { aberturas, fases, fotos, paginasGuia, passosConsultoria, passosManejo, passosTeste, perguntas, sadiaVirose, video, type Foto, type Opcao, type Pergunta } from '@/content/quiz';
 import { isTrackingDisabled } from '@/lib/trackingGuard';
 import css from './quiz.module.css';
 
@@ -100,15 +100,17 @@ function codigoDoAnuncio() {
 }
 
 // Nomes próprios no começo e no fim: o "Lead" do pixel já é da página de vendas.
-const EVENTOS_META: Partial<Record<Tela | 'whatsapp', [string, string]>> = {
+type Etapa = Tela | 'whatsapp' | 'direto' | 'ficou-3s' | 'ficou-10s' | 'encostou';
+const EVENTOS_META: Partial<Record<Etapa, [string, string]>> = {
   sinais: ['trackCustom', 'QuizComecou'],
   fim: ['trackCustom', 'QuizTerminou'],
   whatsapp: ['track', 'Contact'],
+  direto: ['track', 'Contact'],
 };
 const naFila: [string, string, string][] = [];
 
 /** Conta por onde a pessoa passou, sem cookies (Vercel Web Analytics), e avisa a Meta das etapas acima. Não envia as respostas. */
-function medir(etapa: Tela | 'whatsapp') {
+function medir(etapa: Etapa) {
   if (isTrackingDisabled()) return;
   const w = window as unknown as {
     va?: (tipo: string, dados: Record<string, string>) => void;
@@ -120,12 +122,12 @@ function medir(etapa: Tela | 'whatsapp') {
   const id = `quiz_${etapa}_${Date.now()}_${Math.random().toString(36).slice(2, 12)}`;
   if (evento) naFila.push([...evento, id]);
   // O toque também vai pelo servidor, com o mesmo id, caso o WhatsApp abra antes de o pixel terminar.
-  if (etapa === 'whatsapp' && hasConsent('marketing')) navigator.sendBeacon('/api/quiz-contato', id);
+  if ((etapa === 'whatsapp' || etapa === 'direto') && hasConsent('marketing')) navigator.sendBeacon('/api/quiz-contato', id);
   // O pixel só existe depois do aceite de cookies e demora a carregar. Até lá, o evento espera na página.
   if (w.fbq) for (const [acao, nome, eventID] of naFila.splice(0)) w.fbq(acao, nome, {}, { eventID });
 }
 
-export default function Quiz({ fontClass, whatsapp, previa }: { fontClass: string; whatsapp: string; previa: boolean }) {
+export default function Quiz({ codigo: entrada, fontClass, whatsapp, previa }: { codigo: string; fontClass: string; whatsapp: string; previa: boolean }) {
   const [pedida, setPedida] = useState<Tela>('ini');
   const [caso, setCaso] = useState<Caso>({ r: {}, seguir: false });
   const [aplicacao, setAplicacao] = useState<0 | 1 | 2>(0);
@@ -135,7 +137,7 @@ export default function Quiz({ fontClass, whatsapp, previa }: { fontClass: strin
   const passo = useRef(0);
   const pausa = useRef(0);
 
-  const medirUmaVez = useCallback((etapa: Tela | 'whatsapp') => {
+  const medirUmaVez = useCallback((etapa: Etapa) => {
     if (medidas.current.has(etapa)) return;
     medidas.current.add(etapa);
     medir(etapa);
@@ -158,10 +160,27 @@ export default function Quiz({ fontClass, whatsapp, previa }: { fontClass: strin
     return () => window.removeEventListener('popstate', aoVoltar);
   }, []);
 
+  // Código do anúncio para a mensagem de quem prefere chamar direto.
+  const [anuncio, setAnuncio] = useState('');
+  useEffect(() => setAnuncio(codigoDoAnuncio()), []);
+
+  // Separa quem abriu sem querer de quem olhou e não quis: 3 e 10 segundos com a página à vista, e o primeiro toque.
+  useEffect(() => {
+    const olhou = (e: Etapa) => () => { if (document.visibilityState === 'visible') medirUmaVez(e); };
+    const t3 = window.setTimeout(olhou('ficou-3s'), 3000);
+    const t10 = window.setTimeout(olhou('ficou-10s'), 10000);
+    const encostou = () => medirUmaVez('encostou');
+    window.addEventListener('pointerdown', encostou, { once: true });
+    return () => { window.clearTimeout(t3); window.clearTimeout(t10); window.removeEventListener('pointerdown', encostou); };
+  }, [medirUmaVez]);
+
   const tela: Tela = alcancavel(pedida, caso) ? pedida : 'ini';
 
   useEffect(() => {
-    if (tela !== 'ini') titulo.current?.focus({ preventScroll: true });
+    if (tela === 'ini') return;
+    titulo.current?.focus({ preventScroll: true });
+    // O aviso de cookies só aparece daqui em diante. Antes dele, nenhum cookie é usado.
+    window.dispatchEvent(new Event('quiz-comecou'));
   }, [tela]);
 
   const avancar = (c: Caso = caso) => {
@@ -202,6 +221,7 @@ export default function Quiz({ fontClass, whatsapp, previa }: { fontClass: strin
   const bloco = BLOCOS.findIndex((b) => b.telas.includes(tela));
   const codigo = tela === 'fim' ? codigoDoAnuncio() : '';
   const mensagem = tela === 'fim' ? montarMensagem(caso) + (codigo && `\nRef: ${codigo}`) : '';
+  const abertura = aberturas[entrada];
   const comVideo = !!video.src && !semTrips(caso);
   const h1 = { ref: titulo, tabIndex: -1 };
   const continuar = (texto = 'Continuar') => (
@@ -233,18 +253,22 @@ export default function Quiz({ fontClass, whatsapp, previa }: { fontClass: strin
       <main key={tela} className={`${css.tela} ${voltando ? css.volta : css.vai} ${tela === 'ini' ? css.inicio : ''}`}>
         {tela === 'ini' && (
           <>
-            <div className={css.ceu}><Movimento foto={fotos.lavoura} depois /></div>
+            <div className={`${css.ceu} ${abertura.capa ? '' : css.perto}`}><Movimento key={abertura.foto.src} foto={abertura.foto} depois /></div>
             <div className={css.chamada}>
-              <h1 {...h1} aria-label="Produtor, para de gastar dinheiro à toa com o trips">
-                {['Produtor, para', 'de gastar', 'dinheiro à toa', 'com o trips'].map((linha) => <span key={linha} aria-hidden="true">{linha}</span>)}
+              <h1 {...h1} aria-label={abertura.linhas.join(' ')}>
+                {abertura.linhas.map((linha, i) => <span key={linha} className={i === abertura.destaque ? css.destaque : undefined} aria-hidden="true">{linha}</span>)}
               </h1>
               <div>
-                <div className={css.comCapa}>
-                  <Figura src={fotos.guia.src} alt={fotos.guia.alt} />
-                  <p>Você compra o mais caro, aplica, e com três dias o bicho tá lá de novo. Me conta o que você vê na roça, e <b>a gente conversa no WhatsApp</b>.</p>
+                <div className={abertura.capa ? css.comCapa : undefined}>
+                  {abertura.capa && <Figura src={fotos.guia.src} alt={fotos.guia.alt} />}
+                  <h2>{abertura.pergunta}</h2>
                 </div>
-                <p className={css.nota}>Augusto, técnico agropecuário. Leva 3 minutos.</p>
-                {continuar('Começar')}
+                <div className={css.respostas}>
+                  {abertura.respostas.map((o) => (
+                    <button key={o.texto} type="button" onClick={() => avancar(o.marca ? { ...caso, r: { ...caso.r, sinais: [o.marca] } } : caso)}>{o.texto}</button>
+                  ))}
+                </div>
+                <p className={css.nota}>Eu sou o Augusto, técnico agropecuário. Responda e a gente conversa no WhatsApp. Se preferir, <a className={css.link} href={`https://wa.me/${whatsapp}?text=${encodeURIComponent(`Oi, Augusto! Vi o seu anúncio e quero falar sobre o meu maracujá.${anuncio && `\nRef: ${anuncio}`}`)}`} onClick={() => medirUmaVez('direto')}>chame direto</a>.</p>
               </div>
             </div>
           </>
@@ -491,6 +515,7 @@ function Movimento({ foto, depois }: { foto: Foto; depois?: boolean }) {
     if (document.readyState === 'complete') agendar(); else window.addEventListener('load', agendar, { once: true });
     return () => { window.clearTimeout(espera); window.removeEventListener('load', agendar); };
   }, [depois]);
+  if (!foto.video) return <Figura src={foto.src} alt={foto.alt} />;
   return <video ref={ref} src={foto.video} poster={foto.src} aria-label={foto.alt} muted loop playsInline preload="none" />;
 }
 
