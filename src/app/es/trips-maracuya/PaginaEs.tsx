@@ -103,7 +103,7 @@ export default function PaginaEs() {
       </nav>
 
       <Historia historia={c.historia} aviso={c.aviso}>
-        <header id="topo" className={s.topo}>
+        <header id="topo" className={s.topo} style={{ paddingBottom: "calc(24px + var(--aviso, 0px))" }}>
           <h1 aria-label="Productor, deje de botar la plata con el trips">
             {['Productor,', 'deje de botar', 'la plata', 'con el trips'].map((linha, l) => (
               <span key={linha} className={l === 2 ? s.sol : ''} style={ordem(l)} aria-hidden="true">{linha}</span>
@@ -115,8 +115,8 @@ export default function PaginaEs() {
             {boton}
             <ul className={s.provas}>
               <li>PDF, 36 páginas</li>
-              <li>Se lee en el celular</li>
-              <li>Garantía de 30 días</li>
+              <li>En el celular</li>
+              <li>30 días de garantía</li>
             </ul>
           </div>
         </header>
