@@ -95,12 +95,13 @@ function montarMensagem(c: Caso) {
 function codigoDoAnuncio() {
   const anuncio = new URLSearchParams(window.location.search).get('utm_content') ?? '';
   if (anuncio === 'video_dinheiro_a_toa') return 'V1';
+  if (anuncio === 'video_besta') return 'V2';
   const imagem = anuncio.match(/^img0?(\d+)_/);
   return imagem ? `F${imagem[1]}` : '';
 }
 
 // Nomes próprios no começo e no fim: o "Lead" do pixel já é da página de vendas.
-type Etapa = Tela | 'whatsapp' | 'direto' | 'ficou-3s' | 'ficou-10s' | 'encostou';
+type Etapa = Tela | 'whatsapp' | 'direto' | 'ficou-3s' | 'ficou-10s' | 'encostou' | 'erro';
 const EVENTOS_META: Partial<Record<Etapa, [string, string]>> = {
   sinais: ['trackCustom', 'QuizComecou'],
   fim: ['trackCustom', 'QuizTerminou'],
@@ -171,7 +172,10 @@ export default function Quiz({ codigo: entrada, fontClass, whatsapp, previa }: {
     const t10 = window.setTimeout(olhou('ficou-10s'), 10000);
     const encostou = () => medirUmaVez('encostou');
     window.addEventListener('pointerdown', encostou, { once: true });
-    return () => { window.clearTimeout(t3); window.clearTimeout(t10); window.removeEventListener('pointerdown', encostou); };
+    // Erro do próprio site, por aparelho: mostra se a página trava em algum celular. Erros do app que abriu a página não contam.
+    const falhou = (e: ErrorEvent) => { if (e.filename?.includes('/_next/')) medirUmaVez('erro'); };
+    window.addEventListener('error', falhou);
+    return () => { window.clearTimeout(t3); window.clearTimeout(t10); window.removeEventListener('pointerdown', encostou); window.removeEventListener('error', falhou); };
   }, [medirUmaVez]);
 
   const tela: Tela = alcancavel(pedida, caso) ? pedida : 'ini';
