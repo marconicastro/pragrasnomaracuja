@@ -1,0 +1,75 @@
+.pagina{--noite:#1c0b2e;--polpa:#ffc42e;--claro:#fbf3ff;--d:230vmax;--cx:58vw;--cy:57lvh;background:var(--noite);color:var(--claro);font-family:var(--x),system-ui,sans-serif;overflow-x:clip}
+.mergulho{display:grid;height:520svh;view-timeline:--m}
+.palco,.texto{grid-area:1/1}
+.palco{position:sticky;top:0;height:100lvh;overflow:hidden;contain:strict;background:radial-gradient(90vmax 60vmax at 58% 60%,#4a1f74,var(--noite) 70%)}
+.lente{position:absolute;width:var(--d);height:var(--d);left:calc(var(--cx) - var(--d)/2);top:calc(var(--cy) - var(--d)/2);border-radius:50%;overflow:hidden;transform:scale(.2)}
+.inv{position:absolute;width:100vw;height:100lvh;left:calc(var(--d)/2 - var(--cx));top:calc(var(--d)/2 - var(--cy));transform-origin:var(--cx) var(--cy);transform:scale(5)}
+.foto{position:absolute;inset:0}
+.foto :is(img,video){position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.l1 .foto :is(img,video){object-position:62% 100%}
+.l2,.aro2{--cx:62vw;--cy:33lvh}.l2 .foto img{object-position:33% 40%}
+.l3,.aro3{--cx:55vw;--cy:60lvh}.l3 .foto img{object-position:60% 70%}
+.l2,.l3{transform:scale(.012);opacity:0}
+.aro{position:absolute;width:51.5vmax;height:51.5vmax;left:calc(var(--cx) - 25.75vmax);top:calc(var(--cy) - 25.75vmax);fill:none}
+.aro circle{stroke:var(--polpa);stroke-width:1}
+.aro circle:first-of-type{stroke:#0f0519;stroke-width:10.4}
+.aro text{fill:var(--polpa);font:600 7px var(--x);letter-spacing:.06em}
+.aro2,.aro3{opacity:0}
+
+.texto{position:relative}
+.texto h1,.texto h2{font-family:var(--t),Georgia,serif;font-weight:400;letter-spacing:-.02em;text-wrap:balance}
+.abre{height:100svh;min-height:600px;display:flex;flex-direction:column;justify-content:space-between;padding:26px 20px 22px}
+.texto h1{font-size:clamp(38px,min(11.6vw,6.6svh),60px);line-height:1;max-width:9.5em}
+.texto em{font-style:normal;color:var(--polpa)}
+.pe{display:grid;grid-template-columns:118px 1fr;gap:16px;align-items:end}
+.pe img{width:138px;max-width:none;height:auto;margin-left:-10px;rotate:-5deg}
+.pe p{font-size:18px;line-height:1.35;font-weight:600;margin-bottom:10px;padding:10px 12px;border-radius:14px;background:#1c0b2ee6}
+.pe a{display:grid;place-items:center;text-align:center;min-height:66px;padding:10px 16px;border-radius:14px;background:var(--polpa);color:#26103d;font-weight:800;font-size:19px;line-height:1.15}
+.texto section{position:absolute;left:0;right:0;padding:120px 20px 110px;background:linear-gradient(#1c0b2e00,#1c0b2ed1 28%,#1c0b2ed1 70%,#1c0b2e00)}
+.texto section:nth-of-type(1){top:178svh}
+.texto section:nth-of-type(2){top:358svh}
+.texto h2{font-size:clamp(38px,11vw,58px);line-height:1.02}
+.texto section p{font-size:21px;line-height:1.4;margin-top:16px;max-width:30ch}
+.texto small{display:inline-block;margin-top:16px;padding:8px 14px;border-radius:8px;background:var(--claro);color:#26103d;font-size:15px;font-weight:650}
+.fim{position:relative;padding:60px 20px 120px;font-size:18px;text-align:center}
+
+@media(min-width:900px){
+.l1 .foto :is(img,video){object-position:50% 48%}.texto h1{position:relative;z-index:1}
+.pagina{--cx:72vw;--cy:50vh}
+.abre{padding:7vh 6vw 7vh}
+.texto h1{font-size:clamp(60px,6.6vw,118px);max-width:7.4em}
+.pe{grid-template-columns:190px 380px;gap:34px}.pe img{width:210px}.pe p{font-size:22px}
+.l2,.aro2{--cx:66vw;--cy:44vh}.l3,.aro3{--cx:60vw;--cy:60vh}
+.texto section{padding:180px 6vw;background:linear-gradient(90deg,#1c0b2ed9,#1c0b2e00 60%);mask:linear-gradient(#0000,#000 30%,#000 70%,#0000)}
+.texto h2{font-size:clamp(56px,6vw,104px);max-width:9em}.texto section p{font-size:26px}
+}
+
+@supports((animation-timeline:scroll()) and (animation-range:0% 100%)){
+.lente,.inv,.foto,.aro,.aro text{animation:linear both;animation-timeline:--m}
+/* primeira lente: da página para dentro da lavoura */
+.l1{animation-name:a-abre;animation-range:contain 0% contain 27%}
+.l1 .inv{animation-name:a-abre-inv;animation-range:contain 0% contain 27%}
+.l1 .foto{transform-origin:62vw 88lvh;animation-name:perto;animation-range:contain 0% contain 72%;--ate:2.1}
+.aro1{animation-name:a-abre-aro;animation-range:contain 0% contain 27%}
+/* segunda: da lavoura para a ponteira */
+.l2{animation-name:a-fura,acende;animation-range:contain 42% contain 70%,contain 41% contain 43%}
+.l2 .inv{animation-name:a-fura-inv;animation-range:contain 42% contain 70%}
+.l2 .foto{transform-origin:55vw 60lvh;animation-name:perto;animation-range:contain 42% contain 100%;--ate:1.5}
+.aro2{animation-name:a-fura-aro,acende;animation-range:contain 42% contain 70%,contain 40% contain 43%}
+/* terceira: começa a abrir no botão */
+.l3{animation-name:a-fura,acende;animation-range:contain 86% contain 106%,contain 85% contain 87%}
+.l3 .inv{animation-name:a-fura-inv;animation-range:contain 86% contain 106%}
+.l3 .foto{animation-name:none}
+.aro3{animation-name:a-fura-aro,acende;animation-range:contain 86% contain 106%,contain 85% contain 87%}
+.aro text{transform-origin:100px 100px;animation-name:foca;animation-range:contain 0% contain 100%}
+}
+@keyframes perto{from{transform:scale(1)}to{transform:scale(var(--ate))}}
+@keyframes acende{from{opacity:0}to{opacity:1}}
+@keyframes foca{to{transform:rotate(320deg)}}
+/* Gerados: a lente cresce em ritmo constante, como zoom de câmera, e a foto de dentro recebe o inverso. */
+@keyframes a-abre{0.00%{transform:scale(0.20000)}7.14%{transform:scale(0.22437)}14.29%{transform:scale(0.25170)}21.43%{transform:scale(0.28236)}28.57%{transform:scale(0.31676)}35.71%{transform:scale(0.35535)}42.86%{transform:scale(0.39865)}50.00%{transform:scale(0.44721)}57.14%{transform:scale(0.50170)}64.29%{transform:scale(0.56282)}71.43%{transform:scale(0.63139)}78.57%{transform:scale(0.70831)}85.71%{transform:scale(0.79460)}92.86%{transform:scale(0.89140)}100.00%{transform:scale(1.00000)}}
+@keyframes a-abre-inv{0.00%{transform:scale(5.00000)}7.14%{transform:scale(4.45701)}14.29%{transform:scale(3.97299)}21.43%{transform:scale(3.54153)}28.57%{transform:scale(3.15693)}35.71%{transform:scale(2.81409)}42.86%{transform:scale(2.50848)}50.00%{transform:scale(2.23607)}57.14%{transform:scale(1.99324)}64.29%{transform:scale(1.77677)}71.43%{transform:scale(1.58382)}78.57%{transform:scale(1.41182)}85.71%{transform:scale(1.25850)}92.86%{transform:scale(1.12183)}100.00%{transform:scale(1.00000)}}
+@keyframes a-abre-aro{0.00%{transform:scale(1.00000)}7.14%{transform:scale(1.12183)}14.29%{transform:scale(1.25850)}21.43%{transform:scale(1.41182)}28.57%{transform:scale(1.58382)}35.71%{transform:scale(1.77677)}42.86%{transform:scale(1.99324)}50.00%{transform:scale(2.23607)}57.14%{transform:scale(2.50848)}64.29%{transform:scale(2.81409)}71.43%{transform:scale(3.15693)}78.57%{transform:scale(3.54153)}85.71%{transform:scale(3.97299)}92.86%{transform:scale(4.45701)}100.00%{transform:scale(5.00000)}}
+@keyframes a-fura{0.00%{transform:scale(0.01200)}3.12%{transform:scale(0.01378)}6.25%{transform:scale(0.01582)}9.38%{transform:scale(0.01817)}12.50%{transform:scale(0.02086)}15.62%{transform:scale(0.02395)}18.75%{transform:scale(0.02750)}21.88%{transform:scale(0.03158)}25.00%{transform:scale(0.03626)}28.12%{transform:scale(0.04163)}31.25%{transform:scale(0.04780)}34.38%{transform:scale(0.05489)}37.50%{transform:scale(0.06302)}40.62%{transform:scale(0.07236)}43.75%{transform:scale(0.08309)}46.88%{transform:scale(0.09540)}50.00%{transform:scale(0.10954)}53.12%{transform:scale(0.12578)}56.25%{transform:scale(0.14442)}59.38%{transform:scale(0.16583)}62.50%{transform:scale(0.19041)}65.62%{transform:scale(0.21863)}68.75%{transform:scale(0.25104)}71.88%{transform:scale(0.28825)}75.00%{transform:scale(0.33098)}78.12%{transform:scale(0.38003)}81.25%{transform:scale(0.43636)}84.38%{transform:scale(0.50104)}87.50%{transform:scale(0.57530)}90.62%{transform:scale(0.66058)}93.75%{transform:scale(0.75849)}96.88%{transform:scale(0.87091)}100.00%{transform:scale(1.00000)}}
+@keyframes a-fura-inv{0.00%{transform:scale(83.33333)}3.12%{transform:scale(72.57602)}6.25%{transform:scale(63.20735)}9.38%{transform:scale(55.04806)}12.50%{transform:scale(47.94203)}15.62%{transform:scale(41.75330)}18.75%{transform:scale(36.36346)}21.88%{transform:scale(31.66939)}25.00%{transform:scale(27.58126)}28.12%{transform:scale(24.02086)}31.25%{transform:scale(20.92006)}34.38%{transform:scale(18.21954)}37.50%{transform:scale(15.86762)}40.62%{transform:scale(13.81930)}43.75%{transform:scale(12.03540)}46.88%{transform:scale(10.48178)}50.00%{transform:scale(9.12871)}53.12%{transform:scale(7.95031)}56.25%{transform:scale(6.92402)}59.38%{transform:scale(6.03021)}62.50%{transform:scale(5.25179)}65.62%{transform:scale(4.57385)}68.75%{transform:scale(3.98342)}71.88%{transform:scale(3.46921)}75.00%{transform:scale(3.02138)}78.12%{transform:scale(2.63135)}81.25%{transform:scale(2.29168)}84.38%{transform:scale(1.99585)}87.50%{transform:scale(1.73821)}90.62%{transform:scale(1.51383)}93.75%{transform:scale(1.31841)}96.88%{transform:scale(1.14822)}100.00%{transform:scale(1.00000)}}
+@keyframes a-fura-aro{0.00%{transform:scale(0.06000)}3.12%{transform:scale(0.06889)}6.25%{transform:scale(0.07910)}9.38%{transform:scale(0.09083)}12.50%{transform:scale(0.10429)}15.62%{transform:scale(0.11975)}18.75%{transform:scale(0.13750)}21.88%{transform:scale(0.15788)}25.00%{transform:scale(0.18128)}28.12%{transform:scale(0.20815)}31.25%{transform:scale(0.23901)}34.38%{transform:scale(0.27443)}37.50%{transform:scale(0.31511)}40.62%{transform:scale(0.36181)}43.75%{transform:scale(0.41544)}46.88%{transform:scale(0.47702)}50.00%{transform:scale(0.54772)}53.12%{transform:scale(0.62891)}56.25%{transform:scale(0.72212)}59.38%{transform:scale(0.82916)}62.50%{transform:scale(0.95206)}65.62%{transform:scale(1.09317)}68.75%{transform:scale(1.25520)}71.88%{transform:scale(1.44125)}75.00%{transform:scale(1.65488)}78.12%{transform:scale(1.90016)}81.25%{transform:scale(2.18181)}84.38%{transform:scale(2.50520)}87.50%{transform:scale(2.87652)}90.62%{transform:scale(3.30288)}93.75%{transform:scale(3.79244)}96.88%{transform:scale(4.35456)}100.00%{transform:scale(5.00000)}}
