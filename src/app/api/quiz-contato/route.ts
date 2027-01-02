@@ -3,6 +3,7 @@ import { NextRequest, NextResponse } from 'next/server';
 /**
  * Repete para a Meta, pelo servidor, o "Contact" que o pixel manda no toque do WhatsApp.
  * O event_id é o mesmo do pixel, para a Meta não contar duas vezes. Não recebe respostas do quiz.
+ * Serve ao quiz e à página /guia-trips.
  * O navegador só chama esta rota depois do aceite de cookies.
  */
 export async function POST(req: NextRequest) {
@@ -13,7 +14,7 @@ export async function POST(req: NextRequest) {
 
   const origem = req.headers.get('origin');
   const id = (await req.text()).slice(0, 80);
-  if (!origem || !URL.canParse(origem) || new URL(origem).host !== req.headers.get('host') || !/^quiz_whatsapp_\d{13}_[a-z0-9]{1,10}$/.test(id)) {
+  if (!origem || !URL.canParse(origem) || new URL(origem).host !== req.headers.get('host') || !/^(quiz_whatsapp|quiz_direto|pagina_whatsapp)_\d{13}_[a-z0-9]{1,10}$/.test(id)) {
     return new NextResponse(null, { status: 400 });
   }
 

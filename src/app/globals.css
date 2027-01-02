@@ -137,3 +137,7 @@ img {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Barra de compra do celular: entra de baixo */
+.barra-compra { animation: barra-entra .35s ease-out; }
+@keyframes barra-entra { from { transform: translateY(100%); } }
