@@ -4,6 +4,8 @@ import React, { useState, useEffect, useRef } from 'react';
 import { preco } from '@/content/pagina-longa';
 import PaginaVenda from '@/components/venda/PaginaVenda';
 import LinkWhatsapp from '@/components/venda/LinkWhatsapp';
+import { contarEtapa } from '@/components/venda/contar';
+import { hasConsent } from '@/lib/advancedDataPersistence';
 import PreCheckoutModal from '@/components/PreCheckoutModal';
 import { isTrackingDisabled } from '@/lib/trackingGuard';
 import { saveUserData, getPersistedUserData } from '@/lib/userDataPersistence';
@@ -224,9 +226,18 @@ export default function Pagina() {
     return () => observer.disconnect();
   }, []);
 
+  // Etapas sem cookies: mostram onde a pessoa para, mesmo quando ela recusa ou ignora o aviso.
+  useEffect(() => {
+    const respondeu = () => contarEtapa(hasConsent('marketing') ? 'aceitou-cookies' : 'recusou-cookies');
+    const t = window.setTimeout(() => { if (document.visibilityState === 'visible') contarEtapa('ficou-10s'); }, 10000);
+    window.addEventListener('consent-changed', respondeu);
+    return () => { window.clearTimeout(t); window.removeEventListener('consent-changed', respondeu); };
+  }, []);
+
   // Função para abrir o modal de pré-checkout
   const openPreCheckoutModal = (event: React.MouseEvent) => {
     event.preventDefault();
+    contarEtapa('comprar');
     setIsPreCheckoutModalOpen(true);
   };
 
@@ -484,6 +495,17 @@ export default function Pagina() {
       if (utms.lastTouch.fb_placement) checkoutUrl.searchParams.set('fb_placement', utms.lastTouch.fb_placement);
     }
     
+    // Sem cookies aceitos nada fica guardado: repassa só o nome da campanha que já está no endereço (sem fbclid).
+    const noEndereco = new URLSearchParams(window.location.search);
+    for (const k of ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content']) {
+      const v = noEndereco.get(k);
+      if (v && !checkoutUrl.searchParams.has(k)) checkoutUrl.searchParams.set(k, v);
+    }
+    if (!checkoutUrl.searchParams.has('utm_source')) {
+      checkoutUrl.searchParams.set('utm_source', 'site');
+      checkoutUrl.searchParams.set('utm_content', 'guia-trips');
+    }
+
     // ===== 5. UX FLOW (redirecionar após pagamento) =====
     checkoutUrl.searchParams.set('success_url', 'https://www.maracujazeropragas.com/obrigado');
     
@@ -501,10 +523,12 @@ export default function Pagina() {
     
     // Fechar modal e redirecionar
     setIsPreCheckoutModalOpen(false);
+    contarEtapa('foi-pagar');
     window.location.href = finalUrlString;
   };
 
   const scrollToCheckout = async () => {
+    contarEtapa('ver-oferta');
     // Disparar evento específico de CTA
     await trackCTAClickElite('Quero Economizar', {
       cta_type: 'main_checkout_scroll',

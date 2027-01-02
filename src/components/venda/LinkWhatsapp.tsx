@@ -2,7 +2,7 @@
 
 import React from 'react';
 import { hasConsent } from '@/lib/advancedDataPersistence';
-import { isTrackingDisabled } from '@/lib/trackingGuard';
+import { contarEtapa } from './contar';
 
 const numero = process.env.NEXT_PUBLIC_WHATSAPP;
 
@@ -14,18 +14,12 @@ function codigo() {
   return c ? `P-${c}` : 'P';
 }
 
-let contou = false;
-
 /** Um contato por visita: contagem sem cookies na Vercel e, só com cookies aceitos, "Contact" na Meta (navegador e servidor, mesmo id). */
 function contar() {
-  if (contou || isTrackingDisabled()) return;
-  contou = true;
+  if (!contarEtapa('whatsapp')) return;
   const w = window as unknown as {
-    va?: (tipo: string, dados: Record<string, string>) => void;
     fbq?: (acao: string, evento: string, dados: object, opcoes: { eventID: string }) => void;
   };
-  const path = '/guia-trips/whatsapp';
-  w.va?.('pageview', { route: path, path });
   if (!hasConsent('marketing')) return;
   const id = `pagina_whatsapp_${Date.now()}_${Math.random().toString(36).slice(2, 12)}`;
   navigator.sendBeacon('/api/quiz-contato', id);
