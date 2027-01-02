@@ -214,8 +214,8 @@ export function pushToDataLayer(eventData: DataLayerEvent, eventId?: string): vo
           action_source: eventDataWithMeta.action_source,
           user_data: eventDataWithMeta.user_data,
           custom_data: {
-            value: eventDataWithMeta.value,
-            currency: eventDataWithMeta.currency,
+            value: (eventDataWithMeta as any).value,
+            currency: (eventDataWithMeta as any).currency,
             content_ids: eventDataWithMeta.content_ids,
             num_items: eventDataWithMeta.num_items
           },

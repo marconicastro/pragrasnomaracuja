@@ -3,16 +3,16 @@ import { NextResponse } from "next/server";
 // Interface para dados do cliente
 interface ClientInfo {
   ip: string;
-  city: string;
-  region: string;
-  regionCode: string;
+  city: string | null;
+  region: string | null;
+  regionCode: string | null;
   country: string;
   countryCode: string;
-  postalCode: string;
-  timezone: string;
-  isp: string;
-  org: string;
-  as: string;
+  postalCode: string | null;
+  timezone: string | null;
+  isp: string | null;
+  org: string | null;
+  as: string | null;
   lat: number;
   lon: number;
 }

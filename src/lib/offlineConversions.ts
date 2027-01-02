@@ -13,7 +13,6 @@ import { validateFbc } from './utils/fbcValidator';
 import { 
   normalizeEmail,
   normalizeName,
-  normalizePhone,
   normalizeCity,
   normalizeState,
   normalizeZip,
@@ -178,7 +177,7 @@ export async function getUserDataByEmailOrPhone(
     const { PrismaClient } = await import('@prisma/client');
     const prisma = new PrismaClient();
     
-    let userData = null;
+    let userData: Awaited<ReturnType<typeof prisma.userTracking.findFirst>> = null;
     let matchedBy: 'email' | 'phone' | undefined;
     
     // 1. Busca por email
@@ -203,7 +202,7 @@ export async function getUserDataByEmailOrPhone(
       userData = allUsers.find(user => {
         if (!user.phone) return false;
         return normalizePhone(user.phone) === normalizedPhone;
-      });
+      }) ?? null;
       
       if (userData) {
         matchedBy = 'phone';
@@ -403,8 +402,9 @@ export async function sendOfflinePurchase(
     // +3.36% conversões adicionais! (CRÍTICO)
     client_ip_address?: string;
     client_user_agent?: string;
+    external_id?: string;
   }
-): Promise<{ success: boolean; error?: string }> {
+): Promise<{ success: boolean; error?: string; message?: string }> {
   
   try {
     // DEBUG: Ver exatamente o que recebemos do KV

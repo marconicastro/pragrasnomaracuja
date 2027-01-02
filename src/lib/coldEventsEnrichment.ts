@@ -484,7 +484,7 @@ export async function getEventQualityComparison(): Promise<{
       score: warm?.dataQualityScore || 0
     },
     improvement: warm 
-      ? `+${warm.dataQualityScore - cold.dataQualityScore} points after Lead`
+      ? `+${(warm.dataQualityScore || 0) - cold.dataQualityScore} points after Lead`
       : 'No warm data yet'
   };
 }

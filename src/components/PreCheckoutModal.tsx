@@ -129,7 +129,6 @@ export default function PreCheckoutModal({ isOpen, onClose, onSubmit }: PreCheck
             </Label>
             <Input
               id="precheckout_full_name"
-              name="precheckout_full_name"
               placeholder="Ex: João Silva"
               {...register('fullName')}
               className={`h-11 sm:h-12 text-base ${errors.fullName ? 'border-red-500' : ''}`}
@@ -150,7 +149,6 @@ export default function PreCheckoutModal({ isOpen, onClose, onSubmit }: PreCheck
             </Label>
             <Input
               id="precheckout_email"
-              name="precheckout_email"
               type="email"
               placeholder="seu@email.com"
               {...register('email')}
@@ -172,7 +170,6 @@ export default function PreCheckoutModal({ isOpen, onClose, onSubmit }: PreCheck
             </Label>
             <Input
               id="precheckout_phone"
-              name="precheckout_phone"
               placeholder="(11) 99999-9999"
               {...register('phone')}
               onChange={handlePhoneChange}

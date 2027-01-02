@@ -418,7 +418,7 @@ function convertEnrichedToGTMFormat(enriched: Record<string, any>): Partial<{
     converted.client_user_agent = navigator.userAgent;
   }
   
-  return Object.keys(converted).length > 0 ? converted : undefined;
+  return converted;
 }
 
 export async function trackPageViewElite(customParams: Record<string, any> = {}) {
