@@ -113,7 +113,7 @@ export const trayectoria = [
 export const preguntas = [
   { p: '¿Cómo recibo la guía?', r: 'Usted paga en Cakto, la plataforma de pago. Cuando el pago se confirma, le llega el acceso al correo que escribió en la compra. No se envía nada por correo físico.' },
   { p: '¿Con qué puedo pagar?', r: 'Depende de su país. En Colombia la plataforma ofrece tarjeta, PSE y Nequi, entre otros. Usted ve las opciones y el valor final antes de pagar.' },
-  { p: '¿Cuánto pago en mi moneda?', r: `El precio es ${preco}. En Colombia, Perú y otros países el pago muestra el valor convertido a su moneda. Si se suma algún impuesto o cargo, aparece ahí, antes de confirmar.` },
+  { p: '¿Cuánto pago en mi moneda?', r: `El precio es ${preco}, más US$ 0,99 de tarifa de servicio de Cakto. En Colombia, Perú y otros países el pago muestra el valor convertido a su moneda. Si se suma algún impuesto, aparece ahí, antes de confirmar. En el pago también se ofrecen otras guías: son opcionales.` },
   { p: '¿Puedo leerla en el celular?', r: 'Sí. Es un PDF de 36 páginas. Puede leerlo en la pantalla, descargarlo o imprimir las fichas.' },
   { p: '¿La guía acaba con el trips?', r: 'Ninguna guía puede prometer eso. Le enseña a reconocer la plaga, medirla y decidir mejor. El resultado depende del lote, del clima y del manejo.' },
   { p: 'El autor es de Brasil. ¿Me sirve en mi país?', r: 'El método sirve: buscar, contar, ubicar la fase y decidir. Lo que cambia es la especie y dónde mirar. Por eso esta edición trae lo publicado en Colombia sobre Neohydatothrips signifer, el trips citado en Huila y Valle del Cauca, que prefiere el cogollo. En otros países, confirme la especie con su asistente técnico.' },

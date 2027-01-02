@@ -222,7 +222,7 @@ export default function PaginaEs() {
             <div className={s.caixa} data-r="">
               {portada(s.capaOferta)}
               <p className={s.preco}>{c.preco}</p>
-              <p>Un solo pago. El valor en su moneda aparece antes de confirmar. Es un archivo PDF para leer en el celular, no llega un libro a su casa.</p>
+              <p>Un solo pago, más US$ 0,99 de tarifa de servicio de Cakto. El valor en su moneda aparece antes de confirmar. Es un archivo PDF para leer en el celular, no llega un libro a su casa.</p>
               <button type="button" id="boton-compra" className={s.botao} onClick={irPagar}>Comprar la guía<ArrowRight aria-hidden="true" /></button>
               <p className={`${s.miudo} ${s.seguro}`}><Lock aria-hidden="true" />Pago procesado por Cakto. El acceso llega al correo de la compra, después de la confirmación.</p>
             </div>
