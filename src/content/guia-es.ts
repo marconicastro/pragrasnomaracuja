@@ -13,8 +13,8 @@ export type TextosInterativos = {
 };
 
 // Preço sugerido, a confirmar. Mudou na Cakto, mude aqui: `valor` vai para a Meta.
-export const preco = 'US$\u00a09,90';
-export const valor = 9.9;
+export const preco = 'US$\u00a013,90';
+export const valor = 13.9;
 export const email = 'maracujalucrativo@gmail.com';
 export const capa = { src: '/es/portada-trips.webp', largura: 900, altura: 1254 };
 
