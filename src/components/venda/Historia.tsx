@@ -2,13 +2,13 @@
 
 import React, { useEffect, useRef, useState } from 'react';
 import Image from './Foto';
-import { historia } from '@/content/pagina-longa';
+import { historia as historiaPt, type Cena } from '@/content/pagina-longa';
 import s from './venda.module.css';
 
 // Um palco só, parado atrás do texto: as cenas se fundem e a câmera vai chegando perto
 // conforme o dedo rola. Onde o navegador tem animação ligada à rolagem (Chrome no Android),
 // tudo corre fora do JavaScript. Nos outros, a troca de cena é uma fusão simples.
-export default function Historia({ children }: { children: React.ReactNode }) {
+export default function Historia({ children, historia = historiaPt, aviso = 'Pode ser trips. Pode ser outra coisa.' }: { children: React.ReactNode; historia?: Cena[]; aviso?: string }) {
   const raiz = useRef<HTMLElement>(null);
   const [cena, setCena] = useState(0);
 
@@ -44,7 +44,7 @@ export default function Historia({ children }: { children: React.ReactNode }) {
             <div>
               {i === 0 ? <h2>{f.t}</h2> : <h3>{f.t}</h3>}
               <p>{f.d}</p>
-              {f.incerto && <small>Pode ser trips. Pode ser outra coisa.</small>}
+              {f.incerto && <small>{aviso}</small>}
             </div>
           </article>
         ))}

@@ -56,6 +56,8 @@ export interface CaktoWebhookPayload {
     baseAmount: number;
     discount?: string | null;
     amount: number;
+    /** Moeda em que o pedido foi pago: BRL, ou USD na venda para fora. */
+    currency?: string;
     fees: number;
     paymentMethod: string;
     paymentMethodName?: string;
@@ -79,6 +81,9 @@ export interface OfflinePurchaseData {
   phone?: string;
   value: number;
   currency: string;
+  /** Só usados na venda em dólar, que é de outro produto. */
+  productId?: string;
+  productName?: string;
   timestamp?: number;
 }
 
@@ -947,6 +952,12 @@ export async function sendPurchaseToGTM(
       
     }
     
+    // Venda para fora do Brasil (em dólar): outro produto, telefone já com DDI e país do comprador desconhecido.
+    const deFora = (purchaseData.currency || 'BRL') !== 'BRL';
+    const idProduto = (deFora && purchaseData.productId) || 'hacr962';
+    const nomeProduto = (deFora && purchaseData.productName) || 'Sistema 4 Fases - Ebook Trips';
+    const telefone = purchaseData.phone || userData.phone || '';
+
     // Preparar dados no formato DataLayer
     const eventData = {
       event: 'purchase',  // Nome específico para trigger 'ce - purchase' no GTM
@@ -955,37 +966,37 @@ export async function sendPurchaseToGTM(
         value: purchaseData.value,
         currency: purchaseData.currency || 'BRL',
         items: [{
-          item_id: 'hacr962',
-          item_name: 'Sistema 4 Fases - Ebook Trips',
+          item_id: idProduto,
+          item_name: nomeProduto,
           price: purchaseData.value,
           quantity: 1,
           item_category: 'digital_product',
           item_brand: 'Ebook Trips'
         }]
       },
-      content_ids: ['hacr962'],
+      content_ids: [idProduto],
       contents: [{
-        id: 'hacr962',
+        id: idProduto,
         quantity: 1,
         item_price: purchaseData.value
       }],
-      content_name: 'Sistema 4 Fases - Ebook Trips',
+      content_name: nomeProduto,
       content_type: 'product',
       num_items: 1,
       // ✅ PREDICTED LTV: Valor esperado do cliente ao longo do tempo (para ML da Meta)
       // Baseado na estrutura real: Produto R$39,90 + 3 Order Bumps R$17,90 cada = R$93,60 máximo
       // ✅ CRÍTICO: Incluir no nível raiz E em custom_data (se necessário) para garantir que Meta receba
-      predicted_ltv: 90.0,  // R$ 90,00 (valor esperado considerando produto + order bumps)
+      predicted_ltv: deFora ? undefined : 90.0,  // R$ 90,00 (valor esperado considerando produto + order bumps)
       user_data: {
         user_id: userData.external_id || undefined,  // external_id do KV
         email_address: normalizeEmail(purchaseData.email),  // ✅ Normalizado
-        phone_number: (purchaseData.phone || userData.phone) ? normalizePhone(purchaseData.phone || userData.phone || '') : undefined,  // ✅ Normalizado
+        phone_number: telefone ? (deFora ? telefone.replace(/\D/g, '') : normalizePhone(telefone)) : undefined,  // ✅ Normalizado
         first_name: (purchaseData.firstName || userData.firstName) ? normalizeName(purchaseData.firstName || userData.firstName || '') : undefined,  // ✅ Normalizado
         last_name: (purchaseData.lastName || userData.lastName) ? normalizeName(purchaseData.lastName || userData.lastName || '') : undefined,  // ✅ Normalizado
         city: userData.city ? normalizeCity(userData.city) : undefined,  // ✅ Normalizado
         region: userData.state ? normalizeState(userData.state) : undefined,  // ✅ Normalizado
         postal_code: userData.zip ? normalizeZip(userData.zip) : undefined,  // ✅ Normalizado
-        country: normalizeCountry(userData.country),  // ✅ Normalizado
+        country: deFora ? undefined : normalizeCountry(userData.country),  // ✅ Normalizado
         // ✅ Adicionar fbp e fbc (CRÍTICO para atribuição!)
         ...(userData.fbp && { fbp: userData.fbp }),
         ...(validatedFbc && { fbc: validatedFbc })  // ✅ fbc validado incluído aqui

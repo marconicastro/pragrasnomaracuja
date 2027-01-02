@@ -99,7 +99,9 @@ export async function POST(request: NextRequest) {
     const { firstName, lastName } = splitNormalizedName(payload.data.customer.name);
     
     // Normalizar telefone (apenas dígitos + código país)
-    const normalizedPhone = normalizePhone(payload.data.customer.phone);
+    // Venda de fora do Brasil (em dólar): o telefone já vem com o DDI do país, não recebe 55.
+    const moeda = payload.data.currency || 'BRL';
+    const normalizedPhone = moeda === 'BRL' ? normalizePhone(payload.data.customer.phone) : (payload.data.customer.phone || '').replace(/\D/g, '');
     
     
     // Buscar user data (KV + Prisma fallback) - usar email NORMALIZADO!
@@ -116,7 +118,9 @@ export async function POST(request: NextRequest) {
       lastName: lastName || undefined,
       phone: normalizedPhone,  // ✅ Telefone normalizado
       value: payload.data.amount,
-      currency: 'BRL',
+      currency: moeda,
+      productId: payload.data.product?.short_id,
+      productName: payload.data.product?.name,
       timestamp: payload.data.paidAt ? new Date(payload.data.paidAt).getTime() : Date.now()
     };
     

@@ -16,7 +16,8 @@ export default function ConsentBanner() {
   const caminho = usePathname();
   const noQuiz = caminho === '/quiz';
   // Páginas com botão fixo no pé: aviso mais baixo, e o botão fica logo acima dele.
-  const compacto = noQuiz || caminho === '/guia-trips';
+  const es = caminho?.startsWith('/es/') ?? false;
+  const compacto = noQuiz || caminho === '/guia-trips' || es;
   const [comecou, setComecou] = useState(false);
   const faixa = useRef<HTMLDivElement>(null);
   
@@ -67,8 +68,8 @@ export default function ConsentBanner() {
           
           <div className="flex-1">
             <p className={`${compacto ? 'text-xs' : 'text-sm'} text-gray-200`}>
-              Usamos cookies para medir visitas e anúncios. Você decide:{' '}
-              <a href="/privacidade" className="underline">Política de Privacidade</a>.
+              {es ? 'Usamos cookies para medir visitas y anuncios. Usted decide:' : 'Usamos cookies para medir visitas e anúncios. Você decide:'}{' '}
+              <a href={es ? '/es/privacidad' : '/privacidade'} className="underline">{es ? 'Política de privacidad' : 'Política de Privacidade'}</a>.
             </p>
           </div>
           
@@ -77,13 +78,13 @@ export default function ConsentBanner() {
               onClick={handleReject}
               className="bg-white text-gray-900 hover:bg-gray-200 min-w-28"
             >
-              Rejeitar
+              {es ? 'Rechazar' : 'Rejeitar'}
             </Button>
             <Button
               onClick={handleAccept}
               className="bg-white text-gray-900 hover:bg-gray-200 min-w-28"
             >
-              Aceitar
+              {es ? 'Aceptar' : 'Aceitar'}
             </Button>
           </div>
         </div>
